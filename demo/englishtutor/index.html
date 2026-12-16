@@ -233,6 +233,12 @@
       border: 3px solid var(--duo-gray); box-shadow: 0 10px 0 var(--duo-gray); text-align: center;
     }
 
+    .guest-lock { text-align: center; padding: 36px 20px; border: 3px dashed var(--duo-gray); border-radius: 20px; background: #f8fafc; }
+    .guest-lock h3 { font-size: 1.25rem; font-weight: 900; margin: 10px 0 8px; }
+    .guest-lock p { color: #777; font-weight: 700; font-size: 0.92rem; margin-bottom: 16px; line-height: 1.6; }
+    .guest-lock .guest-lock-sub { margin: 14px 0 0; font-size: 0.82rem; color: #999; }
+    .guest-note { background: #fff7e0; border: 2px solid var(--duo-yellow); color: #8a6d00; font-weight: 800; font-size: 0.86rem; padding: 10px 14px; border-radius: 14px; margin-bottom: 14px; line-height: 1.6; }
+    .guest-note a { color: var(--duo-blue-shadow); }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.95rem; }
     th, td { padding: 12px; border-bottom: 2px solid var(--duo-gray); text-align: left; font-weight: 700; }
     th { color: #888; background: #f8fafc; }
@@ -254,6 +260,8 @@
         <input type="password" id="auth-password" class="input-field" placeholder="密碼 (Password)" style="max-width: 100%;">
 
         <button class="btn-3d" id="auth-submit-btn" onclick="handleAuthSubmit()" style="width: 100%; margin-top: 8px;">登入系統</button>
+        <button class="btn-3d" id="guest-login-btn" onclick="enterGuestMode()" style="width: 100%; margin-top: 8px; background: var(--duo-blue); border-bottom-color: var(--duo-blue-shadow);">⚡ 快速演示登入（免註冊）</button>
+        <p style="font-size: 0.8rem; font-weight: 700; color: #999;">訪客：假資料，可瀏覽/搜尋 Level 1–2 與示範測驗（只存本機）；🔒 雲端排行榜、Level 3–6 完整單字庫需登入</p>
         
         <p id="auth-switch-text" style="margin-top: 14px; font-weight: 700; font-size: 0.9rem; color: #777; cursor: pointer;" onclick="toggleAuthMode()">
           還沒有帳號？點此免費註冊
@@ -276,12 +284,18 @@
     </div>
   </header>
 
+  <div id="guest-banner" style="display:none; background:#e0f4ff; border-bottom:2px solid var(--duo-blue); color:#0b6fa4; font-weight:800; font-size:0.85rem; padding:8px 16px; text-align:center;">
+    ⚡ 訪客演示（假資料）：可瀏覽/搜尋 Level 1–2、學習卡與示範測驗，成績只存 localStorage、不寫 Firebase；🔒 雲端排行榜、Level 3–6 完整單字庫需登入。
+    <button onclick="promptLoginFromGuest('完整功能')" style="margin-left:8px; background:var(--duo-blue); border:2px solid var(--duo-blue-shadow); color:white; border-radius:10px; padding:2px 10px; font-weight:800; cursor:pointer;">登入解鎖</button>
+    <button onclick="resetGuestData()" style="margin-left:8px; background:white; border:2px solid var(--duo-blue); color:#0b6fa4; border-radius:10px; padding:2px 10px; font-weight:800; cursor:pointer;">重置演示資料</button>
+  </div>
+
   <main>
     <div class="nav-tabs">
       <button class="tab-btn active" onclick="switchTab('study')"><i class="fa-solid fa-book-open"></i> 學習</button>
       <button class="tab-btn" onclick="switchTab('quiz')"><i class="fa-solid fa-gamepad"></i> 測驗</button>
       <button class="tab-btn" onclick="switchTab('badges')"><i class="fa-solid fa-award"></i> 徽章</button>
-      <button class="tab-btn" onclick="switchTab('enterprise')"><i class="fa-solid fa-trophy"></i> 排行</button>
+      <button class="tab-btn" onclick="switchTab('enterprise')"><i class="fa-solid fa-trophy"></i> 排行 <span id="enterprise-lock-icon" style="display:none;">🔒</span></button>
       <button class="tab-btn" onclick="switchTab('database')"><i class="fa-solid fa-list-check"></i> 單字庫</button>
     </div>
 
@@ -290,7 +304,7 @@
       <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
         <div>
           <h2 style="font-size: 1.3rem; font-weight: 900;">🎯 每日單字特訓</h2>
-          <p style="color: #888; font-size: 0.9rem; font-weight: 700;">點擊喇叭發音，下方可切換卡牌。</p>
+          <p id="study-desc" style="color: #888; font-size: 0.9rem; font-weight: 700;">點擊喇叭發音，下方可切換卡牌。</p>
         </div>
         <button class="btn-3d" onclick="loadStudyCards()" style="padding: 10px 16px; font-size: 0.95rem;"><i class="fa-solid fa-shuffle"></i> 換一批</button>
       </div>
@@ -311,6 +325,7 @@
           <div style="font-size: 3.5rem; color: var(--duo-green); margin-bottom: 16px;"><i class="fa-solid fa-circle-play"></i></div>
           <h2 style="font-size: 1.6rem; font-weight: 900; margin-bottom: 8px;">準備好開始挑戰了嗎？</h2>
           <p style="color: #777; font-size: 0.95rem; font-weight: 700; margin-bottom: 16px;">答題後自動倒數 3 秒進入下一題：</p>
+          <div id="quiz-guest-note" class="guest-note" style="display:none; text-align:left;">訪客示範測驗：只出 Level 1–2 假單字，成績只存本機、不上雲端排行榜。Level 3–6 進階題庫與雲端同步需<a href="#" onclick="promptLoginFromGuest('進階測驗與雲端同步');return false;">登入解鎖</a>。</div>
           <button class="btn-3d" onclick="startQuiz()" style="font-size: 1.1rem; width: 80%; max-width: 260px;"><i class="fa-solid fa-rocket"></i> 開始測驗</button>
         </div>
 
@@ -333,7 +348,7 @@
 
         <div id="quiz-result-screen" style="display: none; text-align: center; padding: 20px 0;">
           <div style="font-size: 4.5rem; color: var(--duo-yellow); margin-bottom: 16px;"><i class="fa-solid fa-crown"></i></div>
-          <h2 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 8px;">關卡完成並已同步至雲端！</h2>
+          <h2 id="quiz-result-title" style="font-size: 1.8rem; font-weight: 900; margin-bottom: 8px;">關卡完成並已同步至雲端！</h2>
           <p id="quiz-score-display" style="font-size: 1.2rem; font-weight: 800; color: #3c3c3c; margin-bottom: 20px;"></p>
           <button class="btn-3d" onclick="resetQuiz()"><i class="fa-solid fa-rotate-right"></i> 再玩一次</button>
         </div>
@@ -360,7 +375,14 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
           <h2 style="font-size: 1.3rem; font-weight: 900;"><i class="fa-solid fa-medal" style="color: var(--duo-yellow);"></i> 雲端戰情排行榜</h2>
         </div>
-        <div style="overflow-x: auto;">
+        <div id="enterprise-lock" class="guest-lock" style="display:none;">
+          <div style="font-size: 2.6rem;">🔒</div>
+          <h3>雲端排行榜需登入</h3>
+          <p>訪客模式不讀取雲端真實排行，也不以假資料冒充排行。<br>登入後可看全體學員雲端成績，測驗結果也會同步上榜。</p>
+          <button class="btn-3d" onclick="promptLoginFromGuest('雲端排行榜')">登入解鎖排行榜</button>
+          <p class="guest-lock-sub">訪客仍可做 Level 1–2 示範測驗，成績只存本機。</p>
+        </div>
+        <div id="enterprise-table-wrap" style="overflow-x: auto;">
           <table>
             <thead>
               <tr>
@@ -384,8 +406,14 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
           <h3 style="font-size: 1.2rem; font-weight: 900;">📚 單字庫檢索 (<span id="db-count-label">0</span>)</h3>
-          <input type="text" id="db-search-input" placeholder="搜尋單字..." oninput="onSearchInput()" class="input-field" style="margin: 0; max-width: 180px;">
+          <span style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="db-level-filter" onchange="onSearchInput()" class="input-field" style="margin:0; max-width:130px;">
+              <option value="">全部等級</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option>
+            </select>
+            <input type="text" id="db-search-input" placeholder="搜尋單字/釋義/例句..." oninput="onSearchInput()" class="input-field" style="margin: 0; max-width: 200px;">
+          </span>
         </div>
+        <div id="db-guest-note" class="guest-note" style="display:none;">🔒 訪客只開放 Level 1–2 示範單字（假資料）瀏覽與搜尋；Level 3–6 完整單字庫需<a href="#" onclick="promptLoginFromGuest('完整單字庫 Level 3–6');return false;">登入解鎖</a>。</div>
         <!-- 限制區塊高度並加入捲動監聽，實現滾動載入更多 -->
         <div id="db-scroll-container" style="overflow-y: auto; max-height: 500px;" onscroll="checkScrollBottom()">
           <table>
@@ -442,6 +470,89 @@
     let currentCardIndex = 0;
     let currentUserProfile = { uid: '', email: '', nickname: '未命名', xp: 0, loginDays: 1, perfectCount: 0 };
     let isRegisterMode = false;
+
+    /* ===== 訪客演示模式（假資料，只存 localStorage、不寫 Firebase） ===== */
+    let isGuest = false;
+    /* 訪客鎖定：雲端排行榜 + Level 3-6 完整單字庫；保留 Level 1-2 瀏覽/搜尋/學習卡/示範測驗 */
+    const GUEST_MAX_LEVEL = 2;
+    function guestVisibleVocab() {
+      return isGuest ? masterVocabDB.filter(item => (item.level || 1) <= GUEST_MAX_LEVEL) : masterVocabDB;
+    }
+    function applyGuestLocks() {
+      const lock = document.getElementById('enterprise-lock');
+      const wrap = document.getElementById('enterprise-table-wrap');
+      if (lock) lock.style.display = isGuest ? 'block' : 'none';
+      if (wrap) wrap.style.display = isGuest ? 'none' : 'block';
+      const icon = document.getElementById('enterprise-lock-icon');
+      if (icon) icon.style.display = isGuest ? 'inline' : 'none';
+      ['quiz-guest-note', 'db-guest-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isGuest ? 'block' : 'none';
+      });
+      const studyDesc = document.getElementById('study-desc');
+      if (studyDesc) studyDesc.innerText = isGuest
+        ? '訪客示範：Level 1–2 假單字，點擊喇叭發音，下方可切換卡牌。Level 3–6 登入後解鎖。'
+        : '點擊喇叭發音，下方可切換卡牌。';
+      const sel = document.getElementById('db-level-filter');
+      if (sel) {
+        sel.querySelectorAll('option').forEach(opt => {
+          const lv = parseInt(opt.value, 10);
+          if (lv > GUEST_MAX_LEVEL) {
+            opt.disabled = isGuest;
+            opt.textContent = isGuest ? `🔒 Level ${lv}（登入解鎖）` : `Level ${lv}`;
+          }
+        });
+        if (isGuest && parseInt(sel.value, 10) > GUEST_MAX_LEVEL) sel.value = '';
+      }
+    }
+    window.promptLoginFromGuest = function(feature) {
+      persistGuestData();
+      if (auth.currentUser) { location.reload(); return; } // 已有 Firebase 登入：重載進完整版
+      isGuest = false;
+      document.getElementById('guest-banner').style.display = 'none';
+      applyGuestLocks();
+      document.getElementById('auth-title').innerText = feature ? `登入解鎖${feature}` : '歡迎登入 Enterprise Vocab';
+      document.getElementById('auth-modal').style.display = 'flex';
+    };
+    const GUEST_KEY = 'fincode-guest-englishtutor-v1';
+    const GUEST_VOCAB = [{"word": "ability", "meaning": "[示範] 能力、才能", "level": 1, "exampleEn": "This is a demo sentence using \"ability\".", "exampleZh": "這是使用 ability（能力、才能）的示範例句。"}, {"word": "achieve", "meaning": "[示範] 達成、實現", "level": 1, "exampleEn": "This is a demo sentence using \"achieve\".", "exampleZh": "這是使用 achieve（達成、實現）的示範例句。"}, {"word": "benefit", "meaning": "[示範] 好處、受益", "level": 1, "exampleEn": "This is a demo sentence using \"benefit\".", "exampleZh": "這是使用 benefit（好處、受益）的示範例句。"}, {"word": "challenge", "meaning": "[示範] 挑戰", "level": 1, "exampleEn": "This is a demo sentence using \"challenge\".", "exampleZh": "這是使用 challenge（挑戰）的示範例句。"}, {"word": "develop", "meaning": "[示範] 發展、開發", "level": 1, "exampleEn": "This is a demo sentence using \"develop\".", "exampleZh": "這是使用 develop（發展、開發）的示範例句。"}, {"word": "effort", "meaning": "[示範] 努力", "level": 1, "exampleEn": "This is a demo sentence using \"effort\".", "exampleZh": "這是使用 effort（努力）的示範例句。"}, {"word": "focus", "meaning": "[示範] 專注、焦點", "level": 1, "exampleEn": "This is a demo sentence using \"focus\".", "exampleZh": "這是使用 focus（專注、焦點）的示範例句。"}, {"word": "goal", "meaning": "[示範] 目標", "level": 1, "exampleEn": "This is a demo sentence using \"goal\".", "exampleZh": "這是使用 goal（目標）的示範例句。"}, {"word": "improve", "meaning": "[示範] 改善、進步", "level": 1, "exampleEn": "This is a demo sentence using \"improve\".", "exampleZh": "這是使用 improve（改善、進步）的示範例句。"}, {"word": "journey", "meaning": "[示範] 旅程", "level": 1, "exampleEn": "This is a demo sentence using \"journey\".", "exampleZh": "這是使用 journey（旅程）的示範例句。"}, {"word": "efficient", "meaning": "[示範] 有效率的", "level": 2, "exampleEn": "This is a demo sentence using \"efficient\".", "exampleZh": "這是使用 efficient（有效率的）的示範例句。"}, {"word": "precise", "meaning": "[示範] 精確的", "level": 2, "exampleEn": "This is a demo sentence using \"precise\".", "exampleZh": "這是使用 precise（精確的）的示範例句。"}, {"word": "quality", "meaning": "[示範] 品質", "level": 2, "exampleEn": "This is a demo sentence using \"quality\".", "exampleZh": "這是使用 quality（品質）的示範例句。"}, {"word": "schedule", "meaning": "[示範] 行程、排程", "level": 2, "exampleEn": "This is a demo sentence using \"schedule\".", "exampleZh": "這是使用 schedule（行程、排程）的示範例句。"}, {"word": "target", "meaning": "[示範] 目標、對象", "level": 2, "exampleEn": "This is a demo sentence using \"target\".", "exampleZh": "這是使用 target（目標、對象）的示範例句。"}, {"word": "process", "meaning": "[示範] 流程、處理", "level": 2, "exampleEn": "This is a demo sentence using \"process\".", "exampleZh": "這是使用 process（流程、處理）的示範例句。"}, {"word": "manage", "meaning": "[示範] 管理", "level": 2, "exampleEn": "This is a demo sentence using \"manage\".", "exampleZh": "這是使用 manage（管理）的示範例句。"}, {"word": "report", "meaning": "[示範] 報告", "level": 2, "exampleEn": "This is a demo sentence using \"report\".", "exampleZh": "這是使用 report（報告）的示範例句。"}, {"word": "review", "meaning": "[示範] 檢視、複習", "level": 2, "exampleEn": "This is a demo sentence using \"review\".", "exampleZh": "這是使用 review（檢視、複習）的示範例句。"}, {"word": "support", "meaning": "[示範] 支援、支持", "level": 2, "exampleEn": "This is a demo sentence using \"support\".", "exampleZh": "這是使用 support（支援、支持）的示範例句。"}, {"word": "analyze", "meaning": "[示範] 分析", "level": 3, "exampleEn": "This is a demo sentence using \"analyze\".", "exampleZh": "這是使用 analyze（分析）的示範例句。"}, {"word": "capacity", "meaning": "[示範] 產能、容量", "level": 3, "exampleEn": "This is a demo sentence using \"capacity\".", "exampleZh": "這是使用 capacity（產能、容量）的示範例句。"}, {"word": "defect", "meaning": "[示範] 缺陷", "level": 3, "exampleEn": "This is a demo sentence using \"defect\".", "exampleZh": "這是使用 defect（缺陷）的示範例句。"}, {"word": "estimate", "meaning": "[示範] 估計", "level": 3, "exampleEn": "This is a demo sentence using \"estimate\".", "exampleZh": "這是使用 estimate（估計）的示範例句。"}, {"word": "facility", "meaning": "[示範] 設施、廠房", "level": 3, "exampleEn": "This is a demo sentence using \"facility\".", "exampleZh": "這是使用 facility（設施、廠房）的示範例句。"}, {"word": "inventory", "meaning": "[示範] 庫存", "level": 3, "exampleEn": "This is a demo sentence using \"inventory\".", "exampleZh": "這是使用 inventory（庫存）的示範例句。"}, {"word": "maintenance", "meaning": "[示範] 維護、保養", "level": 3, "exampleEn": "This is a demo sentence using \"maintenance\".", "exampleZh": "這是使用 maintenance（維護、保養）的示範例句。"}, {"word": "monitor", "meaning": "[示範] 監控", "level": 3, "exampleEn": "This is a demo sentence using \"monitor\".", "exampleZh": "這是使用 monitor（監控）的示範例句。"}, {"word": "output", "meaning": "[示範] 產出", "level": 3, "exampleEn": "This is a demo sentence using \"output\".", "exampleZh": "這是使用 output（產出）的示範例句。"}, {"word": "procedure", "meaning": "[示範] 程序", "level": 3, "exampleEn": "This is a demo sentence using \"procedure\".", "exampleZh": "這是使用 procedure（程序）的示範例句。"}, {"word": "calibrate", "meaning": "[示範] 校準", "level": 4, "exampleEn": "This is a demo sentence using \"calibrate\".", "exampleZh": "這是使用 calibrate（校準）的示範例句。"}, {"word": "dimension", "meaning": "[示範] 尺寸、維度", "level": 4, "exampleEn": "This is a demo sentence using \"dimension\".", "exampleZh": "這是使用 dimension（尺寸、維度）的示範例句。"}, {"word": "equipment", "meaning": "[示範] 設備", "level": 4, "exampleEn": "This is a demo sentence using \"equipment\".", "exampleZh": "這是使用 equipment（設備）的示範例句。"}, {"word": "inspection", "meaning": "[示範] 檢驗", "level": 4, "exampleEn": "This is a demo sentence using \"inspection\".", "exampleZh": "這是使用 inspection（檢驗）的示範例句。"}, {"word": "machining", "meaning": "[示範] 加工", "level": 4, "exampleEn": "This is a demo sentence using \"machining\".", "exampleZh": "這是使用 machining（加工）的示範例句。"}, {"word": "optimization", "meaning": "[示範] 最佳化", "level": 4, "exampleEn": "This is a demo sentence using \"optimization\".", "exampleZh": "這是使用 optimization（最佳化）的示範例句。"}, {"word": "parameter", "meaning": "[示範] 參數", "level": 4, "exampleEn": "This is a demo sentence using \"parameter\".", "exampleZh": "這是使用 parameter（參數）的示範例句。"}, {"word": "requirement", "meaning": "[示範] 需求、規格", "level": 4, "exampleEn": "This is a demo sentence using \"requirement\".", "exampleZh": "這是使用 requirement（需求、規格）的示範例句。"}, {"word": "specification", "meaning": "[示範] 規格書", "level": 4, "exampleEn": "This is a demo sentence using \"specification\".", "exampleZh": "這是使用 specification（規格書）的示範例句。"}, {"word": "tolerance", "meaning": "[示範] 公差、容忍", "level": 4, "exampleEn": "This is a demo sentence using \"tolerance\".", "exampleZh": "這是使用 tolerance（公差、容忍）的示範例句。"}, {"word": "automation", "meaning": "[示範] 自動化", "level": 5, "exampleEn": "This is a demo sentence using \"automation\".", "exampleZh": "這是使用 automation（自動化）的示範例句。"}, {"word": "compliance", "meaning": "[示範] 合規", "level": 5, "exampleEn": "This is a demo sentence using \"compliance\".", "exampleZh": "這是使用 compliance（合規）的示範例句。"}, {"word": "deviation", "meaning": "[示範] 偏差", "level": 5, "exampleEn": "This is a demo sentence using \"deviation\".", "exampleZh": "這是使用 deviation（偏差）的示範例句。"}, {"word": "integration", "meaning": "[示範] 整合", "level": 5, "exampleEn": "This is a demo sentence using \"integration\".", "exampleZh": "這是使用 integration（整合）的示範例句。"}, {"word": "reliability", "meaning": "[示範] 可靠度", "level": 5, "exampleEn": "This is a demo sentence using \"reliability\".", "exampleZh": "這是使用 reliability（可靠度）的示範例句。"}, {"word": "sustainability", "meaning": "[示範] 永續性", "level": 5, "exampleEn": "This is a demo sentence using \"sustainability\".", "exampleZh": "這是使用 sustainability（永續性）的示範例句。"}, {"word": "traceability", "meaning": "[示範] 可追溯性", "level": 5, "exampleEn": "This is a demo sentence using \"traceability\".", "exampleZh": "這是使用 traceability（可追溯性）的示範例句。"}, {"word": "utilization", "meaning": "[示範] 利用率", "level": 5, "exampleEn": "This is a demo sentence using \"utilization\".", "exampleZh": "這是使用 utilization（利用率）的示範例句。"}, {"word": "validation", "meaning": "[示範] 驗證", "level": 5, "exampleEn": "This is a demo sentence using \"validation\".", "exampleZh": "這是使用 validation（驗證）的示範例句。"}, {"word": "workflow", "meaning": "[示範] 工作流程", "level": 5, "exampleEn": "This is a demo sentence using \"workflow\".", "exampleZh": "這是使用 workflow（工作流程）的示範例句。"}, {"word": "benchmark", "meaning": "[示範] 基準、標竿", "level": 6, "exampleEn": "This is a demo sentence using \"benchmark\".", "exampleZh": "這是使用 benchmark（基準、標竿）的示範例句。"}, {"word": "contingency", "meaning": "[示範] 應變、備案", "level": 6, "exampleEn": "This is a demo sentence using \"contingency\".", "exampleZh": "這是使用 contingency（應變、備案）的示範例句。"}, {"word": "discrepancy", "meaning": "[示範] 差異、不一致", "level": 6, "exampleEn": "This is a demo sentence using \"discrepancy\".", "exampleZh": "這是使用 discrepancy（差異、不一致）的示範例句。"}, {"word": "infrastructure", "meaning": "[示範] 基礎設施", "level": 6, "exampleEn": "This is a demo sentence using \"infrastructure\".", "exampleZh": "這是使用 infrastructure（基礎設施）的示範例句。"}, {"word": "methodology", "meaning": "[示範] 方法論", "level": 6, "exampleEn": "This is a demo sentence using \"methodology\".", "exampleZh": "這是使用 methodology（方法論）的示範例句。"}, {"word": "prioritize", "meaning": "[示範] 排定優先順序", "level": 6, "exampleEn": "This is a demo sentence using \"prioritize\".", "exampleZh": "這是使用 prioritize（排定優先順序）的示範例句。"}, {"word": "resilience", "meaning": "[示範] 韌性", "level": 6, "exampleEn": "This is a demo sentence using \"resilience\".", "exampleZh": "這是使用 resilience（韌性）的示範例句。"}, {"word": "stakeholder", "meaning": "[示範] 利害關係人", "level": 6, "exampleEn": "This is a demo sentence using \"stakeholder\".", "exampleZh": "這是使用 stakeholder（利害關係人）的示範例句。"}, {"word": "transparency", "meaning": "[示範] 透明度", "level": 6, "exampleEn": "This is a demo sentence using \"transparency\".", "exampleZh": "這是使用 transparency（透明度）的示範例句。"}, {"word": "versatile", "meaning": "[示範] 多用途的、靈活的", "level": 6, "exampleEn": "This is a demo sentence using \"versatile\".", "exampleZh": "這是使用 versatile（多用途的、靈活的）的示範例句。"}];
+    const GUEST_SEED = { nickname: '訪客（演示）', xp: 320, loginDays: 7, perfectCount: 3,
+      history: [
+        { user: '示範學員 A', date: '2026/12/16 20:10:00', score: '9/10', pct: 90, level: 1, timestamp: 3 },
+        { user: '示範學員 B', date: '2026/12/16 19:32:00', score: '8/10', pct: 80, level: 1, timestamp: 2 },
+        { user: '訪客（演示）', date: '2026/12/15 21:05:00', score: '10/10', pct: 100, level: 1, timestamp: 1 }
+      ] };
+    let guestHistory = [];
+    function loadGuestData() {
+      try { const raw = localStorage.getItem(GUEST_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      return JSON.parse(JSON.stringify(GUEST_SEED));
+    }
+    function persistGuestData() {
+      if (!isGuest) return;
+      try { localStorage.setItem(GUEST_KEY, JSON.stringify({
+        nickname: currentUserProfile.nickname, xp: currentUserProfile.xp,
+        loginDays: currentUserProfile.loginDays, perfectCount: currentUserProfile.perfectCount,
+        history: guestHistory })); } catch (e) {}
+    }
+    window.enterGuestMode = function() {
+      isGuest = true;
+      const d = loadGuestData();
+      guestHistory = Array.isArray(d.history) ? d.history : [];
+      currentUserProfile = { uid: 'guest', email: '', nickname: d.nickname || '訪客（演示）',
+        xp: d.xp || 0, loginDays: d.loginDays || 1, perfectCount: d.perfectCount || 0 };
+      document.getElementById('auth-modal').style.display = 'none';
+      document.getElementById('guest-banner').style.display = 'block';
+      document.getElementById('current-user-tag').innerText = currentUserProfile.nickname;
+      document.getElementById('xp-count').innerText = currentUserProfile.xp + " XP";
+      applyGuestLocks();
+      renderBadges();
+      initDatabase();
+    };
+    window.resetGuestData = function() {
+      try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+      if (isGuest) enterGuestMode();
+    };
+
     let countdownTimer = null;
 
     // 動態載入筆數控制
@@ -518,18 +629,31 @@
     };
 
     window.handleLogout = function() {
+      if (isGuest) {
+        persistGuestData(); isGuest = false;
+        document.getElementById('guest-banner').style.display = 'none';
+        applyGuestLocks();
+        document.getElementById('current-user-tag').innerText = '未登入';
+        document.getElementById('xp-count').innerText = '0 XP';
+        document.getElementById('auth-title').innerText = '歡迎登入 Enterprise Vocab';
+        document.getElementById('auth-modal').style.display = 'flex';
+        return;
+      }
       signOut(auth).then(() => { location.reload(); });
     };
 
     onAuthStateChanged(auth, (user) => {
+      if (isGuest) return; // 訪客演示中，忽略 Firebase 登入狀態
       const modal = document.getElementById('auth-modal');
       if (user) {
         modal.style.display = 'none';
+        document.getElementById('guest-banner').style.display = 'none';
+        applyGuestLocks(); // 登入者：完整功能 + 真資料，無鎖定
         const userRef = ref(db, 'users/' + user.uid);
         onValue(userRef, (snapshot) => {
           const data = snapshot.val();
           currentUserProfile.uid = user.uid;
-          currentUserProfile.email = user.email;
+          currentUserProfile.email = user.email || '';
           
           const todayStr = new Date().toDateString();
           let loginDays = data?.loginDays || 1;
@@ -549,7 +673,7 @@
             update(userRef, { loginDays: loginDays, lastLoginDate: todayStr });
           }
 
-          currentUserProfile.nickname = data?.nickname || user.email.split('@')[0];
+          currentUserProfile.nickname = data?.nickname || (user.email ? user.email.split('@')[0] : '未命名');
           currentUserProfile.xp = data?.xp || 0;
           currentUserProfile.loginDays = loginDays;
           currentUserProfile.perfectCount = data?.perfectCount || 0;
@@ -578,6 +702,12 @@
     window.speakWord = speakWord;
 
     async function initDatabase() {
+      if (isGuest) { // vocab_7000.json 可能不存在，訪客直接用內嵌假單字
+        masterVocabDB = GUEST_VOCAB.map((item, index) => ({ key: item.word + "_" + index, ...item }));
+        document.getElementById('db-count-label').innerText = guestVisibleVocab().length + ' 示範';
+        loadStudyCards(); renderDatabase(); listenEnterpriseHistory();
+        return;
+      }
       try {
         const response = await fetch('./vocab_7000.json');
         if (!response.ok) throw new Error("JSON not found");
@@ -593,11 +723,7 @@
         }));
       } catch (err) {
         console.error("載入 vocab_7000.json 失敗：", err);
-        masterVocabDB = [
-          { word: "ability", meaning: "[n.] 能力、才能", level: 1, exampleEn: "She has the ability to lead.", exampleZh: "她具備領導能力。" },
-          { word: "efficiency", meaning: "[n.] 效率、效能", level: 1, exampleEn: "Improve manufacturing efficiency.", exampleZh: "提升製造效率。" },
-          { word: "precision", meaning: "[n.] 精密度", level: 2, exampleEn: "CNC machining requires precision.", exampleZh: "CNC 加工需要精密度。" }
-        ];
+        masterVocabDB = GUEST_VOCAB.map((item, index) => ({ key: item.word + "_" + index, ...item }));
       }
 
       document.getElementById('db-count-label').innerText = masterVocabDB.length;
@@ -625,7 +751,8 @@
 
     window.loadStudyCards = function() {
       if (masterVocabDB.length === 0) return;
-      currentStudyPool = getRandomItems(masterVocabDB, Math.min(10, masterVocabDB.length));
+      const studySource = guestVisibleVocab();
+      currentStudyPool = getRandomItems(studySource, Math.min(10, studySource.length));
       currentCardIndex = 0;
       renderStudyCard();
     };
@@ -677,7 +804,8 @@
     let currentScore = 0;
 
     window.startQuiz = function() {
-      quizQuestions = getRandomItems(masterVocabDB, Math.min(10, masterVocabDB.length));
+      const quizSource = guestVisibleVocab(); // 訪客示範測驗只出 Level 1-2
+      quizQuestions = getRandomItems(quizSource, Math.min(10, quizSource.length));
       currentQIdx = 0;
       currentScore = 0;
 
@@ -700,7 +828,7 @@
 
       speakWord(q.word);
 
-      const wrongPool = masterVocabDB.filter(item => item.word !== q.word);
+      const wrongPool = guestVisibleVocab().filter(item => item.word !== q.word);
       const wrongs = getRandomItems(wrongPool, 3);
       const options = getRandomItems([q, ...wrongs], 4);
 
@@ -783,6 +911,13 @@
         currentUserProfile.perfectCount += 1;
       }
 
+      document.getElementById('quiz-result-title').innerText = isGuest ? '關卡完成！（訪客模式：成績只存本機）' : '關卡完成並已同步至雲端！';
+      if (isGuest) {
+        guestHistory.unshift({ user: currentUserProfile.nickname, date: new Date().toLocaleString(),
+          score: `${currentScore}/${totalQ}`, pct: pct, level: 1, timestamp: Date.now() });
+        persistGuestData(); renderBadges(); listenEnterpriseHistory();
+        return;
+      }
       update(ref(db, 'users/' + currentUserProfile.uid), {
         xp: currentUserProfile.xp,
         perfectCount: currentUserProfile.perfectCount
@@ -870,6 +1005,7 @@
     }
 
     function listenEnterpriseHistory() {
+      if (isGuest) { applyGuestLocks(); return; } // 🔒 雲端排行榜鎖定：不讀 Firebase、不以假資料冒充
       const historyRef = ref(db, 'quiz_history');
       onValue(historyRef, (snapshot) => {
         const data = snapshot.val();
@@ -917,10 +1053,15 @@
       const loadingTip = document.getElementById('db-loading-tip');
       if (!tbody) return;
 
-      const filteredAll = masterVocabDB.filter(item => {
-        const wordStr = String(item.word || "").toLowerCase();
-        const meaningStr = String(item.meaning || "").toLowerCase();
-        return wordStr.includes(query) || meaningStr.includes(query);
+      const levelSel = document.getElementById('db-level-filter');
+      const levelQuery = levelSel ? levelSel.value : "";
+      const visibleVocab = guestVisibleVocab();
+      const countLabel = document.getElementById('db-count-label');
+      if (countLabel) countLabel.innerText = isGuest ? visibleVocab.length + ' 示範（Level 1–2）' : visibleVocab.length;
+      const filteredAll = visibleVocab.filter(item => {
+        if (levelQuery && String(item.level || 1) !== levelQuery) return false;
+        const hay = [item.word, item.meaning, item.exampleEn, item.exampleZh].map(v => String(v || "").toLowerCase()).join(" ");
+        return hay.includes(query);
       });
 
       const filtered = filteredAll.slice(0, displayLimit);
