@@ -390,7 +390,7 @@
         <label class="btn-sub" id="btn-import" style="margin-bottom: 0; cursor: pointer; background: #e0e7ff; color: #3730a3; border-color: #c7d2fe;" onclick="return guardImportClick(event)">
           <span id="btn-import-label">📂 匯入</span> <input type="file" id="excel-file-input" accept=".xlsx, .xls" style="display: none;" onchange="handleExcelImport(event)">
         </label>
-        <button class="btn-sub" id="btn-export-current" onclick="exportCurrentToExcel()">📤 匯出結果</button>
+        <button class="btn-sub" id="btn-export-current" onclick="if(requireLogin('匯出翻譯結果'))return;exportCurrentToExcel()">📤 匯出結果</button>
         <div class="view-switcher" style="margin-left: 6px;">
           <button class="btn-sub active" id="btn-desktop-view" onclick="switchView('desktop')">💻 網頁</button>
           <button class="btn-sub" id="btn-mobile-view" onclick="switchView('mobile')">📱 手機</button>
@@ -489,7 +489,7 @@
           <label id="history-title" style="margin-bottom: 0; font-size: 12px;">📊 即時雲端翻譯紀錄</label>
           <span>
             <button class="btn-sub" id="btn-reset-guest" style="display: none; padding: 2px 6px; font-size: 10px;" onclick="resetGuestHistory()">↺ 重置範例</button>
-            <button class="btn-sub" id="btn-export-history" style="background: #ecfdf5; color: #065f46; border-color: #a7f3d0; padding: 2px 6px; font-size: 10px;" onclick="exportHistoryToExcel()">📥 匯出歷史 Excel</button>
+            <button class="btn-sub" id="btn-export-history" style="background: #ecfdf5; color: #065f46; border-color: #a7f3d0; padding: 2px 6px; font-size: 10px;" onclick="if(requireLogin('匯出歷史 Excel'))return;exportHistoryToExcel()">📥 匯出歷史 Excel</button>
           </span>
         </div>
         <div class="history-tools">
@@ -972,7 +972,6 @@
     }
 
     function exportCurrentToExcel() {
-      if (requireLogin('匯出翻譯結果')) return;
       const source = document.getElementById('source-text').value.trim();
       const result = document.getElementById('result').innerText;
       const sourceLang = document.getElementById('source-lang').value;
@@ -998,7 +997,6 @@
     }
 
     function exportHistoryToExcel() {
-      if (requireLogin('匯出歷史 Excel')) return;
       if (!currentHistoryItems.length) {
         alert('目前雲端沒有可匯出的歷史紀錄！');
         return;
