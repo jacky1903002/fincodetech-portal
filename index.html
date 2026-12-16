@@ -625,15 +625,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      flex-wrap: nowrap;
       border-bottom: 1px solid var(--border-soft);
       padding-bottom: 8px;
+      min-width: 0;
     }
 
     .contact-pane-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--ink-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .contact-pane-tag {
@@ -643,6 +648,8 @@
       background: #fef3c7;
       padding: 2px 8px;
       border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .contact-grid-2col {
@@ -688,8 +695,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 16px;
+      flex-wrap: nowrap;
+    }
+
+    .summary-note-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .summary-note-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--ink-main);
     }
 
     /* Project Catalog Panel */
@@ -1685,6 +1708,21 @@
       .contact-grid-2col {
         grid-template-columns: 1fr;
       }
+      .contact-pane-header {
+        flex-wrap: wrap;
+      }
+      .contact-pane-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .summary-note-bar {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .summary-note-meta {
+        white-space: normal;
+      }
       .fincode-card-canvas {
         padding: 22px 18px 20px;
       }
@@ -1871,12 +1909,12 @@
               </div>
 
               <div class="summary-contact-pane">
-                <div class="contact-pane-header">
-                  <span class="contact-pane-title">聯絡窗口・程式系統設計專家 Jacky Liu</span>
-                  <span class="contact-pane-tag">可遠端接案・新竹</span>
-                </div>
+              <div class="contact-pane-header">
+                <span class="contact-pane-title">聯絡窗口・程式系統設計專家 Jacky Liu</span>
+                <span class="contact-pane-tag">可遠端接案・新竹</span>
+              </div>
 
-                <div class="contact-grid-2col">
+              <div class="contact-grid-2col">
                   <div class="contact-cell">
                     <span class="contact-cell-k">聯絡人</span>
                     <span class="contact-cell-v">程式系統設計專家 Jacky Liu</span>
@@ -1906,8 +1944,12 @@
             </div>
 
             <div class="summary-note-bar">
-              <span>說明：點擊任一系統卡片的「開啟系統」可體驗線上功能，或點擊「專案洽談」直接開啟 Gmail 帶入預設主旨與歡迎洽談內容。</span>
-              <span style="font-weight: 700; color: var(--ink-main);">收件信箱：n1693131@gmail.com</span>
+              <span class="summary-note-text">說明：點擊任一系統卡片的「開啟系統」可體驗線上功能，或點擊「專案洽談」直接開啟 Gmail 帶入預設主旨與歡迎洽談內容。</span>
+              <span class="summary-note-meta">
+                <span>可遠端接案・新竹</span>
+                <span>•</span>
+                <span>收件信箱：n1693131@gmail.com</span>
+              </span>
             </div>
           </section>
 
