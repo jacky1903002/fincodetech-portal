@@ -106,6 +106,13 @@
       animation: charFade 0.09s ease-out forwards;
     }
 
+    /* 訪客橫幅：置於版面流（static、佔實際高度），不 fixed/absolute 覆蓋內容 */
+    #guest-banner {
+      position: static;
+      flex: 0 0 auto;
+      width: 100%;
+    }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
@@ -249,6 +256,20 @@
   <!-- ==================== 主應用程式 ==================== -->
   <div id="app-container" class="hidden flex-1 flex flex-col">
 
+    <!-- 訪客鎖定提示（登入後隱藏）：置於 sticky header 上方、版面流內，
+         顯示時把 header 與主內容往下推，不遮擋；捲動時橫幅先離開畫面，
+         header 再貼齊頂部，兩者不重疊 -->
+    <div id="guest-banner" class="hidden shrink-0 w-full bg-amber-50 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-800/70">
+      <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i>
+          <span data-i18n="guestBanner">訪客演示模式：僅檢視範例資料。匯出、刪除、儲存判定與雲端同步已鎖定，登入後可使用完整功能與真實資料。</span>
+        </p>
+        <button type="button" onclick="promptGuestLogin()"
+          class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" data-i18n="guestGoLogin">前往登入</button>
+      </div>
+    </div>
+
     <!-- 頂部導覽與系統狀態列 -->
     <header class="bg-white/90 dark:bg-[#0f172a]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800/90 sticky top-0 z-30">
       <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -317,18 +338,6 @@
 
       </div>
     </header>
-
-    <!-- 訪客鎖定提示（登入後隱藏） -->
-    <div id="guest-banner" class="hidden bg-amber-50 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-800/70">
-      <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex items-center gap-2">
-          <i class="fa-solid fa-lock"></i>
-          <span data-i18n="guestBanner">訪客演示模式：僅檢視範例資料。匯出、刪除、儲存判定與雲端同步已鎖定，登入後可使用完整功能與真實資料。</span>
-        </p>
-        <button type="button" onclick="promptGuestLogin()"
-          class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" data-i18n="guestGoLogin">前往登入</button>
-      </div>
-    </div>
 
     <!-- ==================== 頁面一：鍵盤測試 ==================== -->
     <main id="page-test" class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5">
