@@ -35,7 +35,7 @@
     const [
       { initializeApp },
       { getDatabase, ref, onValue, update, increment, push, set, remove, serverTimestamp },
-      { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+      { getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged }
     ] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js"),
       import("https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js"),
@@ -64,6 +64,7 @@
     window.dbServerTimestamp = serverTimestamp;
     window.auth = getAuth(app);
     window.signInWithEmailAndPassword = signInWithEmailAndPassword;
+    window.signInAnonymously = signInAnonymously;
     window.signOut = signOut;
     window.onAuthStateChanged = onAuthStateChanged;
   } catch (err) {
@@ -1441,7 +1442,7 @@ footer {
 .faq-list details{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 17px}
 .faq-list summary{font-weight:900;cursor:pointer}
 .faq-list details p{margin:9px 0 2px;color:var(--muted)}
-.lead-form{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left}
+.lead-form{margin-top:22px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left}
 .lead-form h3{margin:0 0 4px;font-size:1.15rem}
 .lead-form .lead-sub{margin:0 0 14px;color:var(--muted);font-size:.9rem}
 .lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1449,7 +1450,9 @@ footer {
 .lead-grid label{display:block;font-weight:800;font-size:.88rem;margin-bottom:5px}
 .lead-grid input,.lead-grid select,.lead-grid textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:.95rem}
 .lead-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.lead-status{margin-top:12px;font-weight:800;font-size:.92rem}
+.lead-status{margin-top:12px;font-weight:800;font-size:.92rem;color:var(--ink);line-height:1.65}
+.lead-status:not(:empty){background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;padding:10px 12px}
+.lead-status a{color:var(--brand);text-decoration:underline}
 .lead-fallback{margin-top:10px;font-size:.88rem;color:var(--muted)}
 .admin-leads{display:none;background:var(--surface);border-bottom:2px solid #0a9d6c;padding:18px 20px 26px}
 .admin-leads.open{display:block}
@@ -3012,6 +3015,24 @@ function taipeiHourKey(){
     return "h"+String(parseInt(h,10)%24).padStart(2,"0");
   }catch(_){ return "h"+String(new Date().getHours()).padStart(2,"0"); }
 }
+
+// No public registration: rules only accept anonymous visitors for writes
+// (sign_in_provider == 'anonymous') and the admin Email for admin read/write.
+// Anonymous Auth (enable: Console -> Authentication -> Sign-in method -> Anonymous).
+// Failure never blocks browsing; admin Email login is unaffected.
+let anonAuthPromise = null;
+function ensureSignedInForWrite(){
+  try{
+    if(window.auth && window.auth.currentUser) return Promise.resolve(true);
+    if(!window.auth || !window.signInAnonymously) return Promise.resolve(false);
+    if(!anonAuthPromise){
+      anonAuthPromise = window.signInAnonymously(window.auth)
+        .then(()=>true)
+        .catch(err=>{ console.warn("Anonymous sign-in failed (enable Anonymous in Firebase Authentication):",err); anonAuthPromise=null; return false; });
+    }
+    return anonAuthPromise;
+  }catch(_){ return Promise.resolve(false); }
+}
 function recordClickCount(kind,key){
   try{
     if(isAdminUser) return;
@@ -3032,8 +3053,11 @@ function recordClickCount(kind,key){
       updates[`daily/${today}/contactClicks`]=inc();
       updates[`daily/${today}/contacts/${key}`]=inc();
     }
-    const r=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),updates);
-    if(r&&r.catch)r.catch(err=>console.warn("Click count skipped:",err));
+    ensureSignedInForWrite().then(ok=>{
+      if(!ok) return;
+      const r=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),updates);
+      if(r&&r.catch)r.catch(err=>console.warn("Click count skipped:",err));
+    });
   }catch(err){ console.warn("Click count skipped:",err); }
 }
 
@@ -3070,18 +3094,24 @@ function flushDwellTime(){
       [`daily/${today}/dwellSessions`]: window.dbIncrement(1),
       [`daily/${today}/dwellBuckets/${bucket}`]: window.dbIncrement(1)
     };
-    const r=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),updates);
-    if(r&&r.catch)r.catch(err=>console.warn("Dwell count skipped:",err));
+    ensureSignedInForWrite().then(ok=>{
+      if(!ok) return;
+      const r=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),updates);
+      if(r&&r.catch)r.catch(err=>console.warn("Dwell count skipped:",err));
+    });
     // Exact max/min without reading: rules only accept a strictly larger max /
     // strictly smaller min (1-1800s). Each path is attempted separately so a
     // non-record value being denied does not block the aggregate counts.
     [["maxDwellSeconds",sec],["minDwellSeconds",sec],
      [`daily/${today}/maxDwellSeconds`,sec],[`daily/${today}/minDwellSeconds`,sec]
     ].forEach(([path,v])=>{
-      try{
-        const rr=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),{[path]:v});
-        if(rr&&rr.catch)rr.catch(()=>{});
-      }catch(_){}
+      ensureSignedInForWrite().then(ok=>{
+        if(!ok) return;
+        try{
+          const rr=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),{[path]:v});
+          if(rr&&rr.catch)rr.catch(()=>{});
+        }catch(_){}
+      });
     });
   }catch(err){ console.warn("Dwell count skipped:",err); }
 }
@@ -3231,6 +3261,7 @@ async function recordVisitorCount() {
     if (isNewVisitor) updates["uniqueVisitors"] = window.dbIncrement(1);
     if (isTodayNewVisitor) updates[`daily/${today}/uniqueVisitors`] = window.dbIncrement(1);
 
+    if(!(await ensureSignedInForWrite())) return;
     await window.dbUpdate(window.dbRef(window.db, ANALYTICS_NODE), updates);
 
     try {
@@ -3623,6 +3654,7 @@ async function submitLead(data, kind, statusEl){
   let saved=false, saveErr=null;
   try{
     if(await waitForFirebaseDb(5000)){
+      if(!(await ensureSignedInForWrite())) throw new Error("anonymous-auth-failed");
       const payload={...data,status:"new",
         createdAt:(window.dbServerTimestamp?window.dbServerTimestamp():Date.now())};
       await window.dbSet(window.dbPush(window.dbRef(window.db,LEADS_NODE)),payload);
@@ -3854,7 +3886,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           window.onAuthStateChanged(window.auth, (user) => {
             authStateKnown = true;
-            if (user && user.email !== ADMIN_EMAIL) {
+            if (user && !user.isAnonymous && user.email !== ADMIN_EMAIL) {
               isAdminUser = false;
               setText("auth-error", "此帳號不是管理者，已自動登出。");
               showToast("此帳號不是管理者，已自動登出。");
@@ -3863,6 +3895,7 @@ document.addEventListener("DOMContentLoaded", () => {
               return;
             }
             isAdminUser = Boolean(user && user.email === ADMIN_EMAIL);
+            if (!user) ensureSignedInForWrite();
             renderAll();
           });
           window.dbOnValue(window.dbRef(window.db, DB_NODE), (snap) => {
