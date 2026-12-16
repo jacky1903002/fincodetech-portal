@@ -1252,6 +1252,22 @@
                 el.classList.toggle('opacity-50', on);
                 el.classList.toggle('cursor-not-allowed', on);
             });
+            // 進階按鈕（匯出 PDF/PNG/Excel、儲存至雲端）訪客外觀鎖定：加鎖頭標示並變淡，
+            // 點擊仍走 requireLogin 跳登入引導；登入者完全不受影響
+            document.querySelectorAll('button[onclick*="export" i], button[onclick*="save"][onclick*="Firebase"]').forEach(el => {
+                if (el.closest('#tab-excel')) return;
+                el.title = on ? '訪客模式鎖定，請登入後使用' : '';
+                el.classList.toggle('opacity-60', on);
+                let lock = el.querySelector('.guest-lock-label');
+                if (on && !lock) {
+                    lock = document.createElement('span');
+                    lock.className = 'guest-lock-label';
+                    lock.textContent = ' \uD83D\uDD12訪客鎖定';
+                    el.appendChild(lock);
+                } else if (!on && lock) {
+                    lock.remove();
+                }
+            });
         }
 
         function enterGuestMode() {
