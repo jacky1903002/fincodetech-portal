@@ -37,24 +37,24 @@
 
   <style>
     :root {
-      --bg-sidebar: linear-gradient(180deg, #1b1912 0%, #2b2517 48%, #3c321c 100%);
-      --bg-sidebar-active: linear-gradient(90deg, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0.08) 100%);
-      --bg-workspace: #f6f4ef;
+      --bg-sidebar: linear-gradient(180deg, #e8f2fc 0%, #dcebfb 52%, #cfe2f8 100%);
+      --bg-sidebar-active: linear-gradient(90deg, rgba(0, 102, 204, 0.16) 0%, rgba(0, 102, 204, 0.05) 100%);
+      --bg-workspace: #f4f8fd;
       --bg-card: #ffffff;
-      --bg-subtle: #faf8f3;
-      --ink-sidebar: #f5f2e8;
-      --ink-sidebar-muted: #b8ae92;
-      --ink-main: #1f2328;
-      --ink-secondary: #4b5563;
-      --ink-muted: #6b7280;
-      --accent-gold: #c59b27;
-      --accent-gold-bright: #e3bc4b;
-      --accent-teal: #156064;
-      --border-soft: #e5dfd2;
-      --border-strong: #d4cbb8;
-      --shadow-panel: 0 6px 20px rgba(31, 35, 40, 0.05);
-      --shadow-card: 0 8px 24px rgba(31, 35, 40, 0.06);
-      --shadow-hover: 0 16px 32px rgba(21, 96, 100, 0.14);
+      --bg-subtle: #edf4fc;
+      --ink-sidebar: #0d2b52;
+      --ink-sidebar-muted: #47678f;
+      --ink-main: #0d2b52;
+      --ink-secondary: #334e68;
+      --ink-muted: #526f8e;
+      --accent-gold: #0066cc;
+      --accent-gold-bright: #0066cc;
+      --accent-teal: #0066cc;
+      --border-soft: #d4e4f7;
+      --border-strong: #b6d1f2;
+      --shadow-panel: 0 6px 20px rgba(0, 102, 204, 0.06);
+      --shadow-card: 0 8px 24px rgba(13, 43, 82, 0.07);
+      --shadow-hover: 0 16px 32px rgba(0, 102, 204, 0.16);
       --sidebar-w: 264px;
     }
 
@@ -154,14 +154,14 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      border-right: 1px solid rgba(227, 188, 75, 0.22);
+      border-right: 1px solid #c7ddf7;
       z-index: 50;
       transition: transform 0.25s ease;
     }
 
     .sidebar-brand {
       padding: 20px 18px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(0, 102, 204, 0.14);
       display: flex;
       align-items: center;
       gap: 12px;
@@ -171,37 +171,38 @@
       width: 40px;
       height: 40px;
       border-radius: 10px;
-      border: 1.5px solid rgba(227, 188, 75, 0.65);
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--accent-gold-bright);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: #0066cc;
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       font-size: 17px;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.24);
     }
 
     .brand-info-title {
       font-size: 15px;
       font-weight: 900;
-      color: #ffffff;
+      color: #0d2b52;
       line-height: 1.25;
       letter-spacing: 0.2px;
     }
 
     .brand-info-sub {
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.8px;
-      color: var(--accent-gold-bright);
+      color: #0066cc;
       text-transform: uppercase;
       margin-top: 2px;
     }
 
     .sidebar-section-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--ink-sidebar-muted);
       padding: 16px 20px 6px;
       letter-spacing: 0.5px;
@@ -222,7 +223,7 @@
       color: var(--ink-sidebar);
       padding: 10px 12px;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -234,14 +235,15 @@
     }
 
     .nav-item-btn:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.65);
+      color: #0066cc;
     }
 
     .nav-item-btn.active {
       background: var(--bg-sidebar-active);
-      color: #ffffff;
-      font-weight: 800;
+      color: #0066cc;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(0, 102, 204, 0.2);
     }
 
     .nav-item-btn.active::before {
@@ -252,7 +254,7 @@
       bottom: 7px;
       width: 3.5px;
       border-radius: 4px;
-      background: var(--accent-gold-bright);
+      background: #0066cc;
     }
 
     .nav-item-left {
@@ -266,8 +268,9 @@
       font-weight: 800;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--accent-gold-bright);
+      background: #ffffff;
+      color: #0066cc;
+      border: 1px solid #c7ddf7;
     }
 
     .nav-badge-gold {
@@ -275,14 +278,14 @@
       font-weight: 800;
       padding: 1px 7px;
       border-radius: 999px;
-      background: rgba(227, 188, 75, 0.2);
-      color: var(--accent-gold-bright);
-      border: 1px solid rgba(227, 188, 75, 0.45);
+      background: #0066cc;
+      color: #ffffff;
+      border: 1px solid #0066cc;
     }
 
     .sidebar-divider {
       height: 1px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(0, 102, 204, 0.14);
       margin: 12px 18px;
     }
 
@@ -292,8 +295,8 @@
       gap: 10px;
       padding: 9px 20px;
       font-size: 13px;
-      font-weight: 600;
-      color: #d6cfc0;
+      font-weight: 700;
+      color: #1e426e;
       text-decoration: none;
       background: transparent;
       border: none;
@@ -304,22 +307,22 @@
     }
 
     .sidebar-link-row:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.05);
+      color: #0066cc;
+      background: rgba(255, 255, 255, 0.55);
     }
 
     .sidebar-footer {
       margin: 14px 12px 16px;
       padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(227, 188, 75, 0.22);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid #bdd7f5;
     }
 
     .sidebar-footer-title {
       font-size: 12.5px;
-      font-weight: 800;
-      color: #ffffff;
+      font-weight: 900;
+      color: #0d2b52;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -821,58 +824,58 @@
     }
 
     .tone-0 {
-      --card-bg: linear-gradient(155deg, #ffffff 0%, #eef7f7 100%);
-      --card-border: #c5dfe1;
-      --card-border-hover: #156064;
-      --card-bar: linear-gradient(90deg, #156064, #2b8a88);
-      --badge-bg: #d9efef;
-      --badge-fg: #114c4f;
-      --btn-bg: #156064;
-      --btn-hover: #0e4649;
+      --card-bg: linear-gradient(155deg, #ffffff 0%, #fff2eb 100%);
+      --card-border: #ffc4a3;
+      --card-border-hover: #f25c2a;
+      --card-bar: linear-gradient(90deg, #ff6b3d, #ff9e44);
+      --badge-bg: #ffe2d1;
+      --badge-fg: #b8370b;
+      --btn-bg: #e85325;
+      --btn-hover: #c43f16;
     }
 
     .tone-1 {
-      --card-bg: linear-gradient(155deg, #ffffff 0%, #fdf8ea 100%);
-      --card-border: #ebd79b;
-      --card-border-hover: #b88918;
-      --card-bar: linear-gradient(90deg, #b88918, #dfb138);
-      --badge-bg: #faecc3;
-      --badge-fg: #7a5807;
-      --btn-bg: #9c7210;
-      --btn-hover: #7c590a;
+      --card-bg: linear-gradient(155deg, #ffffff 0%, #e8f8ff 100%);
+      --card-border: #9ee0ff;
+      --card-border-hover: #0095d9;
+      --card-bar: linear-gradient(90deg, #00a8e8, #2cd4bf);
+      --badge-bg: #d1f1ff;
+      --badge-fg: #006494;
+      --btn-bg: #008ecc;
+      --btn-hover: #006fa1;
     }
 
     .tone-2 {
-      --card-bg: linear-gradient(155deg, #ffffff 0%, #eef4fb 100%);
-      --card-border: #c7d9ee;
-      --card-border-hover: #255896;
-      --card-bar: linear-gradient(90deg, #255896, #3d7bc4);
-      --badge-bg: #dce8f7;
-      --badge-fg: #1b4273;
-      --btn-bg: #255896;
-      --btn-hover: #1a406e;
+      --card-bg: linear-gradient(155deg, #ffffff 0%, #fff9e3 100%);
+      --card-border: #ffe082;
+      --card-border-hover: #e59a00;
+      --card-bar: linear-gradient(90deg, #ffbe0b, #fb8500);
+      --badge-bg: #fff0b8;
+      --badge-fg: #945d00;
+      --btn-bg: #d98200;
+      --btn-hover: #b36a00;
     }
 
     .tone-3 {
-      --card-bg: linear-gradient(155deg, #ffffff 0%, #eef9f2 100%);
-      --card-border: #c3e6cf;
-      --card-border-hover: #1e7346;
-      --card-bar: linear-gradient(90deg, #1e7346, #349963);
-      --badge-bg: #d5f0de;
-      --badge-fg: #155734;
-      --btn-bg: #1e7346;
-      --btn-hover: #155534;
+      --card-bg: linear-gradient(155deg, #ffffff 0%, #f6ebff 100%);
+      --card-border: #dfb8ff;
+      --card-border-hover: #9b30ff;
+      --card-bar: linear-gradient(90deg, #a855f7, #ec4899);
+      --badge-bg: #eed9ff;
+      --badge-fg: #7018b8;
+      --btn-bg: #8c2be2;
+      --btn-hover: #6f1db8;
     }
 
     .tone-4 {
-      --card-bg: linear-gradient(155deg, #ffffff 0%, #fdf2ed 100%);
-      --card-border: #f0ccb9;
-      --card-border-hover: #b84a27;
-      --card-bar: linear-gradient(90deg, #b84a27, #d96b43);
-      --badge-bg: #fbe0d2;
-      --badge-fg: #873217;
-      --btn-bg: #b84a27;
-      --btn-hover: #8f361a;
+      --card-bg: linear-gradient(155deg, #ffffff 0%, #e6fcf5 100%);
+      --card-border: #8ce9cf;
+      --card-border-hover: #0ca678;
+      --card-bar: linear-gradient(90deg, #12b886, #38d9a9);
+      --badge-bg: #c3fae8;
+      --badge-fg: #087f5b;
+      --btn-bg: #099268;
+      --btn-hover: #066f4f;
     }
 
     .card-meta-top {
@@ -1016,10 +1019,10 @@
 
     .card-toolbar-panel {
       background: #ffffff;
-      border: 1px solid var(--border-soft);
+      border: 1px solid #d4e4f7;
       border-radius: 14px;
       padding: 16px 22px;
-      box-shadow: var(--shadow-panel);
+      box-shadow: 0 8px 24px rgba(10, 34, 64, 0.06);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1057,13 +1060,14 @@
       transform: rotateY(180deg);
     }
 
+    /* FINCODEENG_2.webp Visual Identity */
     .card-face-panel {
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
+      background-color: #f4f8fd;
+      border: 1px solid #d6e6fa;
       border-radius: 18px;
-      box-shadow: 0 14px 36px rgba(31, 35, 40, 0.08);
+      box-shadow: 0 16px 38px rgba(0, 102, 204, 0.1), 0 4px 12px rgba(10, 34, 64, 0.05);
       overflow: hidden;
       position: relative;
     }
@@ -1075,27 +1079,62 @@
       width: 100%;
     }
 
-    .card-top-gold-bar {
-      height: 5px;
-      background: linear-gradient(90deg, var(--accent-teal), var(--accent-gold-bright), var(--accent-teal));
-    }
-
-    .card-bottom-gold-bar {
-      height: 6px;
-      background: linear-gradient(90deg, #1b1912 0%, var(--accent-teal) 50%, var(--accent-gold) 100%);
-    }
-
-    .card-inner-pad {
-      padding: 28px 30px 30px;
+    .fincode-card-canvas {
+      position: relative;
+      padding: 32px 34px 30px;
       background:
-        radial-gradient(circle at 92% 10%, rgba(227, 188, 75, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 6% 92%, rgba(21, 96, 100, 0.07) 0%, transparent 45%),
-        #ffffff;
+        radial-gradient(circle at 96% 4%, rgba(168, 206, 248, 0.52) 0%, rgba(168, 206, 248, 0.22) 22%, transparent 38%),
+        linear-gradient(135deg, #f8fbff 0%, #f1f7fe 55%, #eaf3fd 100%);
+      overflow: hidden;
+    }
+
+    /* Subtle analytics chart watermark layer */
+    .fincode-card-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background-image:
+        linear-gradient(90deg, rgba(0, 102, 204, 0.05) 1px, transparent 1px),
+        linear-gradient(rgba(0, 102, 204, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .fincode-watermark-bars {
+      position: absolute;
+      right: 22%;
+      top: 18%;
+      width: 240px;
+      height: 150px;
+      pointer-events: none;
+      opacity: 0.12;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 0;
+    }
+
+    .fincode-watermark-bars span {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      background: #0066cc;
+    }
+
+    .fincode-card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .fincode-bottom-bar {
+      height: 10px;
+      width: 100%;
+      background: #0066cc;
     }
 
     .front-card-layout {
       display: grid;
-      grid-template-columns: 1.45fr 0.85fr;
+      grid-template-columns: 1.45fr 0.82fr;
       gap: 28px;
       align-items: center;
     }
@@ -1107,33 +1146,101 @@
       flex-wrap: wrap;
     }
 
-    .card-f-badge {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      background: var(--accent-teal);
+    /* Double-clickable Company LOGO container */
+    .card-logo-editable {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      background: #0066cc;
       color: #ffffff;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 16px rgba(21, 96, 100, 0.24);
+      box-shadow: 0 8px 18px rgba(0, 102, 204, 0.26);
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
       flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card-logo-editable:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 10px 22px rgba(0, 102, 204, 0.35);
+    }
+
+    .card-logo-editable img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+      display: block;
+    }
+
+    .card-logo-hint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0066cc;
+      background: rgba(0, 102, 204, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .logo-url-editor-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #0066cc;
+      box-shadow: 0 10px 24px rgba(0, 102, 204, 0.14);
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo-url-editor-bar.open {
+      display: flex;
+    }
+
+    .logo-url-editor-bar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #b8d4f5;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0a2240;
+      outline: none;
+    }
+
+    .logo-url-editor-bar input:focus {
+      border-color: #0066cc;
     }
 
     .card-org-en {
-      font-size: 1.95rem;
+      font-size: 2.05rem;
       font-weight: 900;
-      color: var(--ink-main);
-      line-height: 1.1;
+      color: #0a2240;
+      line-height: 1.08;
       letter-spacing: -0.02em;
     }
 
     .card-org-zh {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      color: var(--accent-teal);
+      color: #0066cc;
       margin-top: 3px;
     }
 
@@ -1146,54 +1253,62 @@
     }
 
     .card-person-name {
-      font-size: 1.9rem;
+      font-size: 1.95rem;
       font-weight: 900;
-      color: var(--accent-teal);
+      color: #0066cc;
       line-height: 1.2;
     }
 
     .card-role-pill {
       display: inline-flex;
       align-items: center;
-      padding: 5px 14px;
+      padding: 6px 18px;
       border-radius: 999px;
-      background: var(--accent-teal);
+      background: #0066cc;
       color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-
-    .card-contact-cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 20px;
-    }
-
-    .card-info-tile {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-tile-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--ink-muted);
-      letter-spacing: 0.4px;
-    }
-
-    .card-tile-value {
       font-size: 14px;
       font-weight: 800;
-      color: var(--ink-main);
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.24);
+    }
+
+    .fincode-info-lines {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0a2240;
+    }
+
+    .fincode-info-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(0, 102, 204, 0.12);
+    }
+
+    .fincode-info-text {
+      color: #0a2240;
+      font-weight: 700;
       word-break: break-all;
+    }
+
+    .fincode-info-text a {
+      color: #0a2240;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .fincode-info-text a:hover {
+      color: #0066cc;
+      text-decoration: underline;
     }
 
     .card-tile-actions {
@@ -1204,13 +1319,13 @@
     }
 
     .btn-mini-action {
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 7px;
       font-size: 11.5px;
       font-weight: 800;
-      border: 1px solid var(--border-strong);
+      border: 1px solid #bcd6f5;
       background: #ffffff;
-      color: var(--ink-main);
+      color: #0a2240;
       text-decoration: none;
       cursor: pointer;
       display: inline-flex;
@@ -1220,56 +1335,41 @@
     }
 
     .btn-mini-action:hover {
-      border-color: var(--accent-teal);
-      color: var(--accent-teal);
+      border-color: #0066cc;
+      color: #0066cc;
     }
 
     .btn-mini-teal {
-      background: var(--accent-teal);
-      border-color: var(--accent-teal);
+      background: #0066cc;
+      border-color: #0066cc;
       color: #ffffff;
     }
 
     .btn-mini-teal:hover {
-      background: #0e4649;
+      background: #004d99;
       color: #ffffff;
     }
 
-    .card-schedule-strip {
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: #fdf8ea;
-      border: 1px solid #ebd79b;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--ink-main);
-    }
-
     .card-qr-box {
-      background: #fcfbf7;
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #d4e5fa;
+      border-radius: 18px;
       padding: 20px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 102, 204, 0.07);
     }
 
     .card-qr-frame {
-      width: 158px;
-      height: 158px;
+      width: 164px;
+      height: 164px;
       padding: 10px;
-      border-radius: 14px;
+      border-radius: 16px;
       background: #ffffff;
-      border: 2px solid rgba(21, 96, 100, 0.25);
+      border: 2px solid #9bc3f3;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1279,10 +1379,17 @@
 
     .card-qr-frame:hover {
       transform: scale(1.03);
-      border-color: var(--accent-teal);
+      border-color: #0066cc;
     }
 
-    /* Back Card Layout */
+    .fincode-scan-label {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #1e3a5f;
+      letter-spacing: 0.5px;
+    }
+
+    /* Back Card Layout in FINCODEENG_2.webp Blue/Navy Theme */
     .back-header-block {
       display: flex;
       align-items: flex-start;
@@ -1293,16 +1400,16 @@
     }
 
     .back-title-main {
-      font-size: 1.85rem;
+      font-size: 1.9rem;
       font-weight: 900;
-      color: var(--ink-main);
+      color: #0a2240;
       line-height: 1.2;
     }
 
     .back-slogan {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 900;
-      color: var(--accent-teal);
+      color: #0066cc;
       margin-top: 4px;
     }
 
@@ -1314,8 +1421,8 @@
     }
 
     .pillar-card {
-      background: var(--bg-subtle);
-      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      border: 1.5px solid #9bc3f3;
       border-radius: 14px;
       padding: 16px 14px;
       text-align: center;
@@ -1323,36 +1430,37 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.06);
       transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .pillar-card:hover {
       transform: translateY(-3px);
-      border-color: var(--accent-teal);
+      border-color: #0066cc;
     }
 
     .pillar-circle-icon {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 999px;
-      background: #e3f1f1;
-      color: var(--accent-teal);
+      background: #e6f1fc;
+      color: #0066cc;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 20px;
     }
 
     .pillar-name {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 900;
-      color: var(--ink-main);
+      color: #0a2240;
     }
 
     .pillar-desc {
       font-size: 12px;
-      color: var(--ink-secondary);
+      color: #334e68;
       line-height: 1.45;
     }
 
@@ -1364,8 +1472,8 @@
     }
 
     .back-highlights-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #d4e5fa;
       border-radius: 14px;
       padding: 18px 20px;
       display: flex;
@@ -1374,9 +1482,9 @@
     }
 
     .back-github-line {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 900;
-      color: var(--ink-main);
+      color: #0a2240;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1384,9 +1492,9 @@
     }
 
     .back-domains-line {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
-      color: var(--ink-secondary);
+      color: #334e68;
     }
 
     .back-cta-row {
@@ -1398,23 +1506,24 @@
     }
 
     .btn-chat-pill {
-      padding: 10px 22px;
+      padding: 10px 24px;
       border-radius: 999px;
-      background: var(--accent-teal);
+      background: #0066cc;
       color: #ffffff;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 14.5px;
       text-decoration: none;
       border: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.25);
       transition: background 0.16s ease;
     }
 
     .btn-chat-pill:hover {
-      background: #0e4649;
+      background: #004d99;
     }
 
     /* Side-by-Side Dual Card Comparison Mode */
@@ -1434,9 +1543,9 @@
       bottom: 22px;
       right: 24px;
       z-index: 150;
-      background: #1b1912;
+      background: #0a2240;
       color: #ffffff;
-      border: 1px solid var(--accent-gold-bright);
+      border: 1px solid #66aaff;
       border-radius: 11px;
       padding: 11px 16px;
       font-size: 13px;
@@ -1550,6 +1659,8 @@
       .workspace-topbar,
       .admin-panel-bar,
       .card-toolbar-panel,
+      .logo-url-editor-bar,
+      .card-logo-hint-badge,
       .workspace-footer,
       .toast-notice,
       .modal-backdrop {
@@ -1617,12 +1728,14 @@
         padding-left: 16px;
         padding-right: 16px;
       }
-      .contact-grid-2col,
-      .card-contact-cards {
+      .contact-grid-2col {
         grid-template-columns: 1fr;
       }
-      .card-inner-pad {
-        padding: 20px 18px 22px;
+      .fincode-card-canvas {
+        padding: 22px 18px 20px;
+      }
+      .fincode-info-lines {
+        font-size: 14.5px;
       }
     }
 
@@ -1699,11 +1812,11 @@
 
         <div class="sidebar-section-label">獨立名片與洽談</div>
         <button type="button" class="nav-item-btn" id="sidebar-card-btn" onclick="setActiveView('card')">
-          <span class="nav-item-left"><span>🪪</span><span>數位名片（獨立頁）</span></span>
+          <span class="nav-item-left"><span>🪪</span><span>數位名片</span></span>
           <span class="nav-badge-gold">正反面</span>
         </button>
 
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A8%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%93%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%80%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B1%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A7%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%BB%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="sidebar-link-row">
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A8%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%99%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%8B%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8F%E5%BC%8F%E7%B3%B5%E7%B5%B8%E8%A8%88%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%BA%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%B8%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="sidebar-link-row">
           <span>✉️</span><span>Gmail 專案洽談</span>
         </a>
         <a href="tel:0921520352" class="sidebar-link-row">
@@ -1754,8 +1867,7 @@
 
         <div class="toolbar-right">
           <span style="font-size: 12.5px; font-weight: 700; color: var(--ink-muted);" id="count-status">顯示 22 個系統</span>
-          <button type="button" class="btn-dash btn-dash-gold" id="topbar-card-toggle" onclick="toggleViewMode()">🪪 切換數位名片</button>
-          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%93%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%80%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%BB%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash btn-dash-primary">✉️ 專案洽談</a>
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%99%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%8B%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8F%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%88%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%88%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8C%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%B8%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash btn-dash-primary">✉️ 專案洽談</a>
         </div>
       </header>
 
@@ -1831,10 +1943,7 @@
 
             <div class="summary-note-bar">
               <span>說明：點擊任一系統卡片的「開啟系統」可體驗線上功能，或點擊「專案洽談」直接開啟 Gmail 帶入預設主旨與歡迎洽談內容。</span>
-              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <button type="button" class="btn-mini-action" onclick="setActiveView('card')">🪪 前往獨立數位名片頁</button>
-                <span style="font-weight: 700; color: var(--ink-main);">收件信箱：n1693131@gmail.com</span>
-              </div>
+              <span style="font-weight: 700; color: var(--ink-main);">收件信箱：n1693131@gmail.com</span>
             </div>
           </section>
 
@@ -1864,7 +1973,7 @@
           <!-- 名片模式控制列 -->
           <div class="card-toolbar-panel">
             <div class="card-toolbar-left">
-              <span class="contact-pane-tag">🪪 獨立名片檢視模式（#card）</span>
+              <span class="contact-pane-tag" style="background:#e6f1fc;color:#0066cc;">🪪 獨立名片檢視模式（#card）</span>
               <div class="segmented-tabs" role="group" aria-label="名片正反面與對照檢視">
                 <button type="button" class="seg-btn active" id="card-side-front-btn" onclick="setCardDisplayMode('front')">正面名片</button>
                 <button type="button" class="seg-btn" id="card-side-back-btn" onclick="setCardDisplayMode('back')">背面服務</button>
@@ -1874,159 +1983,206 @@
             </div>
 
             <div class="card-toolbar-actions">
+              <button type="button" class="btn-dash" onclick="openLogoUrlEditor()">🖼️ 設定公司 LOGO 網址</button>
               <button type="button" class="btn-dash" onclick="downloadVCard()">📥 下載 .vcf</button>
               <button type="button" class="btn-dash" onclick="window.print()">🖨️ 列印名片</button>
-              <button type="button" class="btn-dash btn-dash-primary" onclick="setActiveView('portal')">← 返回系統儀表板</button>
             </div>
           </div>
 
           <!-- 3D 翻轉單面名片舞台 -->
           <div class="card-stage-wrapper" id="single-flip-stage">
             <div class="card-flip-box" id="card-flip-box">
-              <!-- 正面名片（FINCODEENG.webp） -->
+              <!-- 正面名片（FINCODEENG_2.webp 風格） -->
               <article class="card-face-panel" id="card-front-article">
-                <div class="card-top-gold-bar"></div>
-                <div class="card-inner-pad">
-                  <div class="front-card-layout">
-                    <div>
-                      <div class="card-brand-lockup">
-                        <div class="card-f-badge">F</div>
-                        <div>
-                          <div class="card-org-en">Fincode</div>
-                          <div class="card-org-zh">報表管家科技工作室</div>
-                        </div>
-                      </div>
+                <div class="fincode-card-canvas">
+                  <div class="fincode-watermark-bars" aria-hidden="true">
+                    <span style="height:28%"></span>
+                    <span style="height:42%"></span>
+                    <span style="height:36%"></span>
+                    <span style="height:64%"></span>
+                    <span style="height:82%"></span>
+                    <span style="height:54%"></span>
+                    <span style="height:92%"></span>
+                  </div>
 
-                      <div class="card-person-row">
-                        <div class="card-person-name">Jacky Liu</div>
-                        <span class="card-role-pill">程式系統大師</span>
-                      </div>
-
-                      <div class="card-contact-cards">
-                        <div class="card-info-tile">
+                  <div class="fincode-card-content">
+                    <div class="front-card-layout">
+                      <div>
+                        <div class="card-brand-lockup">
+                          <div
+                            class="card-logo-editable"
+                            data-logo-slot="front"
+                            ondblclick="openLogoUrlEditor()"
+                            title="雙擊此 LOGO 貼上圖片網址連結（留空可還原預設 F 標誌）"
+                            aria-label="公司 LOGO，雙擊可貼上網址連結"
+                          >F</div>
                           <div>
-                            <div class="card-tile-label">手機</div>
-                            <div class="card-tile-value">0921-520-352</div>
-                          </div>
-                          <div class="card-tile-actions">
-                            <a href="tel:0921520352" class="btn-mini-action btn-mini-teal">📞 撥號</a>
-                            <button type="button" class="btn-mini-action" onclick="copyWithToast('0921-520-352', '已複製手機號碼 0921-520-352')">複製</button>
-                          </div>
-                        </div>
-
-                        <div class="card-info-tile">
-                          <div>
-                            <div class="card-tile-label">EMAIL</div>
-                            <div class="card-tile-value">n1693131@gmail.com</div>
-                          </div>
-                          <div class="card-tile-actions">
-                            <a href="mailto:n1693131@gmail.com" class="btn-mini-action btn-mini-teal">✉️ 寄信</a>
-                            <button type="button" class="btn-mini-action" onclick="copyWithToast('n1693131@gmail.com', '已複製 Email n1693131@gmail.com')">複製</button>
+                            <div class="card-org-en">Fincode</div>
+                            <div class="card-org-zh">報表管家科技工作室</div>
+                            <span
+                              class="card-logo-hint-badge"
+                              ondblclick="openLogoUrlEditor()"
+                              onclick="openLogoUrlEditor()"
+                              title="雙擊 LOGO 或點擊此處貼上公司 LOGO 圖片網址"
+                            >
+                              <span>🖱️ 雙擊 LOGO 貼上網址</span>
+                            </span>
                           </div>
                         </div>
 
-                        <div class="card-info-tile">
-                          <div>
-                            <div class="card-tile-label">LINE</div>
-                            <div class="card-tile-value">0921520352</div>
-                          </div>
-                          <div class="card-tile-actions">
-                            <button type="button" class="btn-mini-action btn-mini-teal" onclick="copyWithToast('0921520352', '已複製 LINE（0921520352），可於 LINE 搜尋加入好友')">複製 LINE</button>
-                          </div>
+                        <!-- 雙擊 LOGO 後展開的網址貼上列 -->
+                        <div class="logo-url-editor-bar" id="logo-url-editor-bar">
+                          <label for="logo-url-input" style="font-size:12px;font-weight:800;color:#0a2240;">LOGO 網址：</label>
+                          <input
+                            type="url"
+                            id="logo-url-input"
+                            placeholder="貼上圖片網址（https://...），留空儲存可還原 F 標誌"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();saveCustomLogoUrl();}"
+                          >
+                          <button type="button" class="btn-mini-action btn-mini-teal" onclick="saveCustomLogoUrl()">儲存 LOGO</button>
+                          <button type="button" class="btn-mini-action" onclick="resetCustomLogoUrl()">還原預設 F</button>
+                          <button type="button" class="btn-mini-action" onclick="closeLogoUrlEditor()">取消</button>
                         </div>
 
-                        <div class="card-info-tile">
-                          <div>
-                            <div class="card-tile-label">FACEBOOK</div>
-                            <div class="card-tile-value">facebook.com/jinxun.liu</div>
+                        <div class="card-person-row">
+                          <div class="card-person-name">Jacky Liu</div>
+                          <span class="card-role-pill">程式系統大師</span>
+                        </div>
+
+                        <div class="fincode-info-lines">
+                          <div class="fincode-info-line">
+                            <span class="fincode-info-text">手機 <a href="tel:0921520352">0921-520-352</a></span>
+                            <div class="card-tile-actions">
+                              <a href="tel:0921520352" class="btn-mini-action btn-mini-teal">📞 撥號</a>
+                              <button type="button" class="btn-mini-action" onclick="copyWithToast('0921-520-352', '已複製手機號碼 0921-520-352')">複製</button>
+                            </div>
                           </div>
-                          <div class="card-tile-actions">
-                            <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-mini-action btn-mini-teal">開啟 FB ↗</a>
-                            <button type="button" class="btn-mini-action" onclick="copyWithToast('https://facebook.com/jinxun.liu', '已複製 Facebook 網址')">複製</button>
+
+                          <div class="fincode-info-line">
+                            <span class="fincode-info-text"><a href="mailto:n1693131@gmail.com">n1693131@gmail.com</a></span>
+                            <div class="card-tile-actions">
+                              <a href="mailto:n1693131@gmail.com" class="btn-mini-action btn-mini-teal">✉️ 寄信</a>
+                              <button type="button" class="btn-mini-action" onclick="copyWithToast('n1693131@gmail.com', '已複製 Email n1693131@gmail.com')">複製</button>
+                            </div>
+                          </div>
+
+                          <div class="fincode-info-line">
+                            <span class="fincode-info-text">LINE 0921520352</span>
+                            <div class="card-tile-actions">
+                              <button type="button" class="btn-mini-action btn-mini-teal" onclick="copyWithToast('0921520352', '已複製 LINE（0921520352），可於 LINE 搜尋加入好友')">複製 LINE</button>
+                            </div>
+                          </div>
+
+                          <div class="fincode-info-line">
+                            <span class="fincode-info-text"><a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer">facebook.com/jinxun.liu</a></span>
+                            <div class="card-tile-actions">
+                              <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-mini-action btn-mini-teal">開啟 FB ↗</a>
+                              <button type="button" class="btn-mini-action" onclick="copyWithToast('https://facebook.com/jinxun.liu', '已複製 Facebook 網址')">複製</button>
+                            </div>
+                          </div>
+
+                          <div class="fincode-info-line">
+                            <span class="fincode-info-text">平日 08:00-22:00 假日 10:00-21:00</span>
+                          </div>
+
+                          <div class="fincode-info-line">
+                            <span class="fincode-info-text">可遠端接案・新竹</span>
                           </div>
                         </div>
                       </div>
 
-                      <div class="card-schedule-strip">
-                        <span>🕒 平日 08:00-22:00 假日 10:00-21:00</span>
-                        <span style="color: var(--accent-teal);">📍 可遠端接案・新竹</span>
+                      <div class="card-qr-box">
+                        <div class="card-qr-frame" onclick="openQrZoomModal()" title="點擊放大 QR Code">
+                          <div data-qr-mount="front" style="width:100%;height:100%;"></div>
+                        </div>
+                        <div class="fincode-scan-label">掃描加 FB</div>
+                        <button type="button" class="btn-mini-action" onclick="openQrZoomModal()">🔍 放大檢視 QR Code</button>
                       </div>
-                    </div>
-
-                    <div class="card-qr-box">
-                      <span class="contact-pane-tag">掃描加 FB</span>
-                      <div class="card-qr-frame" onclick="openQrZoomModal()" title="點擊放大 QR Code">
-                        <div data-qr-mount="front" style="width:100%;height:100%;"></div>
-                      </div>
-                      <div style="font-size:15px;font-weight:900;color:var(--ink-main);">掃描加 FB</div>
-                      <div style="font-size:11.5px;color:var(--ink-muted);">facebook.com/jinxun.liu</div>
-                      <button type="button" class="btn-mini-action" onclick="openQrZoomModal()">🔍 放大檢視 QR Code</button>
                     </div>
                   </div>
                 </div>
-                <div class="card-bottom-gold-bar"></div>
+                <div class="fincode-bottom-bar"></div>
               </article>
 
-              <!-- 背面服務（FINCODE背_3.png） -->
+              <!-- 背面服務（FINCODE背_3.png + FINCODEENG_2.webp 藍白配色） -->
               <article class="card-face-panel card-face-back-panel" id="card-back-article">
-                <div class="card-top-gold-bar"></div>
-                <div class="card-inner-pad">
-                  <div class="back-header-block">
-                    <div>
-                      <div class="back-title-main">Fincode 報表管家</div>
-                      <div class="back-slogan">把散亂資料整理成好用的系統</div>
-                    </div>
-                    <span class="card-role-pill">四向核心服務</span>
+                <div class="fincode-card-canvas">
+                  <div class="fincode-watermark-bars" aria-hidden="true">
+                    <span style="height:35%"></span>
+                    <span style="height:55%"></span>
+                    <span style="height:45%"></span>
+                    <span style="height:75%"></span>
+                    <span style="height:90%"></span>
+                    <span style="height:60%"></span>
+                    <span style="height:85%"></span>
                   </div>
 
-                  <div class="pillars-grid-4">
-                    <div class="pillar-card">
-                      <div class="pillar-circle-icon">$</div>
-                      <div class="pillar-name">財務系統</div>
-                      <div class="pillar-desc">帳務收支、成本結構與自動報表彙整</div>
-                    </div>
-                    <div class="pillar-card">
-                      <div class="pillar-circle-icon">&lt;/&gt;</div>
-                      <div class="pillar-name">公司網頁</div>
-                      <div class="pillar-desc">企業官網、系統介面與互動展示建置</div>
-                    </div>
-                    <div class="pillar-card">
-                      <div class="pillar-circle-icon">☰</div>
-                      <div class="pillar-name">資料整理</div>
-                      <div class="pillar-desc">清洗與結構化分散表格，建立好用系統</div>
-                    </div>
-                    <div class="pillar-card">
-                      <div class="pillar-circle-icon">AI</div>
-                      <div class="pillar-name">自動化</div>
-                      <div class="pillar-desc">串接重複流程與智慧輔助，省時降錯</div>
-                    </div>
-                  </div>
-
-                  <div class="back-bottom-grid">
-                    <div class="back-highlights-box">
-                      <div class="back-github-line">
-                        <span>💻 GitHub 45+ 個公開專案</span>
+                  <div class="fincode-card-content">
+                    <div class="back-header-block">
+                      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <div
+                          class="card-logo-editable"
+                          data-logo-slot="back"
+                          ondblclick="openLogoUrlEditor()"
+                          title="雙擊此 LOGO 貼上圖片網址連結（留空可還原預設 F 標誌）"
+                          aria-label="公司 LOGO，雙擊可貼上網址連結"
+                        >F</div>
+                        <div>
+                          <div class="back-title-main">Fincode 報表管家</div>
+                          <div class="back-slogan">把散亂資料整理成好用的系統</div>
+                        </div>
                       </div>
-                      <div class="back-domains-line">
-                        應用領域：<strong style="color:var(--accent-teal);">製造工廠・財務行政・學習工具</strong>
-                      </div>
-                      <div class="back-cta-row">
-                        <button type="button" class="btn-chat-pill" onclick="setActiveView('portal')">有想法歡迎聊聊 →</button>
-                        <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-dash">💬 FB 私訊</a>
-                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%93%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%80%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%B5%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash">✉️ 專案洽談</a>
-                      </div>
+                      <span class="card-role-pill">四向核心服務</span>
                     </div>
 
-                    <div class="card-qr-box">
-                      <div class="card-qr-frame" onclick="openQrZoomModal()" title="點擊放大 QR Code">
-                        <div data-qr-mount="back" style="width:100%;height:100%;"></div>
+                    <div class="pillars-grid-4">
+                      <div class="pillar-card">
+                        <div class="pillar-circle-icon">$</div>
+                        <div class="pillar-name">財務系統</div>
+                        <div class="pillar-desc">帳務收支、成本結構與自動報表彙整</div>
                       </div>
-                      <div style="font-size:14px;font-weight:900;color:var(--ink-main);">掃描加 FB</div>
-                      <button type="button" class="btn-mini-action" onclick="openQrZoomModal()">🔍 放大檢視 QR Code</button>
+                      <div class="pillar-card">
+                        <div class="pillar-circle-icon">&lt;/&gt;</div>
+                        <div class="pillar-name">公司網頁</div>
+                        <div class="pillar-desc">企業官網、系統介面與互動展示建置</div>
+                      </div>
+                      <div class="pillar-card">
+                        <div class="pillar-circle-icon">☰</div>
+                        <div class="pillar-name">資料整理</div>
+                        <div class="pillar-desc">清洗與結構化分散表格，建立好用系統</div>
+                      </div>
+                      <div class="pillar-card">
+                        <div class="pillar-circle-icon">AI</div>
+                        <div class="pillar-name">自動化</div>
+                        <div class="pillar-desc">串接重複流程與智慧輔助，省時降錯</div>
+                      </div>
+                    </div>
+
+                    <div class="back-bottom-grid">
+                      <div class="back-highlights-box">
+                        <div class="back-github-line">
+                          <span>💻 GitHub 45+ 個公開專案</span>
+                        </div>
+                        <div class="back-domains-line">
+                          製造工廠・財務行政・學習工具
+                        </div>
+                        <div class="back-cta-row">
+                          <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-chat-pill">💬 FB 私訊</a>
+                          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%99%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%8B%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8F%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%88%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%88%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8C%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%B8%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash">✉️ 專案洽談</a>
+                        </div>
+                      </div>
+
+                      <div class="card-qr-box">
+                        <div class="card-qr-frame" onclick="openQrZoomModal()" title="點擊放大 QR Code">
+                          <div data-qr-mount="back" style="width:100%;height:100%;"></div>
+                        </div>
+                        <div class="fincode-scan-label">掃描加 FB</div>
+                        <button type="button" class="btn-mini-action" onclick="openQrZoomModal()">🔍 放大檢視 QR Code</button>
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div class="card-bottom-gold-bar"></div>
+                <div class="fincode-bottom-bar"></div>
               </article>
             </div>
           </div>
@@ -2090,6 +2246,7 @@
 
   <script>
     const DB_NODE = "fincodetech_portal_data";
+    const LOGO_STORAGE_KEY = "fincode_custom_logo_url";
     const INQUIRY_EMAIL = "n1693131@gmail.com";
     const ADMIN_EMAIL = "n1693131@gmail.com";
     const ADMIN_PASS = "Breakheart1a!";
@@ -2153,6 +2310,94 @@
     let activeView = "portal"; // "portal" | "card"
     let cardDisplayMode = "front"; // "front" | "back" | "dual"
     let isCardFlipped = false;
+    let customLogoUrl = localStorage.getItem(LOGO_STORAGE_KEY) || "";
+
+    function applyCustomLogoToSlots() {
+      const cleanUrl = (customLogoUrl || "").trim();
+      document.querySelectorAll("[data-logo-slot]").forEach(slot => {
+        if (cleanUrl) {
+          slot.innerHTML = `<img src="${escapeAttr(cleanUrl)}" alt="公司 LOGO" onerror="handleLogoLoadError(this)">`;
+        } else {
+          slot.textContent = "F";
+        }
+      });
+    }
+
+    function handleLogoLoadError(imgEl) {
+      customLogoUrl = "";
+      localStorage.removeItem(LOGO_STORAGE_KEY);
+      applyCustomLogoToSlots();
+      showToast("LOGO 圖片載入失敗，已還原為預設 F 標誌");
+    }
+
+    function openLogoUrlEditor() {
+      const bar = document.getElementById("logo-url-editor-bar");
+      const input = document.getElementById("logo-url-input");
+      if (!bar || !input) return;
+      bar.classList.add("open");
+      input.value = customLogoUrl || "";
+      input.focus();
+      input.select();
+    }
+
+    function closeLogoUrlEditor() {
+      const bar = document.getElementById("logo-url-editor-bar");
+      if (bar) bar.classList.remove("open");
+    }
+
+    function saveCustomLogoUrl() {
+      const input = document.getElementById("logo-url-input");
+      if (!input) return;
+      const nextUrl = input.value.trim();
+
+      if (!nextUrl) {
+        resetCustomLogoUrl();
+        return;
+      }
+
+      if (!/^https?:\/\//i.test(nextUrl) && !nextUrl.startsWith("data:image/")) {
+        showToast("請輸入有效的圖片網址（例如 https://...）");
+        return;
+      }
+
+      customLogoUrl = nextUrl;
+      try {
+        localStorage.setItem(LOGO_STORAGE_KEY, customLogoUrl);
+      } catch (e) {}
+
+      applyCustomLogoToSlots();
+      if (cardDisplayMode === "dual") {
+        renderDualCards();
+      }
+      syncLogoToFirebase(customLogoUrl);
+      closeLogoUrlEditor();
+      showToast("已更新公司 LOGO 圖片連結");
+    }
+
+    function resetCustomLogoUrl() {
+      customLogoUrl = "";
+      try {
+        localStorage.removeItem(LOGO_STORAGE_KEY);
+      } catch (e) {}
+      const input = document.getElementById("logo-url-input");
+      if (input) input.value = "";
+      applyCustomLogoToSlots();
+      if (cardDisplayMode === "dual") {
+        renderDualCards();
+      }
+      syncLogoToFirebase("");
+      closeLogoUrlEditor();
+      showToast("已還原預設 F 公司 LOGO");
+    }
+
+    function syncLogoToFirebase(urlValue) {
+      if (window.db && window.dbRef && window.dbUpdate) {
+        window.dbUpdate(window.dbRef(window.db, DB_NODE), {
+          logoUrl: urlValue,
+          updatedAt: new Date().toISOString()
+        }).catch(() => {});
+      }
+    }
 
     function resolveInitialViewFromLocation() {
       const hash = (window.location.hash || "").toLowerCase();
@@ -2177,10 +2422,6 @@
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
       closeMobileSidebar();
-    }
-
-    function toggleViewMode() {
-      setActiveView(activeView === "card" ? "portal" : "card");
     }
 
     function setCardDisplayMode(mode) {
@@ -2240,6 +2481,9 @@
 
       const frontClone = frontSource.cloneNode(true);
       frontClone.removeAttribute("id");
+      const editorInClone = frontClone.querySelector("#logo-url-editor-bar");
+      if (editorInClone) editorInClone.remove();
+
       const backClone = backSource.cloneNode(true);
       backClone.removeAttribute("id");
       backClone.classList.remove("card-face-back-panel");
@@ -2248,6 +2492,7 @@
       dualStage.appendChild(frontClone);
       dualStage.appendChild(backClone);
       renderQrSvgs();
+      applyCustomLogoToSlots();
     }
 
     function buildQrSvgMarkup() {
@@ -2432,7 +2677,6 @@
 
       document.getElementById("portal-filter-group").style.display = isCard ? "none" : "inline-flex";
       document.getElementById("portal-search-box").style.display = isCard ? "none" : "block";
-      document.getElementById("topbar-card-toggle").innerText = isCard ? "📊 返回系統儀表板" : "🪪 切換數位名片";
 
       if (isCard) {
         renderQrSvgs();
@@ -2737,12 +2981,24 @@
             projectItems = val.projects.map(p => ({ ...p, hidden: Boolean(p.hidden) }));
             renderAll();
           }
+          if (val && typeof val.logoUrl === "string" && val.logoUrl !== customLogoUrl) {
+            customLogoUrl = val.logoUrl;
+            try {
+              if (customLogoUrl) {
+                localStorage.setItem(LOGO_STORAGE_KEY, customLogoUrl);
+              } else {
+                localStorage.removeItem(LOGO_STORAGE_KEY);
+              }
+            } catch (e) {}
+            applyCustomLogoToSlots();
+          }
         });
       }
     }, 100);
 
     resolveInitialViewFromLocation();
     renderQrSvgs();
+    applyCustomLogoToSlots();
     renderAll();
   </script>
 </body>
