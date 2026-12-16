@@ -14,6 +14,8 @@
   <!-- html2canvas & jsPDF (PNG & PDF Export) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Chart.js (History Chart) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -164,6 +166,18 @@
           <span data-i18n="loginBtn">驗證並進入工作台</span>
           <i class="fa-solid fa-arrow-right text-xs"></i>
         </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="flex-shrink mx-4 text-slate-400 text-xs uppercase" data-i18n="orLabel">或</span>
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
+        <button type="button" onclick="handleDemoLogin()"
+          class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold rounded-xl transition text-sm">
+          <span data-i18n="demoLoginBtn">快速演示登入 (略過驗證)</span>
+        </button>
+        <p class="text-[11px] leading-relaxed text-center text-slate-500 dark:text-slate-400" data-i18n="guestHint">訪客僅檢視範例資料；匯出、刪除、儲存判定與雲端同步需登入後使用。</p>
       </form>
     </div>
   </div>
@@ -215,12 +229,12 @@
         <button type="button" onclick="recordFinalResult('測試成功')"
           class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-circle-check"></i>
-          <span data-i18n="btnPass">判定：測試成功</span>
+          <span data-i18n="btnPass">判定：測試成功</span><i class="fa-solid fa-lock guest-lock-icon hidden text-[10px]"></i>
         </button>
         <button type="button" onclick="recordFinalResult('測試失敗')"
           class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/20 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-circle-xmark"></i>
-          <span data-i18n="btnFail">判定：測試失敗</span>
+          <span data-i18n="btnFail">判定：測試失敗</span><i class="fa-solid fa-lock guest-lock-icon hidden text-[10px]"></i>
         </button>
       </div>
 
@@ -303,6 +317,18 @@
 
       </div>
     </header>
+
+    <!-- 訪客鎖定提示（登入後隱藏） -->
+    <div id="guest-banner" class="hidden bg-amber-50 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-800/70">
+      <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i>
+          <span data-i18n="guestBanner">訪客演示模式：僅檢視範例資料。匯出、刪除、儲存判定與雲端同步已鎖定，登入後可使用完整功能與真實資料。</span>
+        </p>
+        <button type="button" onclick="promptGuestLogin()"
+          class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition" data-i18n="guestGoLogin">前往登入</button>
+      </div>
+    </div>
 
     <!-- ==================== 頁面一：鍵盤測試 ==================== -->
     <main id="page-test" class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5">
@@ -440,17 +466,17 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="exportReport('excel')"
+          <button type="button" data-guest-lockable onclick="exportReport('excel')"
             class="px-3.5 py-2 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-file-excel"></i><span data-i18n="expExcel">匯出 EXCEL</span>
+            <i class="fa-solid fa-file-excel"></i><span data-i18n="expExcel">匯出 EXCEL</span><i class="fa-solid fa-lock guest-lock-icon hidden text-[10px]"></i>
           </button>
-          <button type="button" onclick="exportReport('pdf')"
+          <button type="button" data-guest-lockable onclick="exportReport('pdf')"
             class="px-3.5 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-file-pdf"></i><span data-i18n="expPdf">匯出 PDF</span>
+            <i class="fa-solid fa-file-pdf"></i><span data-i18n="expPdf">匯出 PDF</span><i class="fa-solid fa-lock guest-lock-icon hidden text-[10px]"></i>
           </button>
-          <button type="button" onclick="exportReport('png')"
+          <button type="button" data-guest-lockable onclick="exportReport('png')"
             class="px-3.5 py-2 rounded-xl bg-sky-600/15 hover:bg-sky-600/25 border border-sky-500/40 text-sky-700 dark:text-sky-300 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-            <i class="fa-solid fa-image"></i><span data-i18n="expPng">匯出 PNG</span>
+            <i class="fa-solid fa-image"></i><span data-i18n="expPng">匯出 PNG</span><i class="fa-solid fa-lock guest-lock-icon hidden text-[10px]"></i>
           </button>
         </div>
       </div>
@@ -508,6 +534,16 @@
           <div class="bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
             <div class="text-xs text-slate-500 dark:text-slate-400" data-i18n="sumRate">整體通過率</div>
             <div id="summary-rate" class="mono text-2xl font-bold text-sky-600 dark:text-sky-400 mt-1">0.0%</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-[#070b14] border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+            <h4 class="text-sm font-bold" data-i18n="chartTitle">每日測試結果趨勢</h4>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="chartSub">依目前搜尋／篩選結果即時更新（成功／失敗筆數）</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="history-chart"></canvas>
           </div>
         </div>
 
@@ -646,7 +682,24 @@
         colAction: '操作',
         noRecords: '尚無測試紀錄',
         statusPass: '測試成功',
-        statusFail: '測試失敗'
+        statusFail: '測試失敗',
+        orLabel: '或',
+        demoLoginBtn: '快速演示登入 (略過驗證)',
+        guestHint: '訪客僅檢視範例資料；匯出、刪除、儲存判定與雲端同步需登入後使用。',
+        guestUser: '示範訪客',
+        connGuest: '訪客模式（未同步）',
+        chartTitle: '每日測試結果趨勢',
+        chartSub: '依目前搜尋／篩選結果即時更新（成功／失敗筆數）',
+        chartPass: '測試成功',
+        chartFail: '測試失敗',
+        guestBanner: '訪客演示模式：僅檢視範例資料。匯出、刪除、儲存判定與雲端同步已鎖定，登入後可使用完整功能與真實資料。',
+        guestGoLogin: '前往登入',
+        guestNotSynced: '訪客未同步',
+        historySubGuest: '訪客範例資料（唯讀）：可搜尋、篩選與查看圖表；匯出／刪除需登入',
+        featureExport: '匯出報表',
+        featureDelete: '刪除紀錄',
+        featureSave: '儲存測試判定',
+        featureSync: '雲端同步'
       },
       'en': {
         loginSub: 'Keyboard Function & NKRO QA Platform',
@@ -714,7 +767,24 @@
         colAction: 'Action',
         noRecords: 'No test records found',
         statusPass: '測試成功',
-        statusFail: '測試失敗'
+        statusFail: '測試失敗',
+        orLabel: 'or',
+        demoLoginBtn: 'Quick Demo Login (Skip Verification)',
+        guestHint: 'Guests can only view sample data. Export, delete, saving results and cloud sync require sign-in.',
+        guestUser: 'Demo Guest',
+        connGuest: 'Guest Mode (No Sync)',
+        chartTitle: 'Daily Test Result Trend',
+        chartSub: 'Updates live with the current search / filter (pass / fail counts)',
+        chartPass: 'Passed',
+        chartFail: 'Failed',
+        guestBanner: 'Guest demo: sample data only. Export, delete, saving results and cloud sync are locked; sign in for full features and real data.',
+        guestGoLogin: 'Sign In',
+        guestNotSynced: 'Not synced (guest)',
+        historySubGuest: 'Guest sample data (read-only): search, filter and chart available; export/delete require sign-in',
+        featureExport: 'Export report',
+        featureDelete: 'Delete record',
+        featureSave: 'Save test result',
+        featureSync: 'Cloud sync'
       }
     };
 
@@ -763,6 +833,7 @@
       }
 
       updateConnBadgeUI();
+      updateGuestLockUI();
       renderHistoryTable();
     }
 
@@ -780,6 +851,9 @@
     }
 
     let currentUser = null;
+    let isGuestMode = false;
+    let historyChart = null;
+    const GUEST_STORAGE_KEY = 'kb_tester_104_guest_demo_v1';
     let activeKeys = new Map();
     let testedKeys = new Set();
     let totalPresses = 0;
@@ -818,12 +892,156 @@
       }, 2800);
     };
 
+    function guestDisplayName() {
+      return (i18n[currentLang] || i18n['zh-TW']).guestUser || '示範訪客';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    // 訪客範例資料：相對今天往前分布，讓搜尋／篩選／圖表一進來就有內容
+    function buildGuestSeedRecords() {
+      const rows = [
+        // [daysAgo, time, status, tested, presses, nkro, note]
+        [0, '09:12:04', '測試成功', 104, 128, 12, 'KB-104-2026-019 / 品管站 A'],
+        [0, '10:03:41', '測試成功', 104, 141, 10, 'KB-104-2026-020 / 品管站 A'],
+        [0, '11:27:18', '測試失敗', 97, 119, 8, 'KB-104-2026-021 / F7 無反應，待複測'],
+        [1, '08:45:52', '測試成功', 104, 133, 14, 'KB-87-TKL-2026-008 / 品管站 B'],
+        [1, '13:16:29', '測試成功', 104, 152, 12, 'KB-104-2026-018 / 出貨前抽測'],
+        [1, '15:40:07', '測試失敗', 88, 104, 6, 'KB-104-2026-017 / 空白鍵偶發連擊'],
+        [2, '09:05:33', '測試成功', 104, 126, 11, 'KB-104-2026-016 / 品管站 A'],
+        [2, '14:22:56', '測試成功', 102, 118, 9, 'KB-98-2026-005 / 辦公室樣機'],
+        [3, '10:11:12', '測試失敗', 91, 109, 7, 'KB-104-2026-015 / 數字鍵盤 Enter 卡鍵'],
+        [3, '16:03:48', '測試成功', 104, 147, 16, 'KB-104-2026-014 / 電競款 NKRO 驗證'],
+        [4, '09:31:20', '測試成功', 104, 121, 10, 'KB-104-2026-013 / 品管站 B'],
+        [5, '11:48:09', '測試成功', 103, 116, 9, 'KB-87-TKL-2026-007 / 返修後複測'],
+        [5, '15:19:37', '測試失敗', 84, 98, 5, 'KB-104-2026-012 / 左 Shift 觸發不穩'],
+        [6, '08:57:44', '測試成功', 104, 139, 13, 'KB-104-2026-011 / 出貨前抽測'],
+        [7, '13:44:15', '測試成功', 104, 124, 12, 'KB-104-2026-010 / 品管站 A'],
+        [7, '17:02:58', '測試成功', 104, 135, 11, 'KB-98-2026-004 / 辦公室樣機']
+      ];
+      return rows.map(([daysAgo, time, status, testedKeyCount, totalPresses, maxNkro, note], idx) => {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        const datePart = formatDateTime(d).slice(0, 10);
+        return {
+          id: `guest-seed-${idx + 1}`,
+          createdAt: `${datePart} ${time}`,
+          status,
+          testedKeyCount,
+          totalKeyCount: 104,
+          totalPresses,
+          maxNkro,
+          note,
+          operator: guestDisplayName()
+        };
+      });
+    }
+
+    // 訪客唯讀：每次進入只載入範例假資料，不讀／不寫 localStorage 的歷史紀錄
+    function loadGuestData() {
+      try { localStorage.removeItem(GUEST_STORAGE_KEY); } catch (_) {}
+      historyRecords = buildGuestSeedRecords();
+      testedKeys = new Set();
+      totalPresses = 0;
+      maxNkro = 0;
+      activeKeys.clear();
+      modalDismissedForCurrentRun = false;
+      document.querySelectorAll('.key-cap').forEach((el) => el.classList.remove('active', 'tested'));
+    }
+
+    function updateGuestLockUI() {
+      const dict = i18n[currentLang] || i18n['zh-TW'];
+      document.getElementById('guest-banner')?.classList.toggle('hidden', !isGuestMode);
+      document.querySelectorAll('.guest-lock-icon').forEach((el) => el.classList.toggle('hidden', !isGuestMode));
+      document.querySelectorAll('[data-guest-lockable]').forEach((el) => {
+        el.classList.toggle('opacity-60', isGuestMode);
+        el.setAttribute('aria-disabled', isGuestMode ? 'true' : 'false');
+        el.title = isGuestMode ? dict.guestBanner : '';
+      });
+      const sub = document.querySelector('[data-i18n="historySub"]');
+      if (sub) sub.textContent = isGuestMode ? dict.historySubGuest : dict.historySub;
+      if (isGuestMode) {
+        const lastSaved = document.getElementById('last-saved-time');
+        if (lastSaved) lastSaved.textContent = dict.guestNotSynced;
+        const lastSync = document.getElementById('report-last-sync');
+        if (lastSync) lastSync.textContent = dict.guestNotSynced;
+      }
+    }
+
+    // 進階功能鎖定：訪客點擊時提示登入；回傳 true 表示已攔截、呼叫端應中止
+    function requireLogin(featureKey) {
+      if (!isGuestMode) return false;
+      const dict = i18n[currentLang] || i18n['zh-TW'];
+      const feature = dict[featureKey] || featureKey;
+      const msg = currentLang === 'en'
+        ? `"${feature}" is locked in guest mode. Guests can only view sample data; sign in for full features and your real data.\n\nGo to sign-in now?`
+        : `「${feature}」在訪客模式已鎖定。訪客僅能檢視範例資料，登入後可使用完整功能與真實資料。\n\n現在前往登入嗎？`;
+      if (confirm(msg)) exitGuestMode();
+      return true;
+    }
+
+    window.promptGuestLogin = () => { exitGuestMode(); };
+
+    function enterGuestMode() {
+      if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
+      if (unsubscribeSession) { unsubscribeSession(); unsubscribeSession = null; }
+      isGuestMode = true;
+      // email 刻意為 null，驗證所有顯示／寫入路徑都有防呆；訪客不建立 Firebase 帳號
+      currentUser = { uid: 'guest-demo', email: null, isAnonymous: true };
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-container').classList.remove('hidden');
+      document.getElementById('user-email-display').textContent = guestDisplayName();
+      document.getElementById('report-user-email').textContent = guestDisplayName();
+      loadGuestData();
+      updateGuestLockUI();
+      updateStatsUI();
+      updateConnBadgeUI();
+      renderHistoryTable();
+    }
+
+    function exitGuestMode() {
+      isGuestMode = false;
+      currentUser = null;
+      historyRecords = [];
+      testedKeys.clear();
+      activeKeys.clear();
+      totalPresses = 0;
+      maxNkro = 0;
+      modalDismissedForCurrentRun = false;
+      document.querySelectorAll('.key-cap').forEach((el) => el.classList.remove('active', 'tested'));
+      document.getElementById('verdict-modal').classList.add('hidden');
+      document.getElementById('app-container').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      updateGuestLockUI();
+      updateStatsUI();
+      updateConnBadgeUI();
+      renderHistoryTable();
+      // 若先前曾以匿名帳號登入，一併登出，避免 onAuthStateChanged 把訪客拉回主畫面
+      if (auth.currentUser?.isAnonymous) signOut(auth).catch(() => {});
+    }
+
+    window.handleDemoLogin = () => {
+      enterGuestMode();
+      showToast(
+        currentLang === 'en' ? 'Guest demo: sample data only, advanced features require sign-in' : '已進入訪客演示：僅檢視範例資料，進階功能需登入',
+        'info'
+      );
+    };
+
     function updateConnBadgeUI() {
       const dict = i18n[currentLang] || i18n['zh-TW'];
       const dot = document.getElementById('conn-dot');
       const text = document.getElementById('conn-text');
       if (!dot || !text) return;
-      if (isCloudConnected) {
+      if (isGuestMode) {
+        dot.className = "w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]";
+        text.textContent = dict.connGuest;
+        text.className = "font-medium text-sky-600 dark:text-sky-400";
+      } else if (isCloudConnected) {
         dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]";
         text.textContent = dict.connOnline;
         text.className = "font-medium text-emerald-600 dark:text-emerald-400";
@@ -864,26 +1082,41 @@
       }
     });
 
-    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      if (isGuestMode) {
+        exitGuestMode();
+        showToast(currentLang === 'en' ? 'Signed out of guest mode' : '已登出訪客模式', 'info');
+        return;
+      }
+      signOut(auth);
+    });
 
     onAuthStateChanged(auth, (user) => {
       if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
       if (unsubscribeSession) { unsubscribeSession(); unsubscribeSession = null; }
 
-      if (user) {
+      if (user && user.isAnonymous) {
+        // 匿名使用者（email 為 null）一律走本機訪客模式，不讀寫 Firebase
+        enterGuestMode();
+      } else if (user) {
+        isGuestMode = false;
         currentUser = user;
         document.getElementById('login-screen').classList.add('hidden');
         document.getElementById('app-container').classList.remove('hidden');
-        document.getElementById('user-email-display').textContent = user.email;
-        document.getElementById('report-user-email').textContent = user.email;
+        document.getElementById('user-email-display').textContent = user.email || guestDisplayName();
+        document.getElementById('report-user-email').textContent = user.email || guestDisplayName();
 
+        historyRecords = [];
+        updateGuestLockUI();
         loadLocalCache(user.uid);
         initUserDatabaseListeners(user.uid);
-      } else {
+        updateConnBadgeUI();
+      } else if (!isGuestMode) {
         currentUser = null;
         document.getElementById('login-screen').classList.remove('hidden');
         document.getElementById('app-container').classList.add('hidden');
       }
+      // isGuestMode 且 Firebase 無使用者時維持訪客畫面（純本機演示）
     });
 
     function getCacheKey(uid) {
@@ -904,6 +1137,7 @@
     }
 
     function saveLocalCache(uid) {
+      if (isGuestMode) return; // 訪客唯讀，不寫本機快取
       try {
         localStorage.setItem(getCacheKey(uid), JSON.stringify({
           lastSaved: document.getElementById('last-saved-time').textContent,
@@ -921,6 +1155,7 @@
     function syncLiveSessionToFirebase(lastChar = '') {
       if (!currentUser) return;
       const nowStr = formatDateTime();
+      if (isGuestMode) return; // 雲端同步鎖定：訪客按鍵僅即時演示，不同步、不儲存
       const sessionRef = ref(db, `users/${currentUser.uid}/liveSession`);
       update(sessionRef, {
         testedKeys: Array.from(testedKeys),
@@ -936,6 +1171,7 @@
     }
 
     function initUserDatabaseListeners(uid) {
+      if (isGuestMode) return;
       const sessionRef = ref(db, `users/${uid}/liveSession`);
       unsubscribeSession = onValue(sessionRef, (snapshot) => {
         const data = snapshot.val();
@@ -1273,6 +1509,7 @@
 
     window.recordFinalResult = async (resultStatus) => {
       if (!currentUser) return;
+      if (requireLogin('featureSave')) return;
       if (totalPresses === 0) {
         showToast(currentLang === 'en' ? 'Press at least one key first' : '請先敲擊按鍵再判定結果', 'error');
         return;
@@ -1290,7 +1527,7 @@
         totalPresses,
         maxNkro,
         note,
-        operator: currentUser.email
+        operator: currentUser.email || guestDisplayName()
       };
 
       try {
@@ -1310,6 +1547,7 @@
 
     window.deleteHistoryItem = async (id) => {
       if (!currentUser) return;
+      if (requireLogin('featureDelete')) return;
       const confirmMsg = currentLang === 'en' ? 'Delete this test record?' : '確定刪除此筆歷史測試紀錄？';
       if (!confirm(confirmMsg)) return;
       try {
@@ -1337,6 +1575,58 @@
       renderHistoryTable();
     };
 
+    function renderHistoryChart(records) {
+      const canvas = document.getElementById('history-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const dict = i18n[currentLang] || i18n['zh-TW'];
+      const byDate = new Map();
+      records.forEach((r) => {
+        const day = String(r.createdAt || '').slice(0, 10) || '-';
+        if (!byDate.has(day)) byDate.set(day, { pass: 0, fail: 0 });
+        if (r.status === '測試成功') byDate.get(day).pass += 1;
+        else if (r.status === '測試失敗') byDate.get(day).fail += 1;
+      });
+      const labels = Array.from(byDate.keys()).sort();
+      const tickColor = isDarkTheme ? '#94a3b8' : '#64748b';
+      const gridColor = isDarkTheme ? 'rgba(51,65,85,0.5)' : 'rgba(203,213,225,0.7)';
+      if (historyChart) historyChart.destroy();
+      historyChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: dict.chartPass,
+              data: labels.map((d) => byDate.get(d).pass),
+              backgroundColor: 'rgba(16,185,129,0.75)',
+              borderColor: '#10b981',
+              borderWidth: 1,
+              stack: 'results'
+            },
+            {
+              label: dict.chartFail,
+              data: labels.map((d) => byDate.get(d).fail),
+              backgroundColor: 'rgba(244,63,94,0.75)',
+              borderColor: '#f43f5e',
+              borderWidth: 1,
+              stack: 'results'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: tickColor, boxWidth: 12 } } },
+          scales: {
+            x: { stacked: true, ticks: { color: tickColor, maxRotation: 45 }, grid: { color: gridColor } },
+            y: { stacked: true, beginAtZero: true, ticks: { color: tickColor, stepSize: 1, precision: 0 }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
     function renderHistoryTable() {
       const dict = i18n[currentLang] || i18n['zh-TW'];
       const total = historyRecords.length;
@@ -1359,9 +1649,12 @@
         const matchText = !keyword ||
           (item.note || '').toLowerCase().includes(keyword) ||
           (item.createdAt || '').toLowerCase().includes(keyword) ||
-          (item.status || '').toLowerCase().includes(keyword);
+          (item.status || '').toLowerCase().includes(keyword) ||
+          (item.operator || '').toLowerCase().includes(keyword);
         return matchStatus && matchText;
       });
+
+      renderHistoryChart(filtered);
 
       const tbody = document.getElementById('history-tbody');
       if (filtered.length === 0) {
@@ -1378,7 +1671,7 @@
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/35 transition">
             <td class="py-3 px-4 mono text-slate-500 dark:text-slate-400">${filtered.length - idx}</td>
-            <td class="py-3 px-4 mono text-xs">${item.createdAt}</td>
+            <td class="py-3 px-4 mono text-xs">${escapeHtml(item.createdAt)}</td>
             <td class="py-3 px-4">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${pill}">
                 <i class="fa-solid ${icon} text-[10px]"></i>${formatResultLabel(item.status)}
@@ -1387,11 +1680,11 @@
             <td class="py-3 px-4 mono text-sky-600 dark:text-sky-400 font-semibold">${item.testedKeyCount} / ${item.totalKeyCount || totalKeyCount}</td>
             <td class="py-3 px-4 mono">${item.totalPresses}</td>
             <td class="py-3 px-4 mono text-amber-600 dark:text-amber-400">${item.maxNkro}</td>
-            <td class="py-3 px-4 text-slate-700 dark:text-slate-300">${item.note || '-'}</td>
+            <td class="py-3 px-4 text-slate-700 dark:text-slate-300">${escapeHtml(item.note || '-')}</td>
             <td class="py-3 px-4 text-right no-export">
-              <button type="button" onclick="deleteHistoryItem('${item.id}')" title="Delete"
-                class="text-slate-400 hover:text-rose-500 p-1.5 rounded-lg transition">
-                <i class="fa-solid fa-trash-can"></i>
+              <button type="button" onclick="deleteHistoryItem('${escapeHtml(item.id)}')" title="${isGuestMode ? escapeHtml(dict.guestBanner) : 'Delete'}"
+                class="${isGuestMode ? 'text-amber-500 opacity-70' : 'text-slate-400 hover:text-rose-500'} p-1.5 rounded-lg transition">
+                <i class="fa-solid ${isGuestMode ? 'fa-lock' : 'fa-trash-can'}"></i>
               </button>
             </td>
           </tr>
@@ -1416,10 +1709,12 @@
         bHist.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-sm';
         bTest.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
         document.getElementById('report-generated-time').textContent = formatDateTime();
+        renderHistoryTable();
       }
     };
 
     window.exportReport = async (format) => {
+      if (requireLogin('featureExport')) return;
       document.getElementById('report-generated-time').textContent = formatDateTime();
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
       const fileName = `KBTester_104_Report_${stamp}`;
@@ -1438,7 +1733,7 @@
           'Presses': r.totalPresses,
           'MaxNKRO': r.maxNkro,
           'Note': r.note || '',
-          'Operator': r.operator || ''
+          'Operator': r.operator || currentUser?.email || guestDisplayName()
         }));
         const ws = XLSX.utils.json_to_sheet(rows);
         const wb = XLSX.utils.book_new();
