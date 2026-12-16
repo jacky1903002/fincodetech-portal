@@ -167,20 +167,42 @@
       gap: 12px;
     }
 
-    .brand-mark {
-      width: 40px;
-      height: 40px;
+    /* 自適應品牌 LOGO 容器（位於左上角「Fincode 報表管家」左側） */
+    .brand-logo-slot {
+      width: 52px;
+      height: 44px;
       border-radius: 10px;
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: #0066cc;
-      color: #ffffff;
+      border: 1px solid rgba(0, 102, 204, 0.22);
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.12);
+      overflow: hidden;
+    }
+
+    .brand-logo-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-logo-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      background: #0066cc;
+      color: #ffffff;
       font-weight: 900;
       font-size: 17px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .brand-info-title {
@@ -1146,9 +1168,7 @@
       flex-wrap: wrap;
     }
 
-    /* Double-clickable Company LOGO container */
-    .card-logo-editable {
-      position: relative;
+    .card-static-emblem {
       width: 58px;
       height: 58px;
       border-radius: 15px;
@@ -1160,73 +1180,9 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 8px 18px rgba(0, 102, 204, 0.26);
-      cursor: pointer;
       user-select: none;
-      overflow: hidden;
       flex-shrink: 0;
       border: 2px solid rgba(255, 255, 255, 0.8);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .card-logo-editable:hover {
-      transform: translateY(-1px) scale(1.03);
-      box-shadow: 0 10px 22px rgba(0, 102, 204, 0.35);
-    }
-
-    .card-logo-editable img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #ffffff;
-      padding: 4px;
-      display: block;
-    }
-
-    .card-logo-hint-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #0066cc;
-      background: rgba(0, 102, 204, 0.08);
-      padding: 2px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .logo-url-editor-bar {
-      display: none;
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #ffffff;
-      border: 1.5px solid #0066cc;
-      box-shadow: 0 10px 24px rgba(0, 102, 204, 0.14);
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .logo-url-editor-bar.open {
-      display: flex;
-    }
-
-    .logo-url-editor-bar input {
-      flex: 1;
-      min-width: 220px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid #b8d4f5;
-      font-size: 13px;
-      font-weight: 600;
-      color: #0a2240;
-      outline: none;
-    }
-
-    .logo-url-editor-bar input:focus {
-      border-color: #0066cc;
     }
 
     .card-org-en {
@@ -1659,8 +1615,6 @@
       .workspace-topbar,
       .admin-panel-bar,
       .card-toolbar-panel,
-      .logo-url-editor-bar,
-      .card-logo-hint-badge,
       .workspace-footer,
       .toast-notice,
       .modal-backdrop {
@@ -1777,7 +1731,17 @@
     <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-brand">
-          <div class="brand-mark">F</div>
+          <!-- 左手邊自適應 LOGO 放置槽位 -->
+          <div class="brand-logo-slot" id="sidebar-brand-logo-slot" aria-label="Fincode 品牌標誌">
+            <img
+              id="sidebar-brand-logo-img"
+              class="brand-logo-img"
+              src="https://github.com/jacky1903002/tac/blob/main/images/FINCODE-LOGO.png?raw=true"
+              alt="Fincode 報表管家 LOGO"
+              onload="handleSidebarLogoLoad(this)"
+              onerror="handleSidebarLogoError(this)"
+            >
+          </div>
           <div>
             <div class="brand-info-title">Fincode 報表管家</div>
             <div class="brand-info-sub">SYSTEM PORTAL</div>
@@ -1983,7 +1947,6 @@
             </div>
 
             <div class="card-toolbar-actions">
-              <button type="button" class="btn-dash" onclick="openLogoUrlEditor()">🖼️ 設定公司 LOGO 網址</button>
               <button type="button" class="btn-dash" onclick="downloadVCard()">📥 下載 .vcf</button>
               <button type="button" class="btn-dash" onclick="window.print()">🖨️ 列印名片</button>
             </div>
@@ -2009,39 +1972,11 @@
                     <div class="front-card-layout">
                       <div>
                         <div class="card-brand-lockup">
-                          <div
-                            class="card-logo-editable"
-                            data-logo-slot="front"
-                            ondblclick="openLogoUrlEditor()"
-                            title="雙擊此 LOGO 貼上圖片網址連結（留空可還原預設 F 標誌）"
-                            aria-label="公司 LOGO，雙擊可貼上網址連結"
-                          >F</div>
+                          <div class="card-static-emblem" aria-hidden="true">F</div>
                           <div>
                             <div class="card-org-en">Fincode</div>
                             <div class="card-org-zh">報表管家科技工作室</div>
-                            <span
-                              class="card-logo-hint-badge"
-                              ondblclick="openLogoUrlEditor()"
-                              onclick="openLogoUrlEditor()"
-                              title="雙擊 LOGO 或點擊此處貼上公司 LOGO 圖片網址"
-                            >
-                              <span>🖱️ 雙擊 LOGO 貼上網址</span>
-                            </span>
                           </div>
-                        </div>
-
-                        <!-- 雙擊 LOGO 後展開的網址貼上列 -->
-                        <div class="logo-url-editor-bar" id="logo-url-editor-bar">
-                          <label for="logo-url-input" style="font-size:12px;font-weight:800;color:#0a2240;">LOGO 網址：</label>
-                          <input
-                            type="url"
-                            id="logo-url-input"
-                            placeholder="貼上圖片網址（https://...），留空儲存可還原 F 標誌"
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();saveCustomLogoUrl();}"
-                          >
-                          <button type="button" class="btn-mini-action btn-mini-teal" onclick="saveCustomLogoUrl()">儲存 LOGO</button>
-                          <button type="button" class="btn-mini-action" onclick="resetCustomLogoUrl()">還原預設 F</button>
-                          <button type="button" class="btn-mini-action" onclick="closeLogoUrlEditor()">取消</button>
                         </div>
 
                         <div class="card-person-row">
@@ -2120,13 +2055,7 @@
                   <div class="fincode-card-content">
                     <div class="back-header-block">
                       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                        <div
-                          class="card-logo-editable"
-                          data-logo-slot="back"
-                          ondblclick="openLogoUrlEditor()"
-                          title="雙擊此 LOGO 貼上圖片網址連結（留空可還原預設 F 標誌）"
-                          aria-label="公司 LOGO，雙擊可貼上網址連結"
-                        >F</div>
+                        <div class="card-static-emblem" aria-hidden="true">F</div>
                         <div>
                           <div class="back-title-main">Fincode 報表管家</div>
                           <div class="back-slogan">把散亂資料整理成好用的系統</div>
@@ -2246,7 +2175,7 @@
 
   <script>
     const DB_NODE = "fincodetech_portal_data";
-    const LOGO_STORAGE_KEY = "fincode_custom_logo_url";
+    const SIDEBAR_LOGO_URL = "https://github.com/jacky1903002/tac/blob/main/images/FINCODE-LOGO.png?raw=true";
     const INQUIRY_EMAIL = "n1693131@gmail.com";
     const ADMIN_EMAIL = "n1693131@gmail.com";
     const ADMIN_PASS = "Breakheart1a!";
@@ -2310,92 +2239,55 @@
     let activeView = "portal"; // "portal" | "card"
     let cardDisplayMode = "front"; // "front" | "back" | "dual"
     let isCardFlipped = false;
-    let customLogoUrl = localStorage.getItem(LOGO_STORAGE_KEY) || "";
 
-    function applyCustomLogoToSlots() {
-      const cleanUrl = (customLogoUrl || "").trim();
-      document.querySelectorAll("[data-logo-slot]").forEach(slot => {
-        if (cleanUrl) {
-          slot.innerHTML = `<img src="${escapeAttr(cleanUrl)}" alt="公司 LOGO" onerror="handleLogoLoadError(this)">`;
-        } else {
-          slot.textContent = "F";
-        }
-      });
-    }
+    /**
+     * 依圖片原始長寬比自適應調整側邊欄 LOGO 槽位尺寸（保留比例、不裁切變形）
+     */
+    function handleSidebarLogoLoad(imgEl) {
+      const slotEl = document.getElementById("sidebar-brand-logo-slot");
+      if (!imgEl || !slotEl) return;
 
-    function handleLogoLoadError(imgEl) {
-      customLogoUrl = "";
-      localStorage.removeItem(LOGO_STORAGE_KEY);
-      applyCustomLogoToSlots();
-      showToast("LOGO 圖片載入失敗，已還原為預設 F 標誌");
-    }
+      const natW = imgEl.naturalWidth || 1;
+      const natH = imgEl.naturalHeight || 1;
+      const ratio = natW / natH;
 
-    function openLogoUrlEditor() {
-      const bar = document.getElementById("logo-url-editor-bar");
-      const input = document.getElementById("logo-url-input");
-      if (!bar || !input) return;
-      bar.classList.add("open");
-      input.value = customLogoUrl || "";
-      input.focus();
-      input.select();
-    }
+      const maxSlotW = 72;
+      const maxSlotH = 44;
+      const minSlotW = 40;
+      const minSlotH = 34;
 
-    function closeLogoUrlEditor() {
-      const bar = document.getElementById("logo-url-editor-bar");
-      if (bar) bar.classList.remove("open");
-    }
+      let targetW = maxSlotH * ratio;
+      let targetH = maxSlotH;
 
-    function saveCustomLogoUrl() {
-      const input = document.getElementById("logo-url-input");
-      if (!input) return;
-      const nextUrl = input.value.trim();
-
-      if (!nextUrl) {
-        resetCustomLogoUrl();
-        return;
+      if (targetW > maxSlotW) {
+        targetW = maxSlotW;
+        targetH = Math.max(minSlotH, Math.round(maxSlotW / ratio));
       }
 
-      if (!/^https?:\/\//i.test(nextUrl) && !nextUrl.startsWith("data:image/")) {
-        showToast("請輸入有效的圖片網址（例如 https://...）");
-        return;
-      }
-
-      customLogoUrl = nextUrl;
-      try {
-        localStorage.setItem(LOGO_STORAGE_KEY, customLogoUrl);
-      } catch (e) {}
-
-      applyCustomLogoToSlots();
-      if (cardDisplayMode === "dual") {
-        renderDualCards();
-      }
-      syncLogoToFirebase(customLogoUrl);
-      closeLogoUrlEditor();
-      showToast("已更新公司 LOGO 圖片連結");
+      slotEl.style.width = `${Math.max(minSlotW, Math.round(targetW))}px`;
+      slotEl.style.height = `${Math.min(maxSlotH, Math.max(minSlotH, Math.round(targetH)))}px`;
     }
 
-    function resetCustomLogoUrl() {
-      customLogoUrl = "";
-      try {
-        localStorage.removeItem(LOGO_STORAGE_KEY);
-      } catch (e) {}
-      const input = document.getElementById("logo-url-input");
-      if (input) input.value = "";
-      applyCustomLogoToSlots();
-      if (cardDisplayMode === "dual") {
-        renderDualCards();
-      }
-      syncLogoToFirebase("");
-      closeLogoUrlEditor();
-      showToast("已還原預設 F 公司 LOGO");
+    /**
+     * 圖片載入失敗時的優雅備援顯示
+     */
+    function handleSidebarLogoError(imgEl) {
+      const slotEl = document.getElementById("sidebar-brand-logo-slot");
+      if (!slotEl) return;
+      slotEl.style.width = "40px";
+      slotEl.style.height = "40px";
+      slotEl.innerHTML = `<div class="brand-logo-fallback">F</div>`;
+      if (imgEl) imgEl.remove();
     }
 
-    function syncLogoToFirebase(urlValue) {
-      if (window.db && window.dbRef && window.dbUpdate) {
-        window.dbUpdate(window.dbRef(window.db, DB_NODE), {
-          logoUrl: urlValue,
-          updatedAt: new Date().toISOString()
-        }).catch(() => {});
+    function ensureSidebarLogoInitialized() {
+      const imgEl = document.getElementById("sidebar-brand-logo-img");
+      if (!imgEl) return;
+      if (!imgEl.getAttribute("src")) {
+        imgEl.setAttribute("src", SIDEBAR_LOGO_URL);
+      }
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        handleSidebarLogoLoad(imgEl);
       }
     }
 
@@ -2481,8 +2373,6 @@
 
       const frontClone = frontSource.cloneNode(true);
       frontClone.removeAttribute("id");
-      const editorInClone = frontClone.querySelector("#logo-url-editor-bar");
-      if (editorInClone) editorInClone.remove();
 
       const backClone = backSource.cloneNode(true);
       backClone.removeAttribute("id");
@@ -2492,7 +2382,6 @@
       dualStage.appendChild(frontClone);
       dualStage.appendChild(backClone);
       renderQrSvgs();
-      applyCustomLogoToSlots();
     }
 
     function buildQrSvgMarkup() {
@@ -2981,24 +2870,13 @@
             projectItems = val.projects.map(p => ({ ...p, hidden: Boolean(p.hidden) }));
             renderAll();
           }
-          if (val && typeof val.logoUrl === "string" && val.logoUrl !== customLogoUrl) {
-            customLogoUrl = val.logoUrl;
-            try {
-              if (customLogoUrl) {
-                localStorage.setItem(LOGO_STORAGE_KEY, customLogoUrl);
-              } else {
-                localStorage.removeItem(LOGO_STORAGE_KEY);
-              }
-            } catch (e) {}
-            applyCustomLogoToSlots();
-          }
         });
       }
     }, 100);
 
     resolveInitialViewFromLocation();
+    ensureSidebarLogoInitialized();
     renderQrSvgs();
-    applyCustomLogoToSlots();
     renderAll();
   </script>
 </body>
