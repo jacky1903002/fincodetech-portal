@@ -174,8 +174,8 @@
             <button onclick="switchAppTab('management')" class="tab-btn px-4 py-2 rounded-xl text-xs bg-slate-200 text-slate-900 hover:bg-slate-300 transition flex items-center space-x-1.5 font-extrabold whitespace-nowrap">
                 <i class="fa-solid fa-pen-to-square"></i><span>資料填寫與管理</span>
             </button>
-            <button onclick="switchAppTab('excel')" class="tab-btn px-4 py-2 rounded-xl text-xs bg-slate-200 text-slate-900 hover:bg-slate-300 transition flex items-center space-x-1.5 font-extrabold whitespace-nowrap">
-                <i class="fa-solid fa-file-excel text-emerald-700"></i><span>Excel 匯入匯出</span>
+            <button id="tab-btn-excel" onclick="switchAppTab('excel')" class="tab-btn px-4 py-2 rounded-xl text-xs bg-slate-200 text-slate-900 hover:bg-slate-300 transition flex items-center space-x-1.5 font-extrabold whitespace-nowrap">
+                <i class="fa-solid fa-file-excel text-emerald-700"></i><span>Excel 匯入匯出</span><i id="excel-lock-icon" class="fa-solid fa-lock text-amber-600 hidden" title="訪客模式鎖定，請登入後使用"></i>
             </button>
         </div>
 
@@ -576,7 +576,18 @@
         </div>
 
         <!-- 分頁 6: Excel 一鍵匯入匯出與清除舊雲端稼動率資料 -->
-        <div id="tab-excel" class="hidden space-y-6">
+        <div id="tab-excel" class="hidden relative space-y-6">
+            <!-- 訪客鎖定遮罩：訪客模式下覆蓋整個 Excel 分頁（點分頁會先提示登入，此為內容層防護） -->
+            <div id="excel-guest-lock" class="hidden absolute inset-0 z-10 bg-slate-100/80 backdrop-blur-sm rounded-2xl flex items-center justify-center p-6">
+                <div class="bg-white border-2 border-amber-400 rounded-2xl shadow-2xl p-8 max-w-md w-full text-center">
+                    <div class="bg-amber-100 text-amber-700 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl border border-amber-300">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-950 mb-2">Excel 匯入匯出已鎖定</h3>
+                    <p class="text-xs font-bold text-slate-700 mb-6">訪客模式僅供瀏覽示範假資料；Excel 匯入、匯出與清除雲端資料需登入後才能使用。</p>
+                    <button id="excel-guest-login-btn" onclick="exitGuestToLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-3 rounded-lg transition shadow text-sm"><i class="fa-solid fa-right-to-bracket mr-1.5"></i>前往登入</button>
+                </div>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- 匯出 Excel -->
                 <div class="bg-white border-2 border-slate-300 p-6 rounded-2xl shadow-md flex flex-col justify-between">
@@ -1229,6 +1240,18 @@
                 el.disabled = on;
                 el.title = on ? '訪客模式鎖定，請登入後編輯' : '';
             });
+            // Excel 匯入匯出分頁訪客鎖定：遮罩 + 禁用匯出/匯入/清除控件（遮罩上的登入按鈕除外）+ 分頁鎖頭
+            document.getElementById("excel-guest-lock").classList.toggle("hidden", !on);
+            document.getElementById("excel-lock-icon").classList.toggle("hidden", !on);
+            const excelTabBtn = document.getElementById("tab-btn-excel");
+            excelTabBtn.title = on ? '訪客模式鎖定，請登入後使用' : '';
+            excelTabBtn.setAttribute('aria-disabled', on ? 'true' : 'false');
+            document.querySelectorAll('#tab-excel button:not(#excel-guest-login-btn), #tab-excel input').forEach(el => {
+                el.disabled = on;
+                el.title = on ? '訪客模式鎖定，請登入後使用' : '';
+                el.classList.toggle('opacity-50', on);
+                el.classList.toggle('cursor-not-allowed', on);
+            });
         }
 
         function enterGuestMode() {
@@ -1387,6 +1410,8 @@
         }
 
         window.switchAppTab = function(tabName) {
+            // 訪客點 Excel 匯入匯出分頁：提示登入，不切換分頁（內容另有遮罩與禁用控件）
+            if (tabName === 'excel' && isGuestMode) { requireLogin('Excel 匯入匯出'); return; }
             ['dashboard', 'summary', 'quality', 'machine', 'management', 'excel'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add("hidden");
             });
