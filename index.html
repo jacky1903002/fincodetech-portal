@@ -5,7 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Fincode 報表管家科技工作室｜系統儀表板與數位名片</title>
+<title>Fincode 報表管家科技工作室｜品保・製造・學習・翻譯系統客製開發</title>
+<meta name="description" content="Fincode 報表管家科技工作室（Jacky Liu）專做品保、製造、學習、翻譯等 18 大類系統客製：財務系統、公司網頁、資料整理與自動化。成功客戶案例 100+，精選 6 個專案線上演示，免費諮詢、可遠端接案、新竹。" />
+<meta name="keywords" content="Fincode,報表管家,系統開發,品保系統,製造系統,MES,自動化,資料整理,財務系統,公司網頁,客製系統,新竹,SOHO接案" />
+<meta name="author" content="Jacky Liu" />
+<meta name="robots" content="index,follow" />
+<link rel="canonical" href="https://fincodetech.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Fincode 報表管家科技工作室" />
+<meta property="og:title" content="Fincode 報表管家科技工作室｜把散亂資料整理成好用的系統" />
+<meta property="og:description" content="18 大類系統客製開發，成功客戶案例 100+，精選 6 個專案線上演示。免費諮詢、可遠端接案。" />
+<meta property="og:url" content="https://fincodetech.com/" />
+<meta property="og:image" content="https://github.com/jacky1903002/tac/blob/main/images/FINCODE-LOGO.png?raw=true" />
+<meta property="og:locale" content="zh_TW" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Fincode 報表管家科技工作室｜系統客製開發" />
+<meta name="twitter:description" content="品保・製造・學習・翻譯等 18 大類系統，成功客戶案例 100+，6 個專案線上演示。" />
+<meta name="twitter:image" content="https://github.com/jacky1903002/tac/blob/main/images/FINCODE-LOGO.png?raw=true" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Fincode 報表管家科技工作室","alternateName":"Fincode Tech Studio","url":"https://fincodetech.com/","email":"n1693131@gmail.com","telephone":"+886-921-520-352","founder":{"@type":"Person","name":"Jacky Liu"},"areaServed":"Taiwan","address":{"@type":"PostalAddress","addressLocality":"Hsinchu City","addressCountry":"TW"},"sameAs":["https://www.facebook.com/profile.php?id=61596978815467"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"10:00","closes":"21:00"}],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"品保系統客製開發"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"製造系統客製開發"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"學習系統客製開發"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"翻譯系統客製開發"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"財務系統、公司網頁、資料整理與自動化"}}]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Archivo:wght@700;800&display=swap" rel="stylesheet">
@@ -15,7 +34,7 @@
   try {
     const [
       { initializeApp },
-      { getDatabase, ref, onValue, update },
+      { getDatabase, ref, onValue, update, increment, push, set, remove, serverTimestamp },
       { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
     ] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js"),
@@ -38,6 +57,11 @@
     window.dbRef = ref;
     window.dbOnValue = onValue;
     window.dbUpdate = update;
+    window.dbIncrement = increment;
+    window.dbPush = push;
+    window.dbSet = set;
+    window.dbRemove = remove;
+    window.dbServerTimestamp = serverTimestamp;
     window.auth = getAuth(app);
     window.signInWithEmailAndPassword = signInWithEmailAndPassword;
     window.signOut = signOut;
@@ -53,11 +77,11 @@
   --surface: #ffffff;
   --surface2: #eaf2fb;
   --ink: #10233f;
-  --muted: #5a6f8c;
+  --muted: #43597a;
   --line: #d7e4f2;
   --brand: #0066d6;
   --brand-dark: #004fa8;
-  --accent: #ff7a1a;
+  --accent: #c2410c;
   --green: #0a9d6c;
   --shadow: 0 10px 30px rgba(16, 55, 110, 0.10);
 }
@@ -68,7 +92,7 @@
     --surface: #122036;
     --surface2: #182a47;
     --ink: #eaf2fd;
-    --muted: #a7bcd6;
+    --muted: #bcd2ec;
     --line: #27405f;
     --brand: #3d94f2;
     --brand-dark: #7ab8ff;
@@ -167,6 +191,71 @@ a {
   min-width: 220px;
   flex: 1.4;
 }
+
+/* Admin-only visitor analytics */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(120, 53, 15, 0.25);
+}
+.admin-stat {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.admin-stat b {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: #92400e;
+}
+.admin-stat span {
+  font-size: 0.8rem;
+  color: #78350f;
+}
+.admin-stats-note {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #92400e;
+}
+@media (max-width: 560px) {
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* Admin analytics report */
+.admin-report{display:none;background:var(--surface);border-bottom:2px solid #f59e0b;padding:18px 20px 26px}
+.admin-report.open{display:block}
+.admin-report-inner{max-width:1180px;margin:0 auto}
+.admin-report h2{margin:0 0 4px;font-size:1.35rem}
+.admin-report .note{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+.report-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.report-kpi{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.report-kpi b{display:block;font-size:1.45rem;line-height:1.25;color:var(--brand)}
+.report-kpi span{font-size:.8rem;color:var(--muted)}
+.report-kpi small{display:block;font-size:.78rem;font-weight:700}
+.up{color:#0a9d6c}.down{color:#d64545}.flat{color:var(--muted)}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.report-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);min-width:0}
+.report-card.wide{grid-column:1/-1}
+.report-card h3{margin:0 0 10px;font-size:1rem}
+.range-btns{display:flex;gap:8px;margin-bottom:10px}
+.range-btns button{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.range-btns button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chart-scroll,.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.report-table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem}
+.report-table th,.report-table td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;white-space:nowrap}
+.report-table th:first-child,.report-table td:first-child{text-align:left}
+.bar-row{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 64px;gap:8px;align-items:center;margin:7px 0;font-size:.86rem}
+.bar-track{background:var(--surface2);border-radius:999px;height:14px;overflow:hidden}
+.bar-fill{height:100%;background:var(--brand);border-radius:999px;min-width:0}
+.bar-row b{text-align:right}
+@media(max-width:760px){.report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}.admin-report{padding:14px 12px 22px}}
 
 /* Sticky Top Navigation */
 .top-nav {
@@ -445,6 +534,13 @@ h1 .hl {
   font-weight: 700;
   font-size: 0.9rem;
 }
+.stat small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
 
 /* Sections */
 section.page-section {
@@ -512,6 +608,10 @@ section.page-section {
   flex: 1;
 }
 
+.svc-list { margin:12px 0 0; padding:0; list-style:none; display:grid; gap:8px; }
+.svc-list li { color:var(--muted); font-size:.86rem; line-height:1.65; padding-left:14px; position:relative; }
+.svc-list li::before { content:"▸"; position:absolute; left:0; color:var(--brand); font-weight:900; }
+.svc-list b { color:var(--ink, #102a43); }
 .svc-card .cnt {
   margin-top: 12px;
   font-weight: 900;
@@ -1293,6 +1393,80 @@ footer {
     padding-top: 30px;
   }
 }
+
+/* --- 18 類排版優化 --- */
+.lead{max-width:860px;line-height:1.85}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat-wide{grid-column:span 1}
+/* 18 大類：一行一條，編號與名稱左對齊 */
+.stat-list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;text-align:left}
+.stat-list li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dashed var(--line);line-height:1.45}
+.stat-list li:nth-last-child(-n+2){border-bottom:none}
+.stat-list .stat-no{flex:0 0 30px;width:30px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:var(--surface2);border:1px solid var(--line);border-radius:999px;color:var(--brand);font-family:Archivo,"Noto Sans TC",sans-serif;font-size:.76rem;font-weight:800;letter-spacing:.04em}
+.stat-list .stat-name{color:var(--ink);font-size:.92rem;font-weight:800;white-space:nowrap}
+.sec-head p{max-width:900px;line-height:1.85}
+.svc{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.svc-group{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:14px 0 -2px}
+.svc-group:first-child{margin-top:0}
+.svc-group h3{margin:0;font-size:1.25rem;font-weight:900;white-space:nowrap}
+.svc-group p{margin:0;color:var(--muted);font-size:.9rem}
+.svc-group::after{content:"";flex:1;height:1px;background:var(--line)}
+.svc-card{padding:22px}
+.svc-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.svc-head .ic{margin:0;flex-shrink:0}
+.svc-head h3{margin:0}
+.svc-no{margin-left:auto;font-family:Archivo,sans-serif;font-weight:800;color:var(--brand);background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;white-space:nowrap}
+.svc-card>p{flex:none;line-height:1.75;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.svc-list{gap:14px;margin-top:14px}
+.svc-list li{padding:0;font-size:.88rem}
+.svc-list li::before{content:none}
+.svc-list li>b{display:block;color:var(--brand);font-size:.92rem;margin-bottom:6px}
+.svc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.svc-tags i{font-style:normal;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;line-height:1.5;color:var(--ink);max-width:100%;overflow-wrap:anywhere;text-align:left}
+.svc-card .cnt{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+@media(max-width:960px){.svc{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+@media(max-width:560px){.svc-card{padding:18px}.stat-list{grid-template-columns:1fr}.stat-list li:nth-last-child(-n+2){border-bottom:1px dashed var(--line)}.stat-list li:last-child{border-bottom:none}}
+
+/* ===== v2: lead form / FAQ / svc filter / mobile CTA / i18n / a11y ===== */
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.lang-select{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-family:inherit;min-height:38px}
+.svc-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.svc-tools .search{flex:1;min-width:200px;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:.95rem}
+.svc-count{font-weight:800;color:var(--muted);font-size:.9rem}
+.svc-lang-note{display:none;background:var(--surface2);border:1px dashed var(--line);border-radius:10px;padding:9px 13px;margin:0 0 14px;font-size:.88rem;color:var(--muted)}
+.case-detail{margin:10px 0 4px;display:grid;gap:7px;font-size:.9rem}
+.case-detail div{background:var(--surface2);border-radius:9px;padding:8px 11px}
+.case-detail b{color:var(--brand)}
+.faq-list{display:grid;gap:10px;max-width:860px}
+.faq-list details{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px 17px}
+.faq-list summary{font-weight:900;cursor:pointer}
+.faq-list details p{margin:9px 0 2px;color:var(--muted)}
+.lead-form{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left}
+.lead-form h3{margin:0 0 4px;font-size:1.15rem}
+.lead-form .lead-sub{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lead-grid .full{grid-column:1/-1}
+.lead-grid label{display:block;font-weight:800;font-size:.88rem;margin-bottom:5px}
+.lead-grid input,.lead-grid select,.lead-grid textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:inherit;font-size:.95rem}
+.lead-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.lead-status{margin-top:12px;font-weight:800;font-size:.92rem}
+.lead-fallback{margin-top:10px;font-size:.88rem;color:var(--muted)}
+.admin-leads{display:none;background:var(--surface);border-bottom:2px solid #0a9d6c;padding:18px 20px 26px}
+.admin-leads.open{display:block}
+.admin-leads-inner{max-width:1180px;margin:0 auto}
+.lead-card{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin:10px 0;background:var(--surface)}
+.lead-card.contacted{opacity:.72}
+.lead-card h4{margin:0 0 4px}
+.lead-card p{margin:3px 0;color:var(--muted);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.lead-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.mobile-cta{display:none}
+@media(max-width:760px){
+  .lead-grid{grid-template-columns:1fr}
+  body{padding-bottom:74px}
+  .mobile-cta{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:70;background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+  .mobile-cta .btn{min-height:46px;padding:9px 6px;font-size:.92rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1303,17 +1477,26 @@ footer {
     <div class="admin-top-row">
       <span>🛠️ 管理者模式已啟用：可直接修改系統名稱、新增專案，或設定「隱藏／顯示」專案。</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAdminReport()">📈 瀏覽報表</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleAdminLeads()">📥 線索清單 <span id="leads-count-badge"></span></button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="showAllHiddenProjects()">全部設為顯示</button>
         <button type="button" class="btn btn-blue btn-sm" onclick="signOutAdmin()">登出管理者</button>
       </div>
     </div>
+    <div class="admin-stats" id="admin-stats" aria-live="polite">
+      <div class="admin-stat"><b id="stat-total-views">—</b><span>總瀏覽次數</span></div>
+      <div class="admin-stat"><b id="stat-today-views">—</b><span>今日瀏覽次數</span></div>
+      <div class="admin-stat"><b id="stat-total-unique">—</b><span>總不重複訪客</span></div>
+      <div class="admin-stat"><b id="stat-today-unique">—</b><span>今日不重複訪客</span></div>
+      <div class="admin-stats-note" id="admin-stats-status">📊 瀏覽人數讀取中…（僅管理者可見）</div>
+    </div>
     <form class="admin-add-form" id="admin-add-form" onsubmit="handleAddProject(event)">
       <span>➕ 新增專案：</span>
       <select name="newCategory" aria-label="新專案分類">
-        <option value="mfg">製造與品保</option>
-        <option value="collab">智能協作與多語</option>
-        <option value="learn">語言與知識學習</option>
-        <option value="life">生活財務與旅遊</option>
+        <option value="qc">品保</option>
+        <option value="mfg">製造</option>
+        <option value="english">學習</option>
+        <option value="translate">翻譯</option>
       </select>
       <input type="text" name="newTitle" required placeholder="輸入系統／專案名稱">
       <input type="url" name="newUrl" required placeholder="輸入專案網址（https://...）">
@@ -1322,15 +1505,53 @@ footer {
   </div>
 </div>
 
+
+<!-- Admin-only analytics report -->
+<section class="admin-report" id="admin-report" aria-label="管理者瀏覽報表">
+  <div class="admin-report-inner">
+    <h2>📈 瀏覽報表（僅管理者可見）</h2>
+    <p class="note" id="report-status">登入後讀取中…只存匿名聚合計數，不收集 IP、個資或完整來源網址。</p>
+    <div style="margin:0 0 14px;"><button type="button" class="btn btn-blue btn-sm" onclick="exportAdminCsv()" aria-label="匯出瀏覽報表 CSV">⬇️ 匯出 CSV（每日明細＋KPI）</button></div>
+    <div class="report-kpis" id="report-kpis"></div>
+    <div class="report-grid">
+      <div class="report-card wide">
+        <h3>每日瀏覽趨勢（長條＝瀏覽次數，折線＝不重複訪客）</h3>
+        <div class="range-btns">
+          <button type="button" id="range-7" class="on" onclick="setReportRange(7)">近 7 天</button>
+          <button type="button" id="range-30" onclick="setReportRange(30)">近 30 天</button>
+        </div>
+        <div class="chart-scroll" id="report-trend"></div>
+        <div class="table-scroll" id="report-daily-table"></div>
+      </div>
+      <div class="report-card"><h3>🏆 專案演示點擊排行</h3><div id="report-projects"></div></div>
+      <div class="report-card"><h3>📞 聯絡方式點擊與轉換</h3><div id="report-contacts"></div></div>
+      <div class="report-card"><h3>🌐 流量來源（粗分類）</h3><div id="report-sources"></div></div>
+      <div class="report-card"><h3>📱 裝置分布（粗分類）</h3><div id="report-devices"></div></div>
+      <div class="report-card wide"><h3>🕐 瀏覽時段分布（台北時間 0–23 時）</h3><div class="chart-scroll" id="report-hours"></div></div>
+      <div class="report-card wide"><h3>⏱️ 訪客停留時間分布</h3><div id="report-dwell"></div><p class="note">只計前景可見時間、單次上限 30 分鐘；切到背景或離開頁面時送出匿名聚合秒數。</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Admin-only lead list -->
+<section class="admin-leads" id="admin-leads" aria-label="管理者線索清單">
+  <div class="admin-leads-inner">
+    <h2 style="margin:0 0 4px;font-size:1.35rem;">📥 洽談線索（僅管理者可見）</h2>
+    <p class="note" id="leads-status" style="color:var(--muted);font-size:.85rem;">登入後讀取中…</p>
+    <div id="leads-list"></div>
+  </div>
+</section>
+
 <!-- Top Navigation -->
 <header class="top-nav">
   <div class="nav-in">
-    <button type="button" class="logo" onclick="switchSection('all')">
+    <button type="button" class="logo" onclick="switchSection('all')" aria-label="Fincode 首頁 / Home">
       <span class="logo-slot" id="brand-logo-slot">
         <img
           id="brand-logo-img"
           src="https://github.com/jacky1903002/tac/blob/main/images/FINCODE-LOGO.png?raw=true"
-          alt="Fincode 報表管家 LOGO"
+          alt="Fincode 報表管家 LOGO" loading="eager" decoding="async" fetchpriority="high"
           onload="handleLogoLoad(this)"
           onerror="handleLogoError(this)"
         >
@@ -1342,17 +1563,21 @@ footer {
       <button type="button" class="nav-tab-btn active" data-sec="all" onclick="switchSection('all')">完整總覽</button>
       <button type="button" class="nav-tab-btn" data-sec="services" onclick="switchSection('services')">服務項目</button>
       <button type="button" class="nav-tab-btn" data-sec="cases" onclick="switchSection('cases')">精選案例</button>
-      <button type="button" class="nav-tab-btn" data-sec="catalog" onclick="switchSection('catalog')">全部系統</button>
+      <button type="button" class="nav-tab-btn" data-sec="catalog" onclick="switchSection('catalog')">專案演示</button>
       <button type="button" class="nav-tab-btn" data-sec="pricing" onclick="switchSection('pricing')">價格方案</button>
       <button type="button" class="nav-tab-btn" data-sec="process" onclick="switchSection('process')">合作流程</button>
+      <button type="button" class="nav-tab-btn" data-sec="faq" onclick="switchSection('faq')">常見問題</button>
       <button type="button" class="nav-tab-btn" data-sec="contact" onclick="switchSection('contact')">免費洽詢</button>
       <button type="button" class="nav-tab-btn" data-sec="card" onclick="switchSection('card')">數位名片</button>
     </nav>
 
     <div class="nav-actions">
+      <select class="lang-select" id="lang-select" aria-label="語言 / Language / 言語" onchange="setLanguage(this.value)">
+        <option value="zh">繁體中文</option><option value="en">English</option><option value="ja">日本語</option>
+      </select>
       <button type="button" class="btn btn-ghost btn-sm" id="nav-admin-btn" onclick="openAuthModal()">🔑 <span id="admin-btn-label">管理者登入</span></button>
       <button type="button" class="btn btn-primary btn-sm" onclick="switchSection('contact')">免費洽詢</button>
-      <button type="button" class="mobile-drawer-btn" onclick="toggleMobileDrawer()">☰ 選單</button>
+      <button type="button" class="mobile-drawer-btn" onclick="toggleMobileDrawer()" aria-label="開啟或關閉選單" aria-expanded="false" id="mobile-drawer-btn">☰ 選單</button>
     </div>
   </div>
 
@@ -1360,9 +1585,10 @@ footer {
     <button type="button" class="nav-tab-btn active" data-sec="all" onclick="switchSection('all')">完整總覽</button>
     <button type="button" class="nav-tab-btn" data-sec="services" onclick="switchSection('services')">服務項目</button>
     <button type="button" class="nav-tab-btn" data-sec="cases" onclick="switchSection('cases')">精選案例</button>
-    <button type="button" class="nav-tab-btn" data-sec="catalog" onclick="switchSection('catalog')">全部系統</button>
+    <button type="button" class="nav-tab-btn" data-sec="catalog" onclick="switchSection('catalog')">專案演示</button>
     <button type="button" class="nav-tab-btn" data-sec="pricing" onclick="switchSection('pricing')">價格方案</button>
     <button type="button" class="nav-tab-btn" data-sec="process" onclick="switchSection('process')">合作流程</button>
+    <button type="button" class="nav-tab-btn" data-sec="faq" onclick="switchSection('faq')">常見問題</button>
     <button type="button" class="nav-tab-btn" data-sec="contact" onclick="switchSection('contact')">免費洽詢</button>
     <button type="button" class="nav-tab-btn" data-sec="card" onclick="switchSection('card')">數位名片</button>
   </div>
@@ -1374,18 +1600,38 @@ footer {
     <div class="wrap">
       <span class="badge">程式系統設計專家 Jacky Liu ・ 可遠端接案 ・ 新竹</span>
       <h1>把散亂資料，<br>整理成<span class="hl">好用的系統</span></h1>
-      <p class="lead">財務報表自動化、製造與品保追蹤、公司網頁與資料整理——不用再靠 Excel 手工複製貼上。22 套系統線上可直接試用，看過再決定。</p>
+      <p class="lead">品保、製造、學習、翻譯四大核心，加上財務會計、人資行政、業務 CRM、採購供應鏈、倉儲物流、研發工程、AI 自動化、BI 儀表板、網站 App、客服售後、ESG 環安衛、專案協作、資安 IT、教育醫療社區——共 18 大類系統全面客製。</p><p class="lead">從 IQC／SPC／8D、MES／APS／OEE／IIoT、語言／技能學習與多語翻譯，到財務報表自動化、Excel 資料整理、LINE／Email 通知與跨系統串接，不用再靠手工複製貼上。成功客戶案例 100+，精選 6 個專案線上演示，看過再決定。</p>
       <div class="hero-cta">
         <button type="button" class="btn btn-primary" onclick="switchSection('contact')">免費諮詢需求 →</button>
-        <button type="button" class="btn btn-blue" onclick="switchSection('catalog')">瀏覽全部 22 套系統</button>
+        <button type="button" class="btn btn-blue" onclick="switchSection('catalog')">瀏覽 6 個專案演示</button>
         <button type="button" class="btn btn-ghost" onclick="switchSection('card')">🪪 數位名片</button>
       </div>
       <p class="hero-note">平日 08:00–22:00 ・ 假日 10:00–21:00，當天回覆</p>
       <div class="stats">
-        <div class="stat"><b id="stat-total-val">22 套</b><span>線上展示系統</span></div>
-        <div class="stat"><b>45+</b><span>公開專案累積</span></div>
-        <div class="stat"><b id="stat-mfg-val">9 項</b><span>製造與品保系統</span></div>
-        <div class="stat"><b>4 大</b><span>應用領域覆蓋</span></div>
+        <div class="stat"><b id="stat-total-val">6 套</b><span>精選專案演示</span></div>
+        <div class="stat"><b>100+</b><span>成功客戶案例</span></div>
+        <div class="stat stat-wide"><b>18 大類</b>
+        <ol class="stat-list">
+          <li><span class="stat-no">01</span><span class="stat-name">品保</span></li>
+          <li><span class="stat-no">02</span><span class="stat-name">製造</span></li>
+          <li><span class="stat-no">03</span><span class="stat-name">學習</span></li>
+          <li><span class="stat-no">04</span><span class="stat-name">翻譯</span></li>
+          <li><span class="stat-no">05</span><span class="stat-name">財務會計</span></li>
+          <li><span class="stat-no">06</span><span class="stat-name">人資行政</span></li>
+          <li><span class="stat-no">07</span><span class="stat-name">業務 CRM／電商</span></li>
+          <li><span class="stat-no">08</span><span class="stat-name">採購供應鏈</span></li>
+          <li><span class="stat-no">09</span><span class="stat-name">倉儲物流</span></li>
+          <li><span class="stat-no">10</span><span class="stat-name">研發工程</span></li>
+          <li><span class="stat-no">11</span><span class="stat-name">AI 自動化／RPA</span></li>
+          <li><span class="stat-no">12</span><span class="stat-name">BI 資料分析</span></li>
+          <li><span class="stat-no">13</span><span class="stat-name">網站／App／會員</span></li>
+          <li><span class="stat-no">14</span><span class="stat-name">客服售後維修</span></li>
+          <li><span class="stat-no">15</span><span class="stat-name">ESG／環安衛／能源</span></li>
+          <li><span class="stat-no">16</span><span class="stat-name">專案協作／文件管理</span></li>
+          <li><span class="stat-no">17</span><span class="stat-name">資安／IT 維運</span></li>
+          <li><span class="stat-no">18</span><span class="stat-name">教育／醫療／社區生活</span></li>
+        </ol></div>
+        <div class="stat"><b>全產業</b><span>應用領域覆蓋</span><small>半導體、電子製造、精密機械、自動化設備、汽機車零組件、塑膠射出、五金沖壓、CNC 加工、食品、醫療器材、生技、化工、紡織、包裝印刷、物流倉儲、零售電商、餐飲連鎖、教育培訓、醫療照護、社區物業、農業、營造工程、企業行政、財務會計與人資管理等產業現場。</small></div>
       </div>
     </div>
   </div>
@@ -1396,33 +1642,359 @@ footer {
       <div class="sec-head">
         <div>
           <h2>服務項目</h2>
-          <p>從一張報表到整套系統，依你的流程客製，不是套版。</p>
+          <p>從一張檢驗報表、一條產線看板，到整廠 MES、品質管理、學習培訓與多語溝通平台，依你的產業、流程、表單與設備客製，不是套版。以下為 18 大類可導入的業界系統版圖（前四類為核心專長，後 14 類為延伸整合），越多越完整，單套導入、部門級應用或整廠／全公司整合都可以；每一類都詳列適用對象、常見痛點、可做子系統、主要功能、報表儀表板、串接整合與導入效益，方便對照你的需求；沒列到的流程也歡迎提出，依你的表單與作業方式客製。</p>
         </div>
       </div>
-      <div class="svc">
+      <div class="svc-tools" role="search">
+        <input class="search" id="svc-search" type="search" placeholder="搜尋 18 大類關鍵字，如：球標、MES、報表、翻譯…" aria-label="搜尋服務類別" oninput="filterServices()">
+        <button type="button" class="chip on" id="svc-filter-all" onclick="setSvcFilter('all')">全部 18 類</button>
+        <button type="button" class="chip" id="svc-filter-core" onclick="setSvcFilter('core')">⭐ 核心四類</button>
+        <button type="button" class="chip" id="svc-filter-extended" onclick="setSvcFilter('extended')">🧩 延伸 14 類</button>
+        <span class="svc-count" id="svc-count" aria-live="polite"></span>
+      </div>
+      <p class="svc-lang-note" id="svc-lang-note"></p>
+      <div class="svc" id="svc-grid">
+        <div class="svc-group"><h3>⭐ 核心四類</h3><p>品保・製造・學習・翻譯 — 最專長、已有專案演示</p></div>
         <div class="svc-card">
-          <div class="ic" style="background:#ffe9d6">🏭</div>
-          <h3>製造與品保系統</h3>
-          <p>產線工時趨勢、機台稼動與妥善率、品保球標檢驗、人員績效追蹤。</p>
-          <div class="cnt" id="svc-cnt-mfg">9 套系統展示中</div>
+          <div class="svc-head"><div class="ic" style="background:#ffe9d6">🔍</div><h3>品保系統</h3><span class="svc-no">01 / 18</span></div>
+          <p>代表系統：品保自動球標標示及自動最終檢驗報表。從進料到出貨、從圖面到客訴，品質數據全流程數位化，稽核查核一鍵調閱。</p>
+          <ul class="svc-list">
+            <li><b>檢驗管理：</b><span class="svc-tags"><i>IQC 進料檢驗</i><i>IPQC 製程巡檢</i><i>FQC／OQC 出貨檢驗</i><i>FAI 首件檢驗</i><i>抽樣計畫 AQL</i><i>檢驗標準／SIP 作業指導</i><i>檢驗排程與派工</i><i>電子檢驗表單</i><i>行動巡檢 App</i></span></li>
+            <li><b>圖面與報表：</b><span class="svc-tags"><i>自動球標標示</i><i>圖面尺寸編號</i><i>尺寸量測紀錄</i><i>最終檢驗報表</i><i>COA／COC 出貨證明</i><i>材質證明</i><i>檢驗成績書</i><i>客戶格式報表自動產生</i><i>PDF／Excel 一鍵匯出</i></span></li>
+            <li><b>統計品管：</b><span class="svc-tags"><i>SPC 統計製程管制</i><i>管制圖 Xbar-R／P／C 圖</i><i>Cpk／Ppk 製程能力</i><i>MSA 量測系統分析</i><i>GR&amp;R</i><i>量具校驗與儀器校正提醒</i><i>量測設備連線自動抓值</i></span></li>
+            <li><b>異常與改善：</b><span class="svc-tags"><i>NCR 不合格品</i><i>MRB 審查</i><i>CAR／PAR 矯正預防</i><i>8D 報告</i><i>CAPA</i><i>5 Why</i><i>魚骨圖</i><i>Pareto 柏拉圖</i><i>客訴管理</i><i>RMA 退貨維修</i><i>品質成本 COQ</i><i>PPM／DPPM</i><i>FPY／RTY 良率分析</i></span></li>
+            <li><b>先期品質：</b><span class="svc-tags"><i>APQP</i><i>PPAP 生產件批准</i><i>FMEA 失效模式分析</i><i>Control Plan 管制計畫</i><i>DFM 可製造性評估</i><i>信賴性／可靠度測試</i><i>壽命／溫濕度／鹽霧／振動跌落試驗管理</i></span></li>
+            <li><b>體系與稽核：</b><span class="svc-tags"><i>ISO 9001</i><i>IATF 16949</i><i>AS9100</i><i>ISO 13485</i><i>ISO 14001／45001 文件管制</i><i>內部／外部／客戶稽核</i><i>供應商 SQE 評鑑與 AVL 合格供應商</i><i>RoHS／REACH／衝突礦產／無鹵素宣告</i></span></li>
+            <li><b>追溯與實驗室：</b><span class="svc-tags"><i>Lot／Batch／Serial 批號序號追溯</i><i>產品履歷</i><i>變更管理 ECN／ECR</i><i>BOM 與圖面版次</i><i>LIMS 實驗室資訊</i><i>樣品收件與報告</i><i>AOI／SPI／X-Ray 視覺檢測數據整合</i><i>AI 瑕疵分類</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>半導體與電子廠品保部</i><i>精密機械／CNC 加工廠</i><i>汽機車零組件供應鏈</i><i>醫療器材與生技廠</i><i>塑膠射出／五金沖壓廠</i><i>食品與包裝印刷廠</i><i>實驗室與檢測單位</i><i>需通過客戶稽核的出口製造商</i><i>品保主管／SQE／檢驗員</i><i>老闆與廠長品質決策</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>檢驗紀錄散在紙本與 Excel 找不到</i><i>圖面球標人工編號易漏易錯</i><i>出貨報表逐項複製耗時</i><i>量測數據手抄轉錄錯誤</i><i>異常與客訴追蹤靠口頭</i><i>稽核前臨時補文件</i><i>供應商品質好壞無數據</i><i>批號追溯要翻多本紀錄</i><i>量具校驗到期沒人提醒</i><i>良率異常發現太晚</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>圖面自動球標與尺寸清單產生</i><i>檢驗標準與抽樣計畫自動帶入</i><i>掃碼帶入工單／批號／料號</i><i>量測值自動判定合格／不合格</i><i>不合格自動開 NCR 並通知負責人</i><i>8D／CAPA 改善進度追蹤</i><i>客訴與 RMA 全流程管理</i><i>供應商評鑑自動計分</i><i>文件版次與簽核發行</i><i>行動巡檢拍照上傳證據</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>品質即時看板（良率／PPM／客訴）</i><i>SPC 管制圖與 Cpk 趨勢</i><i>最終檢驗報表／COA／COC 自動產生</i><i>供應商品質排名報表</i><i>異常柏拉圖與不良原因分析</i><i>稽核查核清單一鍵匯出</i><i>檢驗員工作量與準時率</i><i>品質成本 COQ 月報</i><i>客戶格式成績書批次產生</i><i>PDF／Excel／Email 定時寄送</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>ERP 工單／料號／BOM 串接</i><i>Excel 歷史檢驗資料匯入</i><i>量測儀器／卡尺／三次元連線抓值</i><i>AOI／SPI／X-Ray 檢測結果匯入</i><i>條碼／QR Code 批號掃描</i><i>LINE／Email 異常即時通知</i><i>資料庫集中保存與權限控管</i><i>圖面 PDF 標註與版次管理</i><i>MES 生產批號串接</i><i>客戶系統格式檔案交換</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>檢驗報表製作時間大幅縮短</i><i>降低漏檢與抄寫錯誤</i><i>稽核調閱從數天變數分鐘</i><i>客訴回覆速度與品質提升</i><i>異常提早發現減少重工報廢</i><i>供應商品質改善有依據</i><i>品質數據即時透明化</i><i>新人照標準流程不易出錯</i><i>出口客戶稽核通過率提升</i><i>老闆隨時掌握品質風險</i></span></li>
+          </ul>
+          <div class="cnt" id="svc-cnt-qc">1 套專案演示中</div>
         </div>
         <div class="svc-card">
-          <div class="ic" style="background:#d9f2e4">💬</div>
-          <h3>智能協作與多語</h3>
-          <p>即時聊天室、智能多媒體，以及中英日越泰多語翻譯，可擴充語言。</p>
-          <div class="cnt" id="svc-cnt-collab">3 套系統展示中</div>
+          <div class="svc-head"><div class="ic" style="background:#d9f2e4">🏭</div><h3>製造系統</h3><span class="svc-no">02 / 18</span></div>
+          <p>代表系統：自動化鍵盤測試套件、自動產線工時趨勢分析、機台稼動率／妥善率追蹤管理。從接單、排程、生產到出貨，工廠現場全面可視化。</p>
+          <ul class="svc-list">
+            <li><b>生產執行：</b><span class="svc-tags"><i>MES 製造執行</i><i>WIP 在製品追蹤</i><i>工單開立／派工／報工</i><i>產線即時看板</i><i>Andon 安燈</i><i>電子看板 Kanban</i><i>JIT 即時生產</i><i>產線平衡</i><i>瓶頸站分析</i><i>重工／維修站管理</i></span></li>
+            <li><b>計畫排程：</b><span class="svc-tags"><i>APS 先進規劃排程</i><i>MRP 物料需求</i><i>產能負荷分析</i><i>交期承諾 ATP</i><i>齊套檢查</i><i>插單／急單模擬</i><i>換線排程 SMED</i><i>標準工時與 IE 工業工程改善</i><i>工時趨勢與效率分析</i></span></li>
+            <li><b>設備管理：</b><span class="svc-tags"><i>OEE 整體設備效率</i><i>稼動率／妥善率</i><i>MTBF／MTTR</i><i>TPM 全面生產保養</i><i>預防保養 PM</i><i>點檢巡檢</i><i>維修工單</i><i>備品備件</i><i>模具／治具壽命與借還</i><i>機台異常即時警報</i></span></li>
+            <li><b>自動化與連線：</b><span class="svc-tags"><i>SCADA 監控</i><i>PLC／感測器連線</i><i>IIoT 工業物聯網</i><i>OPC UA／Modbus／SECS-GEM 機台通訊</i><i>自動化測試 FCT／ICT</i><i>燒機 Burn-in</i><i>韌體燒錄</i><i>鍵盤／功能測試套件</i><i>AOI 視覺檢測</i><i>機器手臂與自動包裝整合</i></span></li>
+            <li><b>倉儲物流：</b><span class="svc-tags"><i>WMS 倉儲管理</i><i>智慧倉儲／自動倉</i><i>AGV／AMR 無人搬運</i><i>條碼／QR Code／RFID 追溯</i><i>入出庫</i><i>線邊倉</i><i>物料配送</i><i>盤點</i><i>揀貨包裝</i><i>出貨標籤與棧板管理</i></span></li>
+            <li><b>現場管理：</b><span class="svc-tags"><i>電子 SOP 作業指導書</i><i>防呆 Poka-Yoke</i><i>5S 稽核</i><i>精實生產 Lean</i><i>人員出勤／排班／績效／紀律</i><i>技能矩陣</i><i>教育訓練與證照到期提醒</i><i>多能工管理</i></span></li>
+            <li><b>能源與整合：</b><span class="svc-tags"><i>EMS 能源管理</i><i>電力／空壓／用水監控</i><i>碳盤查與碳足跡</i><i>EHS 環安衛</i><i>ERP／財務／人資系統串接</i><i>成本歸集</i><i>數位孿生 Digital Twin</i><i>AI 預測維護與異常預警</i></span></li>
+            <li><b>適用產業：</b><span class="svc-tags"><i>半導體</i><i>電子組裝 SMT</i><i>精密機械</i><i>CNC 加工</i><i>塑膠射出</i><i>五金沖壓</i><i>汽機車零組件</i><i>食品加工</i><i>醫療器材</i><i>化工</i><i>紡織</i><i>包裝印刷等各類工廠</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>電子組裝 SMT 工廠</i><i>半導體與封測廠</i><i>精密機械／自動化設備廠</i><i>CNC／射出／沖壓加工廠</i><i>汽機車零組件廠</i><i>食品／化工／紡織廠</i><i>少量多樣接單生產工廠</i><i>多產線多廠區製造商</i><i>生產主管／廠長／IE 工程師</i><i>設備維修與生管人員</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>WIP 在製品位置靠人工詢問</i><i>排程用 Excel 改來改去</i><i>機台停機原因沒紀錄</i><i>工時與產能估算不準</i><i>交期承諾憑經驗易延誤</i><i>現場看板資訊落後</i><i>換線與缺料造成等待</i><i>設備保養到期才發現</i><i>報工登打占用人力</i><i>異常處理責任不清</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>工單派工／報工／完工掃碼</i><i>WIP 即時位置與數量追蹤</i><i>APS 排程與插單模擬</i><i>產線 Andon 異常呼叫</i><i>機台狀態即時監控與警報</i><i>OEE／稼動率自動計算</i><i>預防保養與維修工單派發</i><i>電子 SOP 與防呆檢核</i><i>標準工時與效率分析</i><i>人員技能與證照到期控管</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>生產即時看板（產量／達成率／WIP）</i><i>工時趨勢與產線效率報表</i><i>OEE／MTBF／MTTR 設備報表</i><i>交期達成與延誤預警清單</i><i>瓶頸站與產線平衡分析</i><i>停機原因柏拉圖</i><i>生管排程甘特圖</i><i>成本歸集與單位成本報表</i><i>每日生產晨報自動寄送</i><i>電視牆／手機即時看板</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>ERP 訂單／工單／庫存串接</i><i>PLC／感測器／IIoT 機台連線</i><i>OPC UA／Modbus／SECS-GEM 通訊</i><i>條碼／RFID 人員與物料掃描</i><i>自動化測試設備結果匯入</i><i>WMS 線邊倉物料串接</i><i>LINE／Email 停機與異常通知</i><i>Excel 排程與工時資料匯入</i><i>資料庫與雲端備份</i><i>能源電表與空壓監控串接</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>交期達成率提升</i><i>在製品庫存降低</i><i>機台稼動率與產能提升</i><i>停機時間與等待浪費減少</i><i>排程與報工人力節省</i><i>異常反應速度加快</i><i>生產資訊即時透明</i><i>成本估算更準確</i><i>客戶交期回覆更有依據</i><i>整廠管理從經驗走向數據</i></span></li>
+          </ul>
+          <div class="cnt" id="svc-cnt-mfg">3 套專案演示中</div>
         </div>
         <div class="svc-card">
-          <div class="ic" style="background:#e6dcff">📚</div>
-          <h3>語言與知識學習</h3>
-          <p>日文與英文個人家教、測驗題庫、知識王與全球科普知識管理。</p>
-          <div class="cnt" id="svc-cnt-learn">6 套系統展示中</div>
+          <div class="svc-head"><div class="ic" style="background:#e6dcff">📚</div><h3>學習系統</h3><span class="svc-no">03 / 18</span></div>
+          <p>代表系統：英文個人家教系統。從語言、升學、證照到企業內訓與專業技能，個人自學到全員培訓全方位，學習進度雲端同步、主管／家長報表一目了然。</p>
+          <ul class="svc-list">
+            <li><b>分級學習：</b><span class="svc-tags"><i>CEFR A1–C2 分級</i><i>Oxford 5000 核心單字</i><i>國小／國中／高中／大學／成人課程</i><i>兒童美語</i><i>成人會話</i><i>零基礎入門到進階精通完整路徑</i></span></li>
+            <li><b>單字記憶：</b><span class="svc-tags"><i>SRS 間隔複習</i><i>單字卡</i><i>詞根字首字尾</i><i>搭配詞 Collocation</i><i>片語動詞</i><i>俚語慣用語</i><i>同義／反義字</i><i>例句庫</i><i>錯題本</i><i>到期複習提醒</i></span></li>
+            <li><b>聽說訓練：</b><span class="svc-tags"><i>AI 口說陪練</i><i>情境對話模擬</i><i>發音矯正</i><i>跟讀 Shadowing</i><i>語音辨識評分</i><i>聽力測驗</i><i>影音字幕學習</i><i>TTS 朗讀</i><i>會議／簡報／談判口說演練</i></span></li>
+            <li><b>讀寫訓練：</b><span class="svc-tags"><i>文法教學與練習</i><i>閱讀理解</i><i>寫作批改</i><i>商務 Email 書信</i><i>報告／簡報英文</i><i>履歷與面試英文</i><i>翻譯練習</i><i>長句解析</i></span></li>
+            <li><b>檢定考試：</b><span class="svc-tags"><i>TOEIC 多益</i><i>IELTS 雅思</i><i>TOEFL 托福</i><i>GEPT 全民英檢</i><i>英檢題庫</i><i>模擬考</i><i>聽讀測驗計時</i><i>成績分析與弱點診斷</i></span></li>
+            <li><b>企業與產業英文：</b><span class="svc-tags"><i>工廠／製造／品保英文</i><i>半導體與科技術語</i><i>工程／財務／醫療／法律專業英文</i><i>客戶接待</i><i>稽核應對 Audit English</i><i>外派與出差情境</i><i>跨國會議英文</i></span></li>
+            <li><b>學習管理：</b><span class="svc-tags"><i>LMS 學習管理</i><i>學習進度與成就徽章</i><i>排行榜</i><i>每日任務</i><i>家長／主管學習報表</i><i>班級／部門管理</i><i>雲端同步</i><i>手機／平板／電腦跨裝置</i><i>離線學習</i></span></li>
+            <li><b>多語學習：</b><span class="svc-tags"><i>日文（JLPT N5–N1）</i><i>韓文</i><i>越南文</i><i>泰文</i><i>法文</i><i>德文</i><i>西班牙文等第二外語</i><i>假名／漢字／發音練習</i><i>情境會話</i></span></li>
+            <li><b>升學與學科：</b><span class="svc-tags"><i>國小／國中／高中數學</i><i>自然</i><i>社會</i><i>國文</i><i>會考／學測／分科測驗題庫</i><i>錯題本</i><i>模擬考與成績分析</i></span></li>
+            <li><b>證照與專業技能：</b><span class="svc-tags"><i>程式設計（Python／JavaScript）</i><i>Excel／Office</i><i>會計／記帳士</i><i>勞安／品保／專案管理證照</i><i>金融證照</i><i>公職考試題庫與複習排程</i></span></li>
+            <li><b>企業內訓：</b><span class="svc-tags"><i>新人教育訓練</i><i>SOP 學習與測驗</i><i>產品知識</i><i>銷售話術</i><i>主管領導力</i><i>合規／資安／工安訓練</i><i>訓練完成率報表</i></span></li>
+            <li><b>學習工具：</b><span class="svc-tags"><i>閃卡記憶</i><i>番茄鐘專注</i><i>筆記整理</i><i>AI 出題與詳解</i><i>學習計畫排程</i><i>弱點診斷與個人化推薦</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>個人自學者與上班族</i><i>國小到大學學生</i><i>補習班與語言學校</i><i>企業人資與培訓部門</i><i>工廠外籍幹部與工程師</i><i>準備檢定與證照考生</i><i>家長追蹤孩子學習</i><i>主管培養團隊能力</i><i>轉職與第二專長學習者</i><i>海外派駐與出差人員</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>單字背了就忘無複習排程</i><i>學習進度無紀錄易中斷</i><i>口說沒人陪練不敢開口</i><i>教材散落找不到重點</i><i>考試弱點不知道在哪</i><i>企業訓練完成率難追蹤</i><i>家長看不到孩子進度</i><i>課程內容與工作脫節</i><i>學習時間零碎難堅持</i><i>成績分析靠人工整理</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>CEFR 分級與個人化學習路徑</i><i>SRS 間隔複習到期提醒</i><i>AI 口說陪練與發音評分</i><i>聽說讀寫全方位訓練</i><i>題庫測驗與錯題本自動整理</i><i>弱點診斷與個人化推薦</i><i>每日任務與成就徽章激勵</i><i>企業課程派發與完成追蹤</i><i>多語／學科／證照課程擴充</i><i>跨裝置雲端同步學習</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>個人學習進度與成就報表</i><i>單字掌握度與複習到期清單</i><i>模擬考成績趨勢分析</i><i>弱點章節診斷報告</i><i>班級／部門學習排行榜</i><i>家長／主管週報自動寄送</i><i>企業訓練完成率儀表板</i><i>學習時數與連續天數統計</i><i>檢定倒數與達標預測</i><i>課程滿意度分析</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>LINE／Email 每日複習提醒</i><i>Google 帳號登入</i><i>雲端資料庫同步進度</i><i>影音教材與字幕串接</i><i>TTS 語音朗讀與辨識</i><i>Excel 題庫批次匯入</i><i>企業 HR 名單串接</i><i>金流訂閱付費課程</i><i>證書 PDF 自動產生</i><i>手機／平板／電腦跨裝置</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>學習習慣容易養成與持續</i><i>記憶保留率明顯提升</i><i>口說信心與流利度增加</i><i>考試準備更有方向</i><i>企業訓練成效可量化</i><i>家長與主管即時掌握進度</i><i>零碎時間有效利用</i><i>教材與題庫集中管理</i><i>學習成本低於實體補習</i><i>能力提升直接用在工作</i></span></li>
+          </ul>
+          <div class="cnt" id="svc-cnt-english">1 套專案演示中</div>
         </div>
         <div class="svc-card">
-          <div class="ic" style="background:#d6ecff">🧭</div>
-          <h3>生活財務與旅遊</h3>
-          <p>社區財務管理、智能書櫃、旅行家管理與台灣旅遊導航。</p>
-          <div class="cnt" id="svc-cnt-life">4 套系統展示中</div>
+          <div class="svc-head"><div class="ic" style="background:#d6ecff">🌐</div><h3>翻譯系統</h3><span class="svc-no">04 / 18</span></div>
+          <p>代表系統：中英日越泰多語智能翻譯系統。現場溝通、文件翻譯、跨國會議一次搞定，語言與產業術語都可再擴充。</p>
+          <ul class="svc-list">
+            <li><b>多語即時翻譯：</b><span class="svc-tags"><i>中文</i><i>英文</i><i>日文</i><i>越南文</i><i>泰文</i><i>韓文</i><i>印尼文</i><i>菲律賓文</i><i>馬來文</i><i>緬甸文</i><i>柬埔寨文</i><i>法文</i><i>德文</i><i>西班牙文</i><i>義大利文</i><i>葡萄牙文</i><i>俄文</i><i>阿拉伯文</i><i>印地文等，語言可持續擴充</i></span></li>
+            <li><b>溝通方式：</b><span class="svc-tags"><i>文字即時翻譯</i><i>語音對話翻譯</i><i>拍照 OCR 翻譯</i><i>圖片／標籤／看板翻譯</i><i>語音轉文字 STT</i><i>TTS 語音朗讀</i><i>雙語對照顯示</i><i>一鍵複製／分享</i><i>收藏與歷史紀錄</i><i>常用句離線包</i></span></li>
+            <li><b>文件翻譯：</b><span class="svc-tags"><i>SOP 作業標準</i><i>規格書</i><i>圖面標註</i><i>合約文件</i><i>簡報</i><i>型錄</i><i>網站內容</i><i>Excel／Word／PDF／PPT 批次翻譯</i><i>字幕翻譯</i><i>郵件翻譯</i><i>保持原格式輸出</i></span></li>
+            <li><b>產業術語：</b><span class="svc-tags"><i>專有名詞庫 Glossary</i><i>翻譯記憶 Translation Memory</i><i>術語一致性檢查</i><i>製造／品保／半導體／醫療／法律／財務專業詞彙</i><i>公司專屬詞庫客製</i></span></li>
+            <li><b>現場應用：</b><span class="svc-tags"><i>外籍移工溝通</i><i>產線公告與安全警示多語化</i><i>教育訓練教材翻譯</i><i>客戶稽核與參訪接待</i><i>跨國視訊會議即時字幕</i><i>客服多語回覆</i><i>海外展覽與出差溝通</i></span></li>
+            <li><b>在地化整合：</b><span class="svc-tags"><i>系統介面多語 i18n</i><i>網站／App 在地化 l10n</i><i>日期／貨幣／單位格式轉換</i><i>多語表單與報表</i><i>QR Code 掃碼翻譯</i><i>嵌入既有 MES／ERP／官網</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>有外籍移工的工廠</i><i>跨國貿易與出口企業</i><i>海外客戶接待與稽核</i><i>出差與展覽人員</i><i>客服與業務團隊</i><i>研發與品保文件人員</i><i>物流與倉儲現場</i><i>醫療／法律／財務專業人員</i><i>網站與 App 在地化團隊</i><i>教育訓練與人資部門</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>現場溝通靠比手畫腳易誤解</i><i>SOP 翻譯外包慢又貴</i><i>專業術語翻譯不一致</i><i>文件格式翻譯後跑版</i><i>會議溝通等待翻譯</i><i>公告多語版本維護困難</i><i>客服回覆外語耗時</i><i>標籤看板看不懂造成工安風險</i><i>歷史翻譯找不到重複翻</i><i>語言人才成本高</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>中英日越泰韓等多語即時翻譯</i><i>語音對話雙向翻譯</i><i>拍照 OCR 標籤看板翻譯</i><i>文件批次翻譯保留格式</i><i>專有名詞庫與翻譯記憶</i><i>常用句收藏與離線包</i><i>雙語對照與一鍵分享</i><i>會議即時字幕翻譯</i><i>客服多語回覆範本</i><i>術語一致性自動檢查</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>翻譯使用量與語言統計</i><i>常用句與熱門詞彙報表</i><i>文件翻譯進度追蹤</i><i>術語庫新增與審核清單</i><i>部門使用成效分析</i><i>翻譯品質抽查紀錄</i><i>成本節省估算報表</i><i>多語公告發布紀錄</i><i>歷史紀錄搜尋匯出</i><i>管理者使用儀表板</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>LINE／Email 翻譯結果分享</i><i>Excel／Word／PDF／PPT 檔案處理</i><i>QR Code 掃碼開啟翻譯</i><i>嵌入官網／MES／ERP 介面</i><i>語音辨識 STT 與朗讀 TTS</i><i>雲端詞庫同步更新</i><i>API 串接既有系統</i><i>手機相機 OCR 整合</i><i>資料庫保存翻譯記憶</i><i>權限控管公司專屬詞庫</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>現場溝通誤解大幅減少</i><i>文件翻譯時間與外包費降低</i><i>工安公告多語即時到位</i><i>客戶接待與稽核更順暢</i><i>客服回覆速度提升</i><i>術語一致提升專業形象</i><i>員工語言門檻降低</i><i>海外市場拓展更快速</i><i>知識文件多語化保存</i><i>跨國協作效率提升</i></span></li>
+          </ul>
+          <div class="cnt" id="svc-cnt-translate">1 套專案演示中</div>
+        </div>
+        <div class="svc-group"><h3>🧩 延伸 14 類</h3><p>財務到資安 — 可單套導入，也可與核心系統整合</p></div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#fff3c4">💰</div><h3>財務會計與報表系統</h3><span class="svc-no">05 / 18</span></div>
+          <p>Fincode 報表管家本業：把 Excel、ERP、銀行與發票資料整理成即時、可稽核的財務報表，老闆手機就能看。</p>
+          <ul class="svc-list">
+            <li><b>帳務處理：</b><span class="svc-tags"><i>傳票／日記帳</i><i>應收應付 AR／AP</i><i>沖帳對帳</i><i>銀行對帳</i><i>票據管理</i><i>固定資產折舊</i><i>費用分攤</i><i>部門／專案損益</i></span></li>
+            <li><b>報表自動化：</b><span class="svc-tags"><i>損益表</i><i>資產負債表</i><i>現金流量表</i><i>月結報表</i><i>交易分類月報表</i><i>預算 vs 實績</i><i>KPI 儀表板</i><i>PDF／Excel 自動產生與寄送</i></span></li>
+            <li><b>成本與定價：</b><span class="svc-tags"><i>標準成本</i><i>BOM 成本展開</i><i>工單成本歸集</i><i>毛利分析</i><i>報價試算</i><i>客戶／產品獲利分析</i><i>異常成本警示</i></span></li>
+            <li><b>稅務與發票：</b><span class="svc-tags"><i>電子發票開立／接收</i><i>進銷項申報資料整理</i><i>營業稅試算</i><i>扣繳資料</i><i>發票 OCR 辨識與自動入帳</i></span></li>
+            <li><b>資金管理：</b><span class="svc-tags"><i>現金流預測</i><i>資金缺口預警</i><i>借款／利息試算</i><i>匯率換算</i><i>投資／持股追蹤</i><i>員工酬勞／獎金／薪資試算與發放清冊</i></span></li>
+            <li><b>稽核控管：</b><span class="svc-tags"><i>簽核流程</i><i>權限分級</i><i>操作紀錄 Audit Log</i><i>資料鎖定與版本控管</i><i>異常交易偵測</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>中小企業老闆與財務主管</i><i>會計師事務所與記帳士</i><i>製造業成本會計</i><i>電商與零售業者</i><i>社區管委會財務</i><i>專案型接案工作室</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>月結報表人工彙整耗時</i><i>Excel 版本混亂易出錯</i><i>應收逾期沒人追蹤</i><i>成本毛利算不清楚</i><i>發票整理與入帳重複登打</i><i>老闆看不到即時損益</i><i>現金流缺口發現太晚</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>傳票與應收應付自動沖帳</i><i>交易自動分類與月報表產生</i><i>銀行對帳與票據管理</i><i>BOM 成本與工單成本歸集</i><i>電子發票 OCR 自動入帳</i><i>預算編列與差異分析</i><i>薪資獎金試算與發放清冊</i><i>簽核權限與操作紀錄控管</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>損益／資產負債／現金流三表</i><i>部門與專案損益報表</i><i>應收帳齡與逾期警示</i><i>產品客戶毛利分析</i><i>預算 vs 實績儀表板</i><i>現金流預測與資金缺口預警</i><i>月報 PDF 自動寄送老闆</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>ERP／進銷存資料串接</i><i>Excel／CSV 銀行明細匯入</i><i>電子發票平台串接</i><i>LINE／Email 催款與通知</i><i>資料庫權限與備份</i><i>金流與銀行轉帳檔產生</i><i>薪資人資系統串接</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>月結時間大幅縮短</i><i>財務數據即時透明</i><i>逾期應收降低</i><i>成本定價更有依據</i><i>減少登打錯誤與稽核風險</i><i>老闆決策速度提升</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入・報表自動化專長</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#ffe0ec">👥</div><h3>人資與行政系統</h3><span class="svc-no">06 / 18</span></div>
+          <p>從招募、考勤、薪資到教育訓練與行政庶務，一套搞定，減少人資重複登打與紙本簽核。</p>
+          <ul class="svc-list">
+            <li><b>人事資料：</b><span class="svc-tags"><i>員工主檔</i><i>組織架構</i><i>職務職等</i><i>異動紀錄</i><i>證照／專長管理</i><i>緊急聯絡人</i><i>個資權限控管</i></span></li>
+            <li><b>考勤排班：</b><span class="svc-tags"><i>打卡／GPS／QR Code 簽到</i><i>排班輪班</i><i>加班申請</i><i>請假簽核</i><i>特休／補休餘額</i><i>遲到早退統計</i><i>工時異常警示</i></span></li>
+            <li><b>薪資獎金：</b><span class="svc-tags"><i>薪資試算</i><i>勞健保／勞退計算</i><i>獎金／績效獎金／員工酬勞</i><i>薪資條寄送</i><i>銀行轉帳檔</i><i>扣繳憑單資料</i></span></li>
+            <li><b>招募與績效：</b><span class="svc-tags"><i>職缺刊登</i><i>履歷收集篩選</i><i>面試排程</i><i>錄取通知</i><i>KPI／OKR 績效考核</i><i>360 度評核</i><i>晉升調薪紀錄</i></span></li>
+            <li><b>教育訓練：</b><span class="svc-tags"><i>新人訓練</i><i>技能矩陣</i><i>證照到期提醒</i><i>線上課程／測驗</i><i>訓練時數統計</i><i>稽核訓練紀錄</i></span></li>
+            <li><b>行政庶務：</b><span class="svc-tags"><i>會議室／車輛／設備借用</i><i>訪客登記</i><i>公文簽核</i><i>公告佈達</i><i>福利申請</i><i>餐廳訂餐</i><i>宿舍管理</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>中小企業人資行政</i><i>製造業廠務人事</i><i>連鎖門市與餐飲業</i><i>派遣與外籍移工管理</i><i>成長中擴編團隊</i><i>需稽核訓練紀錄工廠</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>考勤請假紙本簽核慢</i><i>薪資試算人工易錯</i><i>特休餘額查不清楚</i><i>證照到期沒提醒</i><i>招募履歷散落信箱</i><i>訓練紀錄稽核難整理</i><i>行政借用衝突頻繁</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>員工主檔與組織架構管理</i><i>打卡排班請假線上簽核</i><i>薪資勞健保自動試算</i><i>招募面試錄取流程</i><i>績效考核 KPI／OKR</i><i>技能矩陣與證照提醒</i><i>會議室車輛設備借用</i><i>公告與福利申請線上化</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>出勤異常與加班統計</i><i>薪資成本部門分析</i><i>人力結構與離職率報表</i><i>訓練完成率儀表板</i><i>招募漏斗與到職率</i><i>特休未休與加班時數警示</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>打卡機／GPS／QR Code 簽到</i><i>LINE 請假與通知</i><i>銀行薪轉檔產生</i><i>Excel 名單批次匯入</i><i>Email 薪資條寄送</i><i>門禁與考勤設備串接</i><i>資料庫個資權限控管</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>人資行政工時減少</i><i>薪資錯誤與爭議降低</i><i>稽核紀錄完整可查</i><i>員工自助查詢更方便</i><i>主管即時掌握人力狀況</i><i>擴編管理不混亂</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#dbeafe">🤝</div><h3>業務 CRM 與電商系統</h3><span class="svc-no">07 / 18</span></div>
+          <p>客戶、商機、報價、訂單到售後一條龍，業務進度與業績即時看板，不再靠 LINE 與 Excel 追單。</p>
+          <ul class="svc-list">
+            <li><b>客戶管理 CRM：</b><span class="svc-tags"><i>客戶／聯絡人主檔</i><i>拜訪紀錄</i><i>商機漏斗</i><i>報價單</i><i>合約管理</i><i>客戶分級</i><i>生日／續約提醒</i><i>名片 OCR 建檔</i></span></li>
+            <li><b>訂單銷售：</b><span class="svc-tags"><i>訂單管理</i><i>出貨排程</i><i>交期追蹤</i><i>銷貨退回</i><i>業績統計</i><i>業務獎金試算</i><i>經銷商／代理商管理</i><i>價格表與折扣控管</i></span></li>
+            <li><b>電商整合：</b><span class="svc-tags"><i>蝦皮／momo／官網訂單串接</i><i>商品上下架</i><i>庫存同步</i><i>促銷活動</i><i>優惠券</i><i>會員點數</i><i>購物車／結帳</i><i>金流串接（藍新／綠界／LINE Pay）</i></span></li>
+            <li><b>行銷自動化：</b><span class="svc-tags"><i>EDM／簡訊／LINE 推播</i><i>名單分眾</i><i>活動報名</i><i>問卷調查</i><i>社群貼文排程</i><i>SEO／廣告成效追蹤</i><i>潛在客戶培育</i></span></li>
+            <li><b>客服售前：</b><span class="svc-tags"><i>線上客服聊天</i><i>常見問題 FAQ</i><i>產品型錄／規格查詢</i><i>試用申請</i><i>預約洽談</i><i>報價試算器</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>B2B 業務團隊</i><i>電商與零售品牌</i><i>經銷代理商管理</i><i>接案工作室與顧問</i><i>連鎖加盟總部</i><i>展覽與活動行銷團隊</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>客戶資料散在業務手機</i><i>報價追蹤靠記憶</i><i>訂單交期回覆慢</i><i>業績統計月底才知道</i><i>電商庫存與官網不同步</i><i>行銷名單無分眾</i><i>續約提醒常遺漏</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>客戶商機漏斗管理</i><i>報價合約線上簽核</i><i>訂單出貨交期追蹤</i><i>電商訂單庫存同步</i><i>會員點數優惠券</i><i>EDM／LINE 分眾推播</i><i>業績獎金自動試算</i><i>名片 OCR 快速建檔</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>銷售漏斗與成交率分析</i><i>業務業績即時看板</i><i>客戶貢獻與毛利排名</i><i>訂單交期達成報表</i><i>行銷活動成效追蹤</i><i>續約到期提醒清單</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>蝦皮／momo／官網訂單串接</i><i>金流藍新／綠界／LINE Pay</i><i>LINE／Email／簡訊推播</i><i>ERP 庫存與出貨串接</i><i>Excel 客戶名單匯入</i><i>電子發票自動開立</i><i>社群與廣告數據匯入</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>成交率與回購率提升</i><i>業務交接不流失客戶</i><i>業績即時透明化</i><i>庫存超賣減少</i><i>行銷投放更精準</i><i>客戶滿意度提升</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#e0e7ff">🛒</div><h3>採購與供應鏈系統</h3><span class="svc-no">08 / 18</span></div>
+          <p>請購、詢比議價、採購、驗收、付款全流程數位化，供應商交期與品質同步掌握。</p>
+          <ul class="svc-list">
+            <li><b>採購流程：</b><span class="svc-tags"><i>請購單</i><i>詢價／比價／議價</i><i>採購單 PO</i><i>核准簽核</i><i>到貨驗收</i><i>退貨</i><i>請款付款</i><i>採購歷史價格查詢</i></span></li>
+            <li><b>供應商管理：</b><span class="svc-tags"><i>供應商主檔</i><i>合格供應商 AVL</i><i>評鑑考核 SQE</i><i>交期／品質／價格評分</i><i>稽核紀錄</i><i>證照到期提醒</i><i>供應商入口網站</i></span></li>
+            <li><b>物料計畫：</b><span class="svc-tags"><i>MRP 需求展開</i><i>安全庫存</i><i>再訂購點</i><i>齊套分析</i><i>缺料預警</i><i>呆滯料分析</i><i>替代料管理</i></span></li>
+            <li><b>合約與成本：</b><span class="svc-tags"><i>採購合約</i><i>長約／框架協議</i><i>價格協議</i><i>匯率／原物料價格追蹤</i><i>成本降低專案追蹤</i></span></li>
+            <li><b>進出口：</b><span class="svc-tags"><i>進口報關資料</i><i>出口文件（Invoice／Packing List）</i><i>船期追蹤</i><i>關稅試算</i><i>原產地證明</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>製造業採購部門</i><i>貿易與進出口商</i><i>連鎖餐飲食材採購</i><i>營造工程採購</i><i>電商選品採購</i><i>需供應商稽核企業</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>請購簽核紙本耗時</i><i>比價紀錄找不到</i><i>缺料才發現影響生產</i><i>供應商交期品質無評分</i><i>呆滯料占用資金</i><i>合約到期沒提醒</i><i>進口文件整理繁瑣</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>請購詢比議價全流程</i><i>採購單核准與到貨驗收</i><i>供應商評鑑自動計分</i><i>MRP 需求與齊套分析</i><i>安全庫存與缺料預警</i><i>合約價格協議管理</i><i>進出口文件自動產生</i><i>供應商入口線上回覆交期</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>採購金額與品類分析</i><i>供應商交期品質排名</i><i>缺料與呆滯料警示清單</i><i>成本降低專案追蹤</i><i>採購週期與準時率</i><i>合約到期提醒報表</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>ERP 物料與庫存串接</i><i>Excel 報價單匯入比價</i><i>Email／LINE 供應商通知</i><i>品保 IQC 驗收串接</i><i>財務應付請款串接</i><i>條碼到貨掃描入庫</i><i>匯率與原物料價格匯入</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>缺料停線風險降低</i><i>採購成本透明可議價</i><i>供應商品質持續改善</i><i>呆滯庫存減少</i><i>簽核速度加快</i><i>稽核紀錄完整</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#ccfbf1">📦</div><h3>倉儲物流與配送系統</h3><span class="svc-no">09 / 18</span></div>
+          <p>入庫、上架、揀貨、出貨、配送全程條碼追溯，庫存即時準確，盤點不再停工一整天。</p>
+          <ul class="svc-list">
+            <li><b>WMS 倉儲：</b><span class="svc-tags"><i>入庫驗收</i><i>上架儲位</i><i>庫存查詢</i><i>移倉調撥</i><i>揀貨波次</i><i>包裝秤重</i><i>出貨標籤</i><i>循環盤點</i><i>效期／批號管理 FEFO</i></span></li>
+            <li><b>條碼與自動化：</b><span class="svc-tags"><i>條碼／QR Code／RFID</i><i>PDA 手持裝置</i><i>電子標籤</i><i>自動倉 AS/RS</i><i>AGV／AMR</i><i>輸送帶／分揀機整合</i></span></li>
+            <li><b>配送管理 TMS：</b><span class="svc-tags"><i>派車排程</i><i>路線規劃</i><i>司機 App</i><i>到貨簽收 POD</i><i>GPS 車輛追蹤</i><i>運費試算</i><i>冷鏈溫度監控</i></span></li>
+            <li><b>庫存分析：</b><span class="svc-tags"><i>ABC 分類</i><i>庫存周轉率</i><i>呆滯／過期預警</i><i>安全庫存建議</i><i>庫齡分析</i><i>缺貨／超儲警示</i></span></li>
+            <li><b>線邊與工廠物流：</b><span class="svc-tags"><i>線邊倉</i><i>物料配送 Kanban</i><i>退料／補料</i><i>成品入庫</i><i>棧板／容器管理</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>製造業倉庫與線邊倉</i><i>電商出貨倉</i><i>物流配送公司</i><i>零售連鎖配送</i><i>食品冷鏈業者</i><i>零件備品倉庫</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>庫存帳實不符</i><i>揀貨錯誤退貨多</i><i>盤點停工一整天</i><i>效期批號管理混亂</i><i>配送路線憑經驗</i><i>到貨簽收紙本遺失</i><i>缺貨超儲同時發生</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>入庫上架儲位管理</i><i>揀貨波次與包裝秤重</i><i>條碼 PDA 掃描作業</i><i>效期批號 FEFO 先進先出</i><i>循環盤點不停工</i><i>派車路線規劃與司機 App</i><i>到貨簽收 POD 拍照上傳</i><i>冷鏈溫度即時監控</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>庫存即時查詢與周轉率</i><i>ABC 分類與庫齡分析</i><i>呆滯過期預警清單</i><i>揀貨正確率與出貨時效</i><i>配送達成與運費分析</i><i>倉儲空間使用率看板</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>ERP／電商訂單串接</i><i>條碼／QR Code／RFID 設備</i><i>自動倉／AGV 整合</i><i>GPS 車輛追蹤</i><i>LINE 到貨通知客戶</i><i>出貨標籤印表機串接</i><i>資料庫即時庫存同步</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>庫存準確率提升</i><i>出貨速度與正確率提高</i><i>盤點人力大幅減少</i><i>過期報廢損失降低</i><i>配送成本最佳化</i><i>客戶到貨體驗提升</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#ede9fe">🛠️</div><h3>研發工程與產品開發系統</h3><span class="svc-no">10 / 18</span></div>
+          <p>從需求、設計、打樣、試產到量產，圖面、BOM、變更與測試紀錄集中管理，工程知識不流失。</p>
+          <ul class="svc-list">
+            <li><b>產品開發 NPI：</b><span class="svc-tags"><i>專案時程</i><i>EVT／DVT／PVT 階段管理</i><i>打樣紀錄</i><i>試產問題追蹤</i><i>量產移轉</i><i>開發成本統計</i></span></li>
+            <li><b>圖面與 BOM：</b><span class="svc-tags"><i>圖面版次管制</i><i>BOM 多階展開</i><i>零件主檔</i><i>替代料</i><i>ECN／ECR 工程變更</i><i>簽核發行</i><i>舊版回收</i></span></li>
+            <li><b>測試驗證：</b><span class="svc-tags"><i>功能／信賴性測試計畫</i><i>測試數據自動收集</i><i>規格比對判定</i><i>測試報告產生</i><i>實驗室排程</i><i>治具／設備借用</i></span></li>
+            <li><b>知識管理：</b><span class="svc-tags"><i>設計規範</i><i>經驗教訓 Lessons Learned</i><i>專利／商標管理</i><i>技術文件庫</i><i>全文搜尋</i></span></li>
+            <li><b>工程計算工具：</b><span class="svc-tags"><i>公差分析</i><i>選型試算</i><i>成本估算</i><i>參數化報價</i><i>模擬數據整理與圖表</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>產品研發部門</i><i>自動化設備設計廠</i><i>電子產品開發團隊</i><i>模具與機構設計</i><i>新創產品團隊</i><i>需工程變更管制工廠</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>圖面版次混亂用錯版</i><i>BOM 變更通知不到位</i><i>打樣試產問題重複發生</i><i>測試數據散落各電腦</i><i>工程知識隨人離職流失</i><i>開發時程延誤無預警</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>NPI 階段專案管理</i><i>圖面 BOM 版次簽核發行</i><i>ECN／ECR 變更流程</i><i>打樣試產問題追蹤</i><i>測試計畫與數據自動收集</i><i>規格比對自動判定</i><i>專利商標台帳管理</i><i>工程計算與選型工具</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>開發時程甘特與延誤警示</i><i>變更次數與原因分析</i><i>測試通過率報表</i><i>開發成本統計</i><i>圖面發行與回收清單</i><i>問題結案率儀表板</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>CAD 圖面檔案管理</i><i>Excel BOM 匯入展開</i><i>測試設備數據匯入</i><i>ERP 料號 BOM 串接</i><i>Email／LINE 變更通知</i><i>資料庫權限與備份</i><i>PDF 圖面線上預覽標註</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>用錯版圖面風險降低</i><i>開發週期縮短</i><i>量產問題提早發現</i><i>工程知識資產化</i><i>跨部門協作順暢</i><i>客戶規格回覆更快</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#fce7f3">🤖</div><h3>AI 自動化與 RPA 系統</h3><span class="svc-no">11 / 18</span></div>
+          <p>把重複登打、複製貼上、查資料、做報表交給程式與 AI，人力留給判斷與溝通。</p>
+          <ul class="svc-list">
+            <li><b>RPA 流程自動化：</b><span class="svc-tags"><i>Excel／PDF／Email 資料自動抓取</i><i>跨系統登打</i><i>網頁自動操作</i><i>檔案批次改名／歸檔</i><i>定時排程執行</i></span></li>
+            <li><b>AI 文件處理：</b><span class="svc-tags"><i>發票／表單／圖面 OCR</i><i>合約重點摘要</i><i>會議紀錄自動整理</i><i>客服回覆草稿</i><i>知識庫問答 Chatbot</i></span></li>
+            <li><b>AI 影像與檢測：</b><span class="svc-tags"><i>瑕疵分類</i><i>產品計數</i><i>人員／車輛辨識</i><i>安全帽／防護具偵測</i><i>儀表讀數辨識</i></span></li>
+            <li><b>AI 預測與最佳化：</b><span class="svc-tags"><i>需求預測</i><i>異常偵測</i><i>預測維護</i><i>排程最佳化</i><i>庫存建議</i><i>品質風險預警</i></span></li>
+            <li><b>通知自動化：</b><span class="svc-tags"><i>LINE／Email／簡訊即時通知</i><i>異常警報</i><i>每日晨報</i><i>到期提醒</i><i>簽核催辦</i></span></li>
+            <li><b>工具串接：</b><span class="svc-tags"><i>Python／AutoHotkey 自動化</i><i>API 串接</i><i>Google Sheets／Firebase／雲端服務整合</i><i>舊系統資料橋接</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>重複登打多的行政財務</i><i>製造業報表彙整人員</i><i>電商營運團隊</i><i>客服量大的企業</i><i>想導入 AI 的中小企業</i><i>資料整理需求團隊</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>每天複製貼上耗人力</i><i>跨系統資料不一致</i><i>報表製作靠專人</i><i>客服重複問題占用人力</i><i>異常發現靠人工巡查</i><i>文件整理分類耗時</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>RPA 自動抓取登打資料</i><i>OCR 發票表單辨識入帳</i><i>AI 文件摘要與分類</i><i>知識庫 Chatbot 客服</i><i>影像瑕疵與計數辨識</i><i>需求預測與異常偵測</i><i>定時排程自動執行</i><i>LINE 異常即時警報</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>自動化節省工時統計</i><i>處理量與正確率報表</i><i>異常偵測警示清單</i><i>客服自動回覆率分析</i><i>每日晨報自動產生寄送</i><i>AI 導入效益評估</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>Python／AutoHotkey 自動化</i><i>API 串接各系統</i><i>Excel／PDF／Email 處理</i><i>Google Sheets／Firebase 整合</i><i>LINE／Email 通知</i><i>舊系統資料橋接</i><i>雲端 AI 服務串接</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>重複工作人力釋放</i><i>處理速度大幅提升</i><i>錯誤率降低</i><i>24 小時不間斷執行</i><i>異常即時反應</i><i>員工專注高價值工作</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入・AI 導入顧問</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#fef9c3">📊</div><h3>資料分析 BI 與儀表板系統</h3><span class="svc-no">12 / 18</span></div>
+          <p>散落各系統的資料彙整成一張老闆看板：營收、產量、良率、庫存、交期即時更新。</p>
+          <ul class="svc-list">
+            <li><b>經營儀表板：</b><span class="svc-tags"><i>營收／毛利／訂單／產量／良率／庫存／交期 KPI</i><i>紅黃綠燈警示</i><i>手機／電視牆看板</i><i>每日自動寄送</i></span></li>
+            <li><b>資料整理 ETL：</b><span class="svc-tags"><i>多來源資料清洗</i><i>格式統一</i><i>去重補值</i><i>Excel／CSV／資料庫彙整</i><i>歷史資料建檔</i></span></li>
+            <li><b>分析圖表：</b><span class="svc-tags"><i>趨勢圖</i><i>柏拉圖</i><i>管制圖</i><i>熱力圖</i><i>地圖分析</i><i>交叉分析 Pivot</i><i>鑽取明細 Drill-down</i></span></li>
+            <li><b>報表訂閱：</b><span class="svc-tags"><i>定時產生 PDF／Excel</i><i>依部門／主管分送</i><i>異常自動通報</i><i>報表權限控管</i></span></li>
+            <li><b>數據治理：</b><span class="svc-tags"><i>資料字典</i><i>主檔統一</i><i>資料品質檢查</i><i>備份與版本紀錄</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>企業老闆與高階主管</i><i>製造業廠長與部門主管</i><i>財務與營運分析人員</i><i>電商營運團隊</i><i>多門市連鎖總部</i><i>數據散落多系統企業</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>資料散在各系統看不到全貌</i><i>報表靠人工彙整落後</i><i>KPI 定義各部門不一致</i><i>異常發生後才知道</i><i>歷史資料格式混亂</i><i>會議簡報臨時趕製</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>多來源資料清洗彙整 ETL</i><i>經營 KPI 即時儀表板</i><i>紅黃綠燈異常警示</i><i>趨勢柏拉圖管制圖分析</i><i>鑽取明細 Drill-down</i><i>報表定時訂閱分送</i><i>手機電視牆看板</i><i>資料字典與品質檢查</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>營收毛利訂單產量良率看板</i><i>部門績效比較報表</i><i>異常自動通報清單</i><i>歷史趨勢與同期比較</i><i>庫存交期品質綜合看板</i><i>主管晨報自動寄送</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>ERP／MES／CRM 資料串接</i><i>Excel／CSV／資料庫匯入</i><i>API 即時資料抓取</i><i>LINE／Email 報表推播</i><i>雲端資料倉儲</i><i>權限依部門控管</i><i>PDF／Excel 匯出分享</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>決策速度與品質提升</i><i>異常提早發現處理</i><i>會議準備時間減少</i><i>各部門目標一致</i><i>數據驅動管理文化</i><i>老闆隨時掌握營運</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#dbeafe">💻</div><h3>網站、App 與會員系統</h3><span class="svc-no">13 / 18</span></div>
+          <p>公司官網、產品展示、線上預約、會員專區到內部系統，手機電腦都能用，可綁自有網域。</p>
+          <ul class="svc-list">
+            <li><b>企業網站：</b><span class="svc-tags"><i>公司官網</i><i>產品型錄</i><i>案例展示</i><i>最新消息</i><i>聯絡表單</i><i>SEO 優化</i><i>多語網站</i><i>數位名片</i></span></li>
+            <li><b>會員系統：</b><span class="svc-tags"><i>註冊登入</i><i>訪客試用</i><i>付費訂閱／權限分級</i><i>點數／優惠券</i><i>會員專區</i><i>忘記密碼／驗證信</i></span></li>
+            <li><b>線上服務：</b><span class="svc-tags"><i>預約掛號／預約洽談</i><i>線上報名</i><i>問卷表單</i><i>檔案上傳</i><i>線上簽核</i><i>電子簽章</i></span></li>
+            <li><b>App／PWA：</b><span class="svc-tags"><i>手機版網頁</i><i>PWA 可安裝 App</i><i>推播通知</i><i>離線使用</i><i>掃碼功能</i><i>GPS 定位</i></span></li>
+            <li><b>後台管理：</b><span class="svc-tags"><i>內容管理 CMS</i><i>權限角色</i><i>操作紀錄</i><i>資料匯出</i><i>備份還原</i><i>子網域客戶專區</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>中小企業與工作室</i><i>電商與品牌商家</i><i>顧問教練課程業者</i><i>社區與協會組織</i><i>需會員訂閱服務</i><i>想綁自有網域客戶</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>官網老舊手機難看</i><i>客戶詢問無線上表單</i><i>會員資料 Excel 管理</i><i>預約靠電話易衝突</i><i>付費權限人工開通</i><i>內容更新要找工程師</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>企業官網與產品型錄</i><i>會員註冊登入權限分級</i><i>付費訂閱自動開通</i><i>線上預約報名表單</i><i>數位名片與 QR Code</i><i>PWA 手機 App 安裝</i><i>後台 CMS 自行更新</i><i>子網域客戶專區</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>網站流量與詢問轉換分析</i><i>會員成長與續訂報表</i><i>預約與報名統計</i><i>訂閱收入儀表板</i><i>熱門產品頁面排名</i><i>客戶來源分析</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>自有網域 Cloudflare 綁定</i><i>金流藍新／綠界串接</i><i>LINE／Email 通知</i><i>Google 登入與驗證信</i><i>Firebase 會員資料庫</i><i>SEO 與地圖嵌入</i><i>社群連結整合</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>品牌形象專業提升</i><i>客戶詢問自動進件</i><i>會員經營與續訂收入</i><i>預約衝突減少</i><i>手機體驗最佳化</i><i>內容更新自主快速</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#ffedd5">🎧</div><h3>客服、售後與維修系統</h3><span class="svc-no">14 / 18</span></div>
+          <p>客訴、維修、保固、備品一次管理，客戶進度可查詢，服務品質可量化。</p>
+          <ul class="svc-list">
+            <li><b>客服工單：</b><span class="svc-tags"><i>電話／LINE／Email／表單進件</i><i>派工</i><i>處理時效 SLA</i><i>進度通知</i><i>滿意度調查</i><i>常見問題知識庫</i></span></li>
+            <li><b>維修 RMA：</b><span class="svc-tags"><i>報修申請</i><i>收件檢測</i><i>維修報價</i><i>零件更換</i><i>保固判斷</i><i>寄回追蹤</i><i>維修履歷</i></span></li>
+            <li><b>保固與合約：</b><span class="svc-tags"><i>保固期管理</i><i>維護合約</i><i>定期保養排程</i><i>到期續約提醒</i><i>服務據點管理</i></span></li>
+            <li><b>備品管理：</b><span class="svc-tags"><i>備品庫存</i><i>領用歸還</i><i>故障品分析</i><i>維修成本統計</i><i>重複故障警示</i></span></li>
+            <li><b>品質回饋：</b><span class="svc-tags"><i>客訴分類統計</i><i>8D 連結</i><i>產品改善追蹤</i><i>客戶評分分析</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>設備與產品售後服務</i><i>電商客服團隊</i><i>維修中心與經銷商</i><i>軟體訂閱客服</i><i>家電與機械維修</i><i>保固合約服務商</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>客訴進件散落多管道</i><i>維修進度客戶一直問</i><i>保固判斷靠人工查</i><i>備品庫存不清楚</i><i>重複故障無分析</i><i>服務時效無量化</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>客服工單派工與 SLA 追蹤</i><i>報修收件檢測報價流程</i><i>保固自動判斷與提醒</i><i>備品領用歸還管理</i><i>維修履歷完整保存</i><i>滿意度調查自動發送</i><i>知識庫常見問題</i><i>客戶進度線上查詢</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>工單處理時效與結案率</i><i>客訴分類柏拉圖分析</i><i>維修成本與重複故障報表</i><i>保固到期與續約清單</i><i>客服滿意度趨勢</i><i>備品庫存警示</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>LINE／Email／表單進件整合</i><i>條碼序號掃描查保固</i><i>ERP 備品庫存串接</i><i>簡訊進度通知客戶</i><i>品保 8D 系統連結</i><i>資料庫維修履歷保存</i><i>金流維修收款串接</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>客戶等待與抱怨減少</i><i>維修週期縮短</i><i>保固成本控管</i><i>產品改善有數據依據</i><i>服務品質可量化管理</i><i>續約與回購率提升</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#dcfce7">🌱</div><h3>環安衛、ESG 與能源系統</h3><span class="svc-no">15 / 18</span></div>
+          <p>工安巡檢、化學品、廢棄物、碳盤查與能源監控，法規申報資料自動整理，稽核不慌張。</p>
+          <ul class="svc-list">
+            <li><b>工安管理 EHS：</b><span class="svc-tags"><i>危害鑑別風險評估</i><i>安全巡檢</i><i>事故／虛驚事件</i><i>改善追蹤</i><i>承攬商管理</i><i>特殊作業許可（動火／高架／局限空間）</i></span></li>
+            <li><b>化學品與廢棄物：</b><span class="svc-tags"><i>SDS 安全資料表</i><i>化學品清冊</i><i>毒化物申報</i><i>廢棄物產出／清運聯單</i><i>回收統計</i></span></li>
+            <li><b>環境監測：</b><span class="svc-tags"><i>廢水／廢氣／噪音檢測紀錄</i><i>排放申報</i><i>環保許可證到期提醒</i><i>ISO 14001／45001 文件</i></span></li>
+            <li><b>能源與碳排：</b><span class="svc-tags"><i>電力／用水／空壓監控</i><i>EMS 能源管理</i><i>碳盤查 ISO 14064</i><i>產品碳足跡</i><i>節能專案效益追蹤</i><i>ESG 報告數據彙整</i></span></li>
+            <li><b>健康管理：</b><span class="svc-tags"><i>健檢紀錄</i><i>特殊作業健檢</i><i>職業病預防</i><i>健康促進活動</i><i>醫務室紀錄</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>製造業環安衛部門</i><i>化工與食品工廠</i><i>需 ESG 報告企業</i><i>高耗能工廠</i><i>營造與承攬商管理</i><i>通過 ISO 認證工廠</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>巡檢紀錄紙本難追蹤</i><i>化學品清冊更新慢</i><i>許可證到期才發現</i><i>碳盤查資料彙整耗時</i><i>能源浪費看不見</i><i>事故改善追蹤遺漏</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>工安巡檢行動表單</i><i>危害鑑別風險評估</i><i>化學品 SDS 與清冊管理</i><i>廢棄物清運聯單追蹤</i><i>環境檢測申報資料整理</i><i>能源監控與碳盤查計算</i><i>ESG 數據彙整</i><i>健檢與特殊作業管理</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>巡檢完成率與缺失改善率</i><i>事故虛驚事件統計</i><i>碳排放與能源強度趨勢</i><i>許可證到期警示清單</i><i>廢棄物產出回收報表</i><i>ESG 指標儀表板</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>電表水表空壓感測串接</i><i>LINE 異常與到期通知</i><i>Excel 申報資料匯入</i><i>照片證據上傳保存</i><i>資料庫法規文件管理</i><i>ERP 原物料用量串接</i><i>政府申報格式匯出</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>工安風險提早預防</i><i>法規申報準確省時</i><i>能源成本降低</i><i>碳盤查稽核順利</i><i>ESG 形象與客戶要求達標</i><i>稽核文件一鍵調閱</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#e0e7ff">🗂️</div><h3>專案協作與文件管理系統</h3><span class="svc-no">16 / 18</span></div>
+          <p>專案進度、任務、文件、簽核集中一處，跨部門協作不再靠口頭與散落的檔案。</p>
+          <ul class="svc-list">
+            <li><b>專案管理：</b><span class="svc-tags"><i>專案時程甘特圖</i><i>里程碑</i><i>任務派工</i><i>進度回報</i><i>風險議題追蹤</i><i>專案成本／工時統計</i><i>結案報告</i></span></li>
+            <li><b>文件管理 DMS：</b><span class="svc-tags"><i>文件分類</i><i>版次控管</i><i>簽核發行</i><i>權限控管</i><i>全文搜尋</i><i>借閱紀錄</i><i>保存期限／銷毀提醒</i></span></li>
+            <li><b>簽核流程 BPM：</b><span class="svc-tags"><i>請購／請假／報銷／合約電子簽核</i><i>多階核准</i><i>代理人設定</i><i>催辦通知</i><i>簽核紀錄稽核</i></span></li>
+            <li><b>會議與知識：</b><span class="svc-tags"><i>會議排程</i><i>會議紀錄</i><i>決議追蹤</i><i>知識庫 Wiki</i><i>標準作業程序 SOP 庫</i></span></li>
+            <li><b>合約法務：</b><span class="svc-tags"><i>合約台帳</i><i>到期提醒</i><i>條款檢索</i><i>印鑑申請</i><i>訴訟／爭議案件追蹤</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>跨部門專案團隊</i><i>工程與顧問公司</i><i>製造業專案管理</i><i>法務合約管理</i><i>品質文件管制部門</i><i>遠距協作團隊</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>專案進度靠開會詢問</i><i>文件版本散落各電腦</i><i>簽核紙本跑流程慢</i><i>會議決議無人追蹤</i><i>合約到期遺漏</i><i>知識經驗無法搜尋</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>專案甘特圖與里程碑</i><i>任務派工進度回報</i><i>文件版次簽核發行</i><i>電子簽核多階核准</i><i>會議紀錄決議追蹤</i><i>知識庫 Wiki 全文搜尋</i><i>合約台帳到期提醒</i><i>風險議題管理</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>專案進度與延誤警示看板</i><i>任務完成率部門比較</i><i>簽核時效統計</i><i>文件發行與借閱紀錄</i><i>合約到期清單</i><i>專案成本工時報表</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>LINE／Email 催辦通知</i><i>雲端檔案與權限控管</i><i>Excel 專案清單匯入</i><i>電子簽章串接</i><i>資料庫全文檢索</i><i>行事曆會議串接</i><i>PDF 文件線上預覽</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>專案延誤提早預警</i><i>文件用錯版風險降低</i><i>簽核速度大幅加快</i><i>知識資產累積傳承</i><i>跨部門協作透明</i><i>合約風險控管</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#fee2e2">🔐</div><h3>資安與 IT 維運系統</h3><span class="svc-no">17 / 18</span></div>
+          <p>帳號權限、資產、備份、資安事件集中管理，讓系統安全、穩定、好維護。</p>
+          <ul class="svc-list">
+            <li><b>帳號權限：</b><span class="svc-tags"><i>單一登入 SSO</i><i>多因素驗證 MFA</i><i>角色權限 RBAC</i><i>離職帳號回收</i><i>權限定期盤點</i><i>操作紀錄</i></span></li>
+            <li><b>IT 資產：</b><span class="svc-tags"><i>電腦／軟體授權清冊</i><i>設備領用歸還</i><i>保固到期</i><i>軟體安裝控管</i><i>資產盤點 QR Code</i></span></li>
+            <li><b>維運監控：</b><span class="svc-tags"><i>系統／網站可用性監控</i><i>異常警報</i><i>備份排程與還原演練</i><i>容量監控</i><i>維修工單 Helpdesk</i></span></li>
+            <li><b>資安管理：</b><span class="svc-tags"><i>資安事件通報</i><i>弱點掃描紀錄</i><i>ISO 27001 文件</i><i>個資保護</i><i>釣魚演練</i><i>資安教育訓練</i></span></li>
+            <li><b>資料保護：</b><span class="svc-tags"><i>資料庫最小權限</i><i>加密傳輸</i><i>備份異地保存</i><i>存取日誌</i><i>敏感資料遮罩</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>中小企業 IT 人員</i><i>有個資與客戶資料企業</i><i>需 ISO 27001 認證</i><i>多系統帳號管理</i><i>遠距辦公團隊</i><i>重視備份與資安老闆</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>離職帳號未回收有風險</i><i>權限過大資料外洩</i><i>設備授權清冊混亂</i><i>備份有做沒驗證還原</i><i>系統故障無人知道</i><i>資安事件處理無紀錄</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>帳號權限 RBAC 分級</i><i>單一登入 SSO 與 MFA</i><i>離職帳號自動回收清單</i><i>IT 資產授權清冊</i><i>系統可用性監控警報</i><i>備份排程與還原演練</i><i>資安事件通報流程</i><i>Helpdesk 維修工單</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>帳號權限盤點報表</i><i>資產保固到期清單</i><i>系統可用率與故障統計</i><i>備份成功率儀表板</i><i>資安事件處理時效</i><i>軟體授權使用分析</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>Google／Microsoft 帳號串接</i><i>LINE／Email 故障警報</i><i>QR Code 資產盤點</i><i>資料庫最小權限設定</i><i>加密傳輸 HTTPS</i><i>異地備份雲端保存</i><i>操作日誌集中收集</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>資料外洩風險降低</i><i>系統穩定不中斷營運</i><i>稽核認證順利通過</i><i>IT 維運人力節省</i><i>故障反應速度加快</i><i>客戶信任提升</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-head"><div class="ic" style="background:#fef3c7">🏫</div><h3>教育、醫療、社區與生活服務系統</h3><span class="svc-no">18 / 18</span></div>
+          <p>不只工廠：補習班、診所、社區、餐飲、零售、農業的生活場景系統也能客製。</p>
+          <ul class="svc-list">
+            <li><b>教育培訓：</b><span class="svc-tags"><i>學員管理</i><i>排課點名</i><i>成績／作業</i><i>線上測驗</i><i>繳費催繳</i><i>家長通知</i><i>證照班管理</i></span></li>
+            <li><b>醫療照護：</b><span class="svc-tags"><i>預約掛號</i><i>看診排隊</i><i>病歷摘要</i><i>檢驗報告查詢</i><i>用藥提醒</i><i>長照訪視紀錄</i><i>健康量測追蹤</i></span></li>
+            <li><b>社區物業：</b><span class="svc-tags"><i>住戶管理</i><i>管理費收繳</i><i>包裹登記</i><i>公設預約</i><i>維修報修</i><i>公告推播</i><i>訪客車輛管理</i></span></li>
+            <li><b>餐飲零售：</b><span class="svc-tags"><i>POS 點餐</i><i>桌邊掃碼</i><i>庫存叫貨</i><i>會員集點</i><i>預約訂位</i><i>外送訂單整合</i><i>營業日報</i></span></li>
+            <li><b>農業與其他：</b><span class="svc-tags"><i>農場生產紀錄</i><i>產銷履歷</i><i>溫濕度監控</i><i>租賃管理</i><i>活動票務</i><i>志工排班</i><i>宗教／社團會員管理</i></span></li>
+            <li><b>適用對象／產業：</b><span class="svc-tags"><i>補習班與教育培訓</i><i>診所與長照機構</i><i>社區管委會與物業</i><i>餐飲零售門市</i><i>農業生產者</i><i>社團協會與宗教團體</i></span></li>
+            <li><b>常見痛點：</b><span class="svc-tags"><i>學員病患住戶資料紙本</i><i>排課預約靠電話登記</i><i>收費催繳人工追蹤</i><i>公告通知傳達不到</i><i>庫存叫貨憑經驗</i><i>活動報名統計耗時</i></span></li>
+            <li><b>主要功能：</b><span class="svc-tags"><i>學員排課點名成績管理</i><i>預約掛號看診排隊</i><i>社區管理費包裹公設預約</i><i>POS 點餐會員集點</i><i>農場生產與產銷履歷</i><i>活動票務志工排班</i><i>繳費催繳自動通知</i><i>健康量測追蹤提醒</i></span></li>
+            <li><b>報表／儀表板：</b><span class="svc-tags"><i>學員成績與出席報表</i><i>預約量與候診分析</i><i>管理費收繳率看板</i><i>門市營業日報與熱銷分析</i><i>產銷履歷查詢報表</i><i>活動報名與收入統計</i></span></li>
+            <li><b>串接整合：</b><span class="svc-tags"><i>LINE 公告與提醒推播</i><i>金流線上繳費串接</i><i>QR Code 掃碼點名簽到</i><i>Excel 名單匯入</i><i>簡訊通知</i><i>溫濕度感測監控</i><i>雲端資料庫備份</i></span></li>
+            <li><b>導入效益：</b><span class="svc-tags"><i>行政人力大幅節省</i><i>收費準確率提升</i><i>服務體驗更便利</i><i>通知即時不遺漏</i><i>營運數據清楚掌握</i><i>社區機構形象提升</i></span></li>
+          </ul>
+          <div class="cnt">可客製導入</div>
         </div>
       </div>
     </div>
@@ -1441,15 +2013,15 @@ footer {
     </div>
   </section>
 
-  <!-- 3. 全部系統（互動式篩選、搜尋、卡片與管理者工具） -->
+  <!-- 3. 專案演示（互動式篩選、搜尋、卡片與管理者工具） -->
   <section class="page-section" id="sec-catalog">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h2>全部系統</h2>
+          <h2>專案演示</h2>
           <p>依分類篩選或輸入關鍵字搜尋，可直接開啟系統或發起專案洽談。</p>
         </div>
-        <span style="font-size:0.9rem;font-weight:800;color:var(--muted);" id="count-status">顯示 22 個系統</span>
+        <span style="font-size:0.9rem;font-weight:800;color:var(--muted);" id="count-status">顯示 6 個專案演示</span>
       </div>
       <div class="tools" id="chips"></div>
       <div class="catalog" id="catalogGrid"></div>
@@ -1481,7 +2053,7 @@ footer {
         <div class="plan hot">
           <span class="pop">最多人選</span>
           <h3>客製系統開發</h3>
-          <p class="for">公司專屬系統、財務 / 品保 / 管理平台</p>
+          <p class="for">公司專屬系統、財務 / 品保 / 製造 / 管理平台</p>
           <div class="price">NT$30,000 <small>起 / 案</small></div>
           <ul>
             <li>需求訪談與規格確認</li>
@@ -1527,6 +2099,42 @@ footer {
     </div>
   </section>
 
+
+  <!-- 5b. 常見問題 FAQ -->
+  <section class="page-section" id="sec-faq" style="background:var(--surface2)">
+    <div class="wrap">
+      <div class="sec-head"><div>
+        <h2 id="faq-title">常見問題</h2>
+        <p id="faq-sub">報價、工期、付款、驗收、維護與資料安全，先看這裡；沒寫到的直接免費洽詢。</p>
+      </div></div>
+      <div class="faq-list" id="faq-list">
+        <details><summary>報價怎麼算？諮詢要收費嗎？</summary><p>免費諮詢、報價前不收費。快速小工具 NT$5,000 起、客製系統 NT$30,000 起、長期維護依範圍洽談；實際金額依功能範圍、資料量與導入時程報價，確認規格後才簽約，新增需求一律先報價、確認後才進行。</p></details>
+        <details><summary>工期大概多久？</summary><p>快速小工具約 4 小時～3 天；客製系統依範圍分階段交付測試環境，邊做邊看。洽談時會先確認導入時程並寫進規格，不會先收錢才告訴你時間。</p></details>
+        <details><summary>付款方式與分期？</summary><p>客製系統採 30 / 40 / 30 分期：簽約訂金 30%、初版驗收 40%、正式交付 30%。小工具依案別約定。匯款資訊會在合約中明載。</p></details>
+        <details><summary>驗收怎麼進行？不滿意怎麼辦？</summary><p>交付後有 7 天驗收期，依事先確認的規格逐項核對；規格內問題免費修正，規格外新需求先報價再進行，避免事後爭議。</p></details>
+        <details><summary>上線後維護與擴充？</summary><p>可選長期維護顧問：功能擴充、流程調整、異常處理、備份檢查與新需求優先排程，依範圍月計洽談；不綁約也可以單次叫修報價。</p></details>
+        <details><summary>我的資料安全嗎？會不會被別人看到？</summary><p>正式系統採帳號登入與權限控管，資料只給授權帳號讀寫；洽談表單資料只有管理者登入後看得到，公開訪客只能送出、不能讀取他人資料。建議重要系統使用專屬帳號並定期備份。</p></details>
+        <details><summary>可以先看演示再決定嗎？訪客模式是什麼？</summary><p>可以，精選 6 個專案可直接開啟試用。部分系統提供訪客演示：免登入看假資料畫面、搜尋篩選與圖表，修改只存在訪客自己的瀏覽器，不會碰到正式資料；已註冊使用者登入後使用完整功能。</p></details>
+        <details><summary>需要買網域或主機嗎？可以遠端合作嗎？</summary><p>不用先買，洽談時會依方案建議：可用子網域快速上線，或綁你自己的網域。可遠端接案（新竹），平日 08:00–22:00、假日 10:00–21:00 都可聯絡。</p></details>
+      </div>
+      <form class="lead-form" id="faq-ask-form" novalidate style="max-width:860px;">
+        <h3 id="faq-ask-title">❓ 還有問題？直接提問</h3>
+        <p class="lead-sub" id="faq-ask-sub">送出後會存入線索清單，並開啟預填好的 Gmail，請按「傳送」寄到 n1693131@gmail.com，我收到 email 就會回覆。純靜態頁面無法在你無感下自動寄信，所以需要你按一次傳送。</p>
+        <div class="lead-grid">
+          <div><label for="faq-name">姓名／公司 *</label><input id="faq-name" required maxlength="80" autocomplete="name"></div>
+          <div><label for="faq-contact">聯絡方式（電話／Email／LINE）*</label><input id="faq-contact" required maxlength="120"></div>
+          <div class="full"><label for="faq-question">你的問題 *（至少 5 字）</label><textarea id="faq-question" required minlength="5" maxlength="2000" rows="3"></textarea></div>
+        </div>
+        <div class="lead-honeypot" aria-hidden="true"><label>請勿填寫<input id="faq-website" tabindex="-1" autocomplete="off"></label></div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary" id="faq-ask-submit">送出問題並開啟 Gmail</button>
+          <button type="button" class="btn btn-ghost" onclick="switchSection('contact')">改填完整洽談表單</button>
+        </div>
+        <div class="lead-status" id="faq-ask-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
   <!-- 6. 免費洽詢 -->
   <section class="page-section" id="sec-contact">
     <div class="wrap">
@@ -1536,9 +2144,54 @@ footer {
         <div class="contact-grid">
           <a class="c-btn" href="tel:0921520352"><small>📞 直接打電話</small>0921-520-352</a>
           <a class="c-btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%B5%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%99%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%8B%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8F%E5%BC%8F%E7%B3%B5%E7%B5%B8%E8%A8%88%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%B5%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B3%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%B8%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="c-btn"><small>✉️ Gmail 洽談</small>n1693131@gmail.com</a>
-          <a class="c-btn" href="https://line.me/ti/p/~0921520352" target="_blank" rel="noopener noreferrer"><small>💬 LINE</small>0921520352</a>
-          <a class="c-btn" href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer"><small>👍 Facebook 私訊</small>facebook.com/jinxun.liu</a>
+          <a class="c-btn" href="#sec-contact" data-contact="line" onclick="event.preventDefault();switchSection('contact');document.getElementById('lead-form')?.scrollIntoView({behavior:'smooth'})"><small>💬 LINE 官方帳號（即將開通）</small>先填洽談表單</a>
+          <a class="c-btn" href="https://www.facebook.com/profile.php?id=61596978815467" target="_blank" rel="noopener noreferrer"><small>👍 Fincode 粉絲專頁</small>Fincode報表管家科技工作室</a>
         </div>
+
+        <form class="lead-form" id="lead-form" novalidate>
+          <h3 id="lead-title">📝 線上洽談表單</h3>
+          <p class="lead-sub" id="lead-sub">填完送出後會存入線索清單，並開啟預填好的 Gmail，請按「傳送」寄到 n1693131@gmail.com，我收到 email 就會依你留的聯絡方式回覆。純靜態頁面無法在你無感下自動寄信，所以需要你按一次傳送。資料只有管理者看得到，公開訪客無法讀取他人填寫內容。</p>
+          <div class="lead-grid">
+            <div><label for="lead-name" id="lead-label-name">姓名／公司 *</label><input id="lead-name" name="nameCompany" required maxlength="80" autocomplete="name" placeholder="例：王小明／○○科技"></div>
+            <div><label for="lead-contact" id="lead-label-contact">聯絡方式（電話／Email／LINE）*</label><input id="lead-contact" name="contact" required maxlength="120" autocomplete="email" placeholder="例：0912-345-678 或 email"></div>
+            <div><label for="lead-category" id="lead-label-category">需求類別 *</label><select id="lead-category" name="category" required>
+                <option value="c01">01 品保</option>
+                <option value="c02">02 製造</option>
+                <option value="c03">03 學習</option>
+                <option value="c04">04 翻譯</option>
+                <option value="c05">05 財務會計</option>
+                <option value="c06">06 人資行政</option>
+                <option value="c07">07 業務 CRM／電商</option>
+                <option value="c08">08 採購供應鏈</option>
+                <option value="c09">09 倉儲物流</option>
+                <option value="c10">10 研發工程</option>
+                <option value="c11">11 AI 自動化／RPA</option>
+                <option value="c12">12 BI 資料分析</option>
+                <option value="c13">13 網站／App／會員</option>
+                <option value="c14">14 客服售後維修</option>
+                <option value="c15">15 ESG／環安衛／能源</option>
+                <option value="c16">16 專案協作／文件管理</option>
+                <option value="c17">17 資安／IT 維運</option>
+                <option value="c18">18 教育／醫療／社區生活</option>
+                <option value="other">其他／不確定</option>
+              </select></div>
+            <div><label for="lead-budget" id="lead-label-budget">預算區間</label><select id="lead-budget" name="budget">
+                <option value="unknown">尚未確定，先諮詢</option><option value="under5k">NT$5,000 以下</option><option value="5k-30k">NT$5,000–30,000</option><option value="30k-100k">NT$30,000–100,000</option><option value="100k-300k">NT$100,000–300,000</option><option value="over300k">NT$300,000 以上</option>
+              </select></div>
+            <div><label for="lead-timeline" id="lead-label-timeline">希望時程</label><select id="lead-timeline" name="timeline">
+                <option value="unknown">尚未確定</option><option value="asap">越快越好</option><option value="1m">1 個月內</option><option value="3m">1–3 個月</option><option value="later">3 個月以上／規劃中</option>
+              </select></div>
+            <div class="full"><label for="lead-desc" id="lead-label-desc">需求說明 *（至少 10 字）</label><textarea id="lead-desc" name="description" required minlength="10" maxlength="2000" rows="4" placeholder="例：現在用 Excel 人工整理檢驗報表，想自動產生球標與最終檢驗報表，約 5 人使用…"></textarea></div>
+          </div>
+          <div class="lead-honeypot" aria-hidden="true"><label>請勿填寫<input id="lead-website" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="lead-submit">送出洽談需求</button>
+            <a class="btn btn-ghost" href="mailto:n1693131@gmail.com?subject=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87">✉️ 改用 Email</a>
+            <a class="btn btn-ghost" href="#sec-contact" data-contact="line" onclick="event.preventDefault();switchSection('contact');document.getElementById('lead-form')?.scrollIntoView({behavior:'smooth'})">💬 LINE 官方帳號（即將開通）</a>
+          </div>
+          <div class="lead-status" id="lead-status" role="status" aria-live="polite"></div>
+          <p class="lead-fallback" id="lead-fallback">若送出失敗（例如資料庫規則尚未部署），請改用上方電話、Email、粉絲專頁或洽談表單聯絡，一樣會回覆。</p>
+        </form>
         <div class="contact-meta">程式系統設計專家 Jacky Liu ・ 可遠端接案 ・ 新竹 ・ 平日 08:00–22:00 / 假日 10:00–21:00</div>
       </div>
     </div>
@@ -1600,14 +2253,14 @@ footer {
                     </div>
                   </div>
                   <div class="card-info-row">
-                    <span>LINE 0921520352</span>
-                    <button type="button" class="btn btn-blue btn-sm" onclick="copyText('0921520352', '已複製 LINE（0921520352）')">複製 LINE</button>
+                    <span>LINE 官方帳號（即將開通）</span>
+                    <button type="button" class="btn btn-blue btn-sm" onclick="switchSection('contact')">填洽談表單</button>
                   </div>
                   <div class="card-info-row">
-                    <span>facebook.com/jinxun.liu</span>
+                    <span>Fincode 粉絲專頁</span>
                     <div style="display:flex;gap:6px;">
-                      <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">開啟 FB ↗</a>
-                      <button type="button" class="btn btn-ghost btn-sm" onclick="copyText('https://facebook.com/jinxun.liu', '已複製 FB 網址')">複製</button>
+                      <a href="https://www.facebook.com/profile.php?id=61596978815467" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">開啟粉專 ↗</a>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="copyText('https://www.facebook.com/profile.php?id=61596978815467', '已複製粉絲專頁網址')">複製</button>
                     </div>
                   </div>
                   <div class="card-info-row">
@@ -1618,10 +2271,10 @@ footer {
               </div>
 
               <div class="card-qr-panel">
-                <div class="card-qr-box" onclick="openQrModal()" title="點擊放大 QR Code">
+                <div class="card-qr-box" onclick="openQrModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQrModal();}" role="button" tabindex="0" aria-label="放大 QR Code" title="點擊放大 QR Code">
                   <div data-qr-slot="front" style="width:100%;height:100%;"></div>
                 </div>
-                <div style="font-size:1.25rem;font-weight:900;color:#1e3a5f;">掃描加 FB</div>
+                <div style="font-size:1.25rem;font-weight:900;color:#1e3a5f;">掃描追蹤粉專</div>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="openQrModal()">🔍 放大 QR Code</button>
               </div>
             </div>
@@ -1656,14 +2309,14 @@ footer {
 
             <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:rgba(255,255,255,0.85);padding:16px 18px;border-radius:14px;">
               <div>
-                <div style="font-size:1.2rem;font-weight:900;color:#0a2240;">💻 GitHub 45+ 個公開專案</div>
+                <div style="font-size:1.2rem;font-weight:900;color:#0a2240;">💻 成功客戶案例・精選演示</div>
                 <div style="font-size:0.92rem;font-weight:700;color:#334e68;margin-top:2px;">製造工廠・財務行政・學習工具</div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                   <button type="button" class="btn btn-blue btn-sm" onclick="switchSection('contact')">有想法歡迎聊聊</button>
-                  <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">FB 私訊 ↗</a>
+                  <a href="https://www.facebook.com/profile.php?id=61596978815467" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">粉專私訊 ↗</a>
                 </div>
               </div>
-              <div class="card-qr-box" style="width:124px;height:124px;padding:6px;" onclick="openQrModal()" title="點擊放大 QR Code">
+              <div class="card-qr-box" style="width:124px;height:124px;padding:6px;" onclick="openQrModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQrModal();}" role="button" tabindex="0" aria-label="放大 QR Code" title="點擊放大 QR Code">
                 <div data-qr-slot="back" style="width:100%;height:100%;"></div>
               </div>
             </div>
@@ -1676,6 +2329,12 @@ footer {
   </section>
 </main>
 
+<nav class="mobile-cta" aria-label="快速聯絡">
+  <button type="button" class="btn btn-primary" id="mcta-consult" onclick="switchSection('contact')" aria-label="免費諮詢，前往洽談表單">免費諮詢</button>
+  <a class="btn btn-blue" href="#sec-contact" data-contact="line" onclick="event.preventDefault();switchSection('contact')" aria-label="LINE 官方帳號即將開通，前往洽談表單">💬 LINE</a>
+  <a class="btn btn-ghost" href="tel:0921520352" aria-label="撥打電話 0921-520-352">📞 電話</a>
+</nav>
+
 <footer>
   <div class="wrap footer-in">
     <div><strong>Fincode 報表管家科技工作室</strong> ・ 程式系統設計專家 Jacky Liu ・ 可遠端接案 ・ 新竹</div>
@@ -1684,7 +2343,7 @@ footer {
 </footer>
 
 <!-- Admin Login Modal -->
-<div class="modal-backdrop" id="auth-modal">
+<div class="modal-backdrop" id="auth-modal" onclick="handleAuthBackdropClick(event)">
   <div class="modal-card">
     <h3>管理者登入</h3>
     <p>登入後可新增專案、設定隱藏專案或修改系統名稱。</p>
@@ -1709,13 +2368,13 @@ footer {
 <!-- QR Code Zoom Modal -->
 <div class="modal-backdrop" id="qr-modal" onclick="handleQrBackdropClick(event)">
   <div class="modal-card" style="text-align:center;max-width:340px;">
-    <h3>掃描加 FB</h3>
-    <p>Jacky Liu ・ facebook.com/jinxun.liu</p>
+    <h3>掃描追蹤粉專</h3>
+    <p>Fincode報表管家科技工作室・粉絲專頁</p>
     <div style="width:190px;height:190px;margin:0 auto 14px;padding:10px;border-radius:14px;border:2px solid #0066cc;background:#ffffff;">
       <div data-qr-slot="modal" style="width:100%;height:100%;"></div>
     </div>
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-      <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">前往 FB ↗</a>
+      <a href="https://www.facebook.com/profile.php?id=61596978815467" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm">前往粉專 ↗</a>
       <button type="button" class="btn btn-ghost btn-sm" onclick="closeQrModal()">關閉</button>
     </div>
   </div>
@@ -1725,53 +2384,56 @@ footer {
 
 <script>
 const DB_NODE = "fincodetech_portal_data";
+const ANALYTICS_NODE = "fincodetech_portal_analytics";
+const LEADS_NODE = "fincodetech_portal_leads";
+const LEAD_CATEGORIES = {c01:"品保",c02:"製造",c03:"學習",c04:"翻譯",c05:"財務會計",c06:"人資行政",c07:"業務 CRM／電商",c08:"採購供應鏈",c09:"倉儲物流",c10:"研發工程",c11:"AI 自動化／RPA",c12:"BI 資料分析",c13:"網站／App／會員",c14:"客服售後維修",c15:"ESG／環安衛／能源",c16:"專案協作／文件管理",c17:"資安／IT 維運",c18:"教育／醫療／社區生活",other:"其他／不確定"};
+const ANALYTICS_COOLDOWN_MS = 30 * 60 * 1000; // 同一瀏覽器 30 分鐘內只計一次瀏覽
 const INQUIRY_EMAIL = "n1693131@gmail.com";
 const ADMIN_EMAIL = "n1693131@gmail.com";
-const ADMIN_PASS = "Breakheart1a!";
-const FB_URL = "https://facebook.com/jinxun.liu";
+const FANPAGE_URL = "https://www.facebook.com/profile.php?id=61596978815467";
 
 const CATS = {
-  mfg: { name: "製造與品保", label: "製造與品保系統", color: "#b45309", bg: "#fef3c7" },
-  collab: { name: "智能協作與多語", label: "智能協作與多語", color: "#047857", bg: "#d1fae5" },
-  learn: { name: "語言與知識學習", label: "語言與知識學習", color: "#6d28d9", bg: "#ede9fe" },
-  life: { name: "生活財務與旅遊", label: "生活財務與旅遊", color: "#0369a1", bg: "#e0f2fe" }
+  qc: { name: "品保", label: "品保系統", color: "#b45309", bg: "#fef3c7" },
+  mfg: { name: "製造", label: "製造系統", color: "#047857", bg: "#d1fae5" },
+  english: { name: "學習", label: "學習系統", color: "#6d28d9", bg: "#ede9fe" },
+  translate: { name: "翻譯", label: "翻譯系統", color: "#0369a1", bg: "#e0f2fe" }
 };
 
 const INITIAL_PROJECTS = [
+  { id: "p02", title: "品保自動球標標示及自動最終檢驗報表", url: "https://jacky1903002.github.io/qcautoballoon/", category: "qc", hidden: false },
   { id: "p01", title: "自動化鍵盤測試套件", url: "https://jacky1903002.github.io/keyboardtest/", category: "mfg", hidden: false },
-  { id: "p02", title: "品保自動球標標示及自動最終檢驗報表", url: "https://jacky1903002.github.io/qcautoballoon/", category: "mfg", hidden: false },
   { id: "p03", title: "自動產線工時趨勢分析系統", url: "https://jacky1903002.github.io/laborhourstrend/", category: "mfg", hidden: false },
-  { id: "p04", title: "智能石墨餘料管理系統", url: "https://jacky1903002.github.io/graphiteoffcut/", category: "mfg", hidden: false },
-  { id: "p05", title: "機台稼動率/妥善率/品質異常/人員紀律追蹤管理系統", url: "https://jacky1903002.github.io/mnshiftability/", category: "mfg", hidden: false },
-  { id: "p06", title: "廠區人員績效自動管理系統", url: "https://jacky1903002.github.io/factoryperformancemag/", category: "mfg", hidden: false },
-  { id: "p07", title: "機聯網智能專案追蹤系統", url: "https://jacky1903002.github.io/IIoTtracing/", category: "mfg", hidden: false },
-  { id: "p08", title: "智能企業餘料管理系統", url: "https://jacky1903002.github.io/wastematerial/", category: "mfg", hidden: false },
-  { id: "p09", title: "智能衛星工廠狀況追蹤系統", url: "https://jacky1903002.github.io/outsource-mfg/", category: "mfg", hidden: false },
-
-  { id: "p10", title: "智能多媒體系統", url: "https://jacky1903002.github.io/mediabox/", category: "collab", hidden: false },
-  { id: "p11", title: "智能聊天室系統", url: "https://jacky1903002.github.io/easychat/", category: "collab", hidden: false },
-  { id: "p12", title: "中英日越文泰文多語智能翻譯系統--可擴充", url: "https://jacky1903002.github.io/translate/", category: "collab", hidden: false },
-
-  { id: "p13", title: "智能小學測驗題庫系統", url: "https://jacky1903002.github.io/elemqeuest/", category: "learn", hidden: false },
-  { id: "p14", title: "日本人學漢語智能系統", url: "https://jacky1903002.github.io/jptoch/", category: "learn", hidden: false },
-  { id: "p15", title: "腦力激盪知識王系統", url: "https://jacky1903002.github.io/brainteaser/", category: "learn", hidden: false },
-  { id: "p16", title: "全球科普知識管理系統", url: "https://jacky1903002.github.io/knowleagek/", category: "learn", hidden: false },
-  { id: "p17", title: "超級日文個人家教系統", url: "https://jacky1903002.github.io/japanesetutor/", category: "learn", hidden: false },
-  { id: "p18", title: "超級英文個人家教系統", url: "https://jacky1903002.github.io/englishtutor/", category: "learn", hidden: false },
-
-  { id: "p19", title: "智能書櫃系統", url: "https://jacky1903002.github.io/smartbook/", category: "life", hidden: false },
-  { id: "p20", title: "超級旅行家管理系統", url: "https://jacky1903002.github.io/gotrip/", category: "life", hidden: false },
-  { id: "p21", title: "超級台灣旅行導航系統", url: "https://jacky1903002.github.io/taiwanmap/", category: "life", hidden: false },
-  { id: "p22", title: "智能社區財務管理系統", url: "https://jacky1903002.github.io/hoafinancial/", category: "life", hidden: false }
+  { id: "p-englishtutor", title: "英文個人家教系統", url: "https://jacky1903002.github.io/englishtutor/", category: "english", hidden: false },
+  { id: "p12", title: "中英日越文泰文多語智能翻譯系統--可擴充", url: "https://jacky1903002.github.io/translate/", category: "translate", hidden: false },
+  { id: "p05", title: "機台稼動率/妥善率/品質異常/人員紀律追蹤管理系統", url: "https://jacky1903002.github.io/mnshiftability/", category: "mfg", hidden: false }
 ];
+const DEMO_PROJECT_IDS = INITIAL_PROJECTS.map(p => p.id);
 
 const FEATURED = [
-  { idx: 1, desc: "品保球標自動標示、最終檢驗報表自動產生，取代人工逐項核對。" },
-  { idx: 0, desc: "鍵盤功能自動化測試套件，檢測結果即時呈現，可串接硬體。" },
-  { idx: 2, desc: "產線工時即時趨勢分析，異常一眼看出，方便現場即時調整。" },
-  { idx: 21, desc: "社區財務收支管理與報表，讓管委會帳目清楚好交接。" },
-  { idx: 11, desc: "中、英、日、越、泰五語智能翻譯，語言可再擴充。" },
-  { idx: 4, desc: "機台稼動率、妥善率、品質異常與人員紀律，一個畫面全追蹤。" }
+  { idx: 0, desc: "品保球標自動標示、最終檢驗報表自動產生，取代人工逐項核對。",
+    problem: "圖面尺寸多、球標人工標示易漏號，檢驗報表逐項手填耗時又易錯。",
+    approach: "自動球標標示＋量測數據帶入，自動產生最終檢驗報表，格式統一可追溯。",
+    benefit: "減少重複核對與漏填，報表產出更快、格式一致，稽核查核更方便。" },
+  { idx: 1, desc: "鍵盤功能自動化測試套件，檢測結果即時呈現，可串接硬體。",
+    problem: "鍵盤逐鍵人工測試慢、紀錄分散，異常不易追蹤是哪一鍵、哪一批。",
+    approach: "自動化測試介面即時呈現每鍵結果，保留測試紀錄，後續可依規格串接硬體。",
+    benefit: "測試流程標準化，結果一目了然，方便產線判定與後續維修追蹤。" },
+  { idx: 2, desc: "產線工時即時趨勢分析，異常一眼看出，方便現場即時調整。",
+    problem: "工時資料散在表單裡，月底才整理，異常發現太晚、無法即時調整人力。",
+    approach: "工時資料集中上傳後自動產生趨勢圖與異常提示，依產線／時段檢視。",
+    benefit: "現場即時掌握工時變化，排班與改善有數據依據，不用等月底報表。" },
+  { idx: 3, desc: "英文個人家教：企業單字、情境練習與進度追蹤，隨時隨地學。",
+    problem: "工作英文單字零散、學了就忘，缺乏依產業情境的練習與進度追蹤。",
+    approach: "企業／產業單字庫＋情境練習＋複習與進度追蹤，手機電腦都能學。",
+    benefit: "把零碎時間變成持續練習，學習進度看得見，稽核與會議英文更上手。" },
+  { idx: 4, desc: "中、英、日、越、泰五語智能翻譯，語言可再擴充。",
+    problem: "產線多國籍溝通、SOP 與公告翻譯耗時，專有名詞前後不一致。",
+    approach: "中英日越泰多語智能翻譯介面，語言可擴充，適合現場快速溝通與文件初譯。",
+    benefit: "溝通等待時間縮短，外籍同仁理解更一致，文件翻譯先有初稿再人工確認。" },
+  { idx: 5, desc: "機台稼動率、妥善率、品質異常與人員紀律，一個畫面全追蹤。",
+    problem: "機台狀態、品質異常與人員紀錄分開登記，主管要看全貌得翻多份表。",
+    approach: "稼動率／妥善率／品質異常／人員紀律整合在同一追蹤畫面，依班別與機台檢視。",
+    benefit: "異常即時浮現、責任與狀態清楚，會議檢討不用再拼湊資料。" }
 ];
 
 // Null-safe DOM helpers
@@ -1797,16 +2459,32 @@ function escapeHtml(str) {
 }
 
 function escapeAttr(str) {
-  return String(str ?? "").replace(/"/g, "&quot;");
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 let projectItems = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
 let activeSection = "all"; // "all" | "services" | "cases" | "catalog" | "pricing" | "process" | "contact" | "card"
-let activeCategory = "all"; // "all" | "mfg" | "collab" | "learn" | "life"
+let activeCategory = "all"; // "all" | "qc" | "mfg" | "english" | "translate"
 let searchQuery = "";
 let isAdminUser = false;
+let authStateKnown = false;
+let analyticsUnsubscribe = null;
+let analyticsCountAttempted = false;
+let analyticsData = null;
+let reportRangeDays = 7;
+let reportOpen = false;
+const clickCooldown = {};
 let cardMode = "front"; // "front" | "back" | "dual"
 let cardFlipped = false;
+let currentLang = "zh";
+let svcFilterGroup = "all";
+let leadsUnsubscribe = null;
+let leadsData = null;
+let leadsOpen = false;
 
 function handleLogoLoad(imgEl) {
   try {
@@ -1849,18 +2527,26 @@ function showToast(msg) {
 }
 
 function copyText(text, msg) {
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    document.body.removeChild(ta);
-    showToast(msg || `已複製：${text}`);
-  } catch (_) {
-    showToast(`請手動複製：${text}`);
+  const done = () => showToast(msg || `已複製：${text}`);
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) done(); else showToast(`請手動複製：${text}`);
+    } catch (_) {
+      showToast(`請手動複製：${text}`);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
   }
 }
 
@@ -1884,14 +2570,14 @@ function getFilteredProjects() {
   const q = searchQuery.trim().toLowerCase();
   return getVisibleProjects().filter(item => {
     const catOk = activeCategory === "all" || item.category === activeCategory;
-    const qOk = !q || item.title.toLowerCase().includes(q) || (CATS[item.category]?.name || "").toLowerCase().includes(q);
+    const qOk = !q || item.title.toLowerCase().includes(q) || ((CATS[item.category]?.name || "") + " " + (CATS[item.category]?.label || "")).toLowerCase().includes(q);
     return catOk && qOk;
   });
 }
 
 function switchSection(secName) {
   try {
-    const valid = ["all", "services", "cases", "catalog", "pricing", "process", "contact", "card"];
+    const valid = ["all", "services", "cases", "catalog", "pricing", "process", "faq", "contact", "card"];
     activeSection = valid.includes(secName) ? secName : "all";
     closeMobileDrawer();
     renderAll();
@@ -1903,12 +2589,16 @@ function switchSection(secName) {
 
 function toggleMobileDrawer() {
   const drawer = byId("mobile-drawer");
-  if (drawer) drawer.classList.toggle("open");
+  if (drawer) {
+    const open = drawer.classList.toggle("open");
+    byId("mobile-drawer-btn")?.setAttribute("aria-expanded", String(open));
+  }
 }
 
 function closeMobileDrawer() {
   const drawer = byId("mobile-drawer");
   if (drawer) drawer.classList.remove("open");
+  byId("mobile-drawer-btn")?.setAttribute("aria-expanded", "false");
 }
 
 function updateSectionVisibility() {
@@ -1919,6 +2609,7 @@ function updateSectionVisibility() {
     catalog: byId("sec-catalog"),
     pricing: byId("sec-pricing"),
     process: byId("sec-process"),
+    faq: byId("sec-faq"),
     contact: byId("sec-contact"),
     card: byId("sec-card")
   };
@@ -1939,20 +2630,19 @@ function updateSectionVisibility() {
 
 function updateCountsAndStats() {
   const visible = getVisibleProjects();
+  const qcCnt = visible.filter(p => p.category === "qc").length;
   const mfgCnt = visible.filter(p => p.category === "mfg").length;
-  const collabCnt = visible.filter(p => p.category === "collab").length;
-  const learnCnt = visible.filter(p => p.category === "learn").length;
-  const lifeCnt = visible.filter(p => p.category === "life").length;
+  const englishCnt = visible.filter(p => p.category === "english").length;
+  const translateCnt = visible.filter(p => p.category === "translate").length;
 
   setText("stat-total-val", `${visible.length} 套`);
-  setText("stat-mfg-val", `${mfgCnt} 項`);
-  setText("svc-cnt-mfg", `${mfgCnt} 套系統展示中`);
-  setText("svc-cnt-collab", `${collabCnt} 套系統展示中`);
-  setText("svc-cnt-learn", `${learnCnt} 套系統展示中`);
-  setText("svc-cnt-life", `${lifeCnt} 套系統展示中`);
+  setText("svc-cnt-qc", `${qcCnt} 套專案演示中`);
+  setText("svc-cnt-mfg", `${mfgCnt} 套專案演示中`);
+  setText("svc-cnt-english", `${englishCnt} 套專案演示中`);
+  setText("svc-cnt-translate", `${translateCnt} 套專案演示中`);
 
   const allChip = byId("chip-all");
-  if (allChip) allChip.textContent = `全部 ${visible.length} 套`;
+  if (allChip) allChip.textContent = t("allSystems", visible.length);
 }
 
 function renderFeaturedCases() {
@@ -1960,7 +2650,7 @@ function renderFeaturedCases() {
   if (!grid) return;
 
   grid.innerHTML = FEATURED.map(f => {
-    const sys = projectItems[f.idx] || projectItems[0];
+    const sys = projectItems.find(p => p.id === DEMO_PROJECT_IDS[f.idx]) || projectItems[f.idx] || projectItems[0];
     if (!sys) return "";
     const cat = CATS[sys.category] || CATS.mfg;
     return `
@@ -1968,9 +2658,14 @@ function renderFeaturedCases() {
         <span class="tag" style="background:${cat.bg};color:${cat.color}">${escapeHtml(cat.name)}</span>
         <h3>${escapeHtml(sys.title)}</h3>
         <p>${escapeHtml(f.desc)}</p>
+        <div class="case-detail">
+          <div><b>${t("caseProblem")}：</b>${escapeHtml(f.problem || "")}</div>
+          <div><b>${t("caseApproach")}：</b>${escapeHtml(f.approach || "")}</div>
+          <div><b>${t("caseBenefit")}：</b>${escapeHtml(f.benefit || "")}</div>
+        </div>
         <div class="row">
-          <a class="btn btn-blue btn-sm" href="${escapeAttr(sys.url)}" target="_blank" rel="noopener noreferrer">開啟系統 ↗</a>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="switchSection('contact')">做一套類似的</button>
+          <a class="btn btn-blue btn-sm" href="${escapeAttr(sys.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(t("openSystem"))}：${escapeAttr(sys.title)}">${t("openSystem")} ↗</a>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="switchSection('contact')">${t("similar")}</button>
         </div>
       </article>
     `;
@@ -1983,11 +2678,11 @@ function renderChips() {
 
   const visibleCount = getVisibleProjects().length;
   const defs = [
-    ["all", `全部 ${visibleCount} 套`],
+    ["all", t("allSystems", visibleCount)],
+    ["qc", CATS.qc.name],
     ["mfg", CATS.mfg.name],
-    ["collab", CATS.collab.name],
-    ["learn", CATS.learn.name],
-    ["life", CATS.life.name]
+    ["english", CATS.english.name],
+    ["translate", CATS.translate.name]
   ];
 
   const existingInput = byId("keyword-search");
@@ -2005,8 +2700,8 @@ function renderChips() {
       id="keyword-search"
       class="search"
       type="search"
-      placeholder="搜尋系統名稱或關鍵字…"
-      aria-label="搜尋系統"
+      placeholder="${escapeAttr(t("catalogSearch"))}"
+      aria-label="${escapeAttr(t("catalogSearch"))}"
       value="${escapeAttr(currentVal)}"
       oninput="handleSearchInput(this.value)"
     >
@@ -2014,7 +2709,7 @@ function renderChips() {
 }
 
 function selectCategory(catKey) {
-  activeCategory = catKey;
+  activeCategory = (catKey === "all" || CATS[catKey]) ? catKey : "all";
   renderAll();
 }
 
@@ -2029,10 +2724,10 @@ function renderCatalogCardsOnly() {
 
   const list = getFilteredProjects();
   const totalVisible = getVisibleProjects().length;
-  setText("count-status", `顯示 ${list.length} 個系統（共 ${totalVisible} 個）`);
+  setText("count-status", t("catalogCount", list.length, totalVisible));
 
   if (!list.length) {
-    grid.innerHTML = `<div class="empty">找不到符合的系統，換個關鍵字試試，或直接免費諮詢客製。</div>`;
+    grid.innerHTML = `<div class="empty">${t("catalogEmpty")}</div>`;
     return;
   }
 
@@ -2040,6 +2735,7 @@ function renderCatalogCardsOnly() {
     const cat = CATS[item.category] || CATS.mfg;
     const toneClass = `tone-${i % 5}`;
     const gmailUrl = buildGmailUrl(cat.label, item.title);
+    const hideBtn = isAdminUser ? `<button type="button" class="sys-hide-btn" onclick="toggleHideProject('${escapeAttr(item.id)}')">${item.hidden ? "顯示" : "隱藏"}</button>` : "";
 
     return `
       <article class="sys-card ${toneClass} ${item.hidden ? "hidden-card" : ""}">
@@ -2052,9 +2748,9 @@ function renderCatalogCardsOnly() {
               ${isAdminUser ? `contenteditable="true" onblur="editProjectTitle('${escapeAttr(item.id)}', this.innerText)"` : ""}>${escapeHtml(item.title)}</h3>
         </div>
         <div class="sys-actions">
-          <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="sys-open-btn">開啟系統 ↗</a>
-          <a href="${escapeAttr(gmailUrl)}" target="_blank" rel="noopener noreferrer" class="sys-mail-btn">✉️ 專案洽談</a>
-          <button type="button" class="sys-hide-btn" onclick="toggleHideProject('${escapeAttr(item.id)}')">${item.hidden ? "顯示" : "隱藏"}</button>
+          <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" class="sys-open-btn" aria-label="${escapeAttr(t("openSystem"))}：${escapeAttr(item.title)}">${t("openSystem")} ↗</a>
+          <a href="${escapeAttr(gmailUrl)}" target="_blank" rel="noopener noreferrer" class="sys-mail-btn">✉️ ${t("projectInquiry")}</a>
+          ${hideBtn}
         </div>
       </article>
     `;
@@ -2062,41 +2758,8 @@ function renderCatalogCardsOnly() {
 }
 
 function buildQrSvg() {
-  const size = 21;
-  const grid = Array.from({ length: size }, () => Array(size).fill(0));
-  const finder = (r0, c0) => {
-    for (let r = 0; r < 7; r++) {
-      for (let c = 0; c < 7; c++) {
-        const edge = r === 0 || r === 6 || c === 0 || c === 6;
-        const dot = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-        grid[r0 + r][c0 + c] = edge || dot ? 1 : 0;
-      }
-    }
-  };
-  finder(0, 0);
-  finder(0, 14);
-  finder(14, 0);
-
-  let seed = 0;
-  for (let i = 0; i < FB_URL.length; i++) {
-    seed = (seed * 31 + FB_URL.charCodeAt(i)) % 1000003;
-  }
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if ((r < 8 && c < 8) || (r < 8 && c >= 13) || (r >= 13 && c < 8)) continue;
-      grid[r][c] = ((r * 17 + c * 11 + seed) % 3 === 0) ? 1 : 0;
-    }
-  }
-
-  let rects = "";
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (grid[r][c] === 1) {
-        rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#004fa8"/>`;
-      }
-    }
-  }
-  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" aria-label="掃描加 FB QR Code"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects}</svg>`;
+  // Real scannable QR code for Fincode fan page https://www.facebook.com/profile.php?id=61596978815467 (decode-verified)
+  return `<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbwAAAG8CAIAAAAq0oeIAAAJEUlEQVR4nO3du7EsNRRAUS71PMIgEiInEsLAbmwwKO16Kt2jnrUC6N/07JJzWl/P8/wCwJpfv/sCAG4imgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQCCaAIFoAgQ/dh3ot9//2HWo6/z9159bjrPrGZ68nmnnmvYe7rrmae/YjXY9QytNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECLbNnq/YNft50slZ3V1zyiev+eS8/MkZ7V1OztTvuvdpz3DFyXfeShMgEE2AQDQBAtEECEQTIBBNgEA0AQLRBAhEEyAQTYBANAGCo7PnK6bNeu+ya3b4xms+ea5p+3pPmyvf5a3/0xVWmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQCCaAIFoAgSiCRCMmz3n/02b+b1xj/VdPnmf8U9mpQkQiCZAIJoAgWgCBKIJEIgmQCCaAIFoAgSiCRCIJkAgmgCB2fPLnNxHe9pxdvnkPdb5eVaaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEIybPTc/e8aN8+C7nLyvt77Pb72vFVaaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEBydPZ+2T/SNpu3ZPW1v9E++r13z4P6n/89KEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECEQTIBBNgEA0AYJts+efvA/ySdPmlFecvJ5p9zWN/+nPs9IECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AYNvs+bR9q09aua+3zoyfdOMM+8o1n3zO037TFdPm5a00AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECEQTIPh6nmfLgabNtN44633StHuf9u2CG+9917lW3PgdiV3P0EoTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBgm2z5ytOzhdPm4395Fn4ac95xbQZ9huv563fCrDSBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECEQTIBBNgGDc7PmKG2dap81f3/gdgLfOTa+Y9s2Bafd+8v2x0gQIRBMgEE2AQDQBAtEECEQTIBBNgEA0AQLRBAhEEyAQTYBg2+z5tHneaedaMW2e90Y3PsNp+91Pe4bT/qdWmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQCCaAIFoAgSiCRD8+O4L+K8bZ1GnuXEWfppp+55Pmwff5cZ3zEoTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBgnGz5yvMxv68k/vU37g/+LS9yFe89V1dcfK3sNIECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AYNvs+VvnlKfNuU+bd97lxnvfNev91vvaZdrzsdIECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2A4Ot5nu++hn+ZNve64q1z9598rl1O7i+/Ytq5djn5blhpAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQLBt3/NdTs7Grph2PW+d9d71DKd9u+DG92fFW2fYV1hpAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQHB09vzGWdRp89fT5nBXnNz7e9pvMe2ad7lxP/ddrDQBAtEECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMg+Hqe59jJpu1JveLG+eK3zvze+P7scvI9vPE5mz0HGEo0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECI7Onq/45PnZFW+dYV8xbX/wG/egXzHtNz35bYcVVpoAgWgCBKIJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQbJs9nzYfetKNc+43znHfOBN9oxv/pyf7Y6UJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAwY/vvoDv9Na56RXT7n3atwumzbmvOPkMd53rxj3orTQBAtEECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMguHL2fNpc8LS56RXTZuGnPZ9p3xPYda5p8+krpv0HrTQBAtEECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgGDd7fnI/5U8+zltnq1fsmkGe9gx3mfZbTPu2g5UmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBF/P83z3NXyEG+d5d5k2m7/LjfuD7zLtWwr2PQcYSjQBAtEECEQTIBBNgEA0AQLRBAhEEyAQTYBANAEC0QQItu17fuP+zruc3Gf85Pz1rnNN27f6rfe1wjX/PCtNgEA0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECLbNnq+YNtO6Ytcc97T52RU3fk9g2t7o00zbG33FtP+FlSZAIJoAgWgCBKIJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIER2fPV5ycC5420zptv/Jdz+fkb3rj+3NyH/ZpTn4rYNfvZaUJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAwbjZ8092ctbb3P2Z4+xy4/cEpj3DXaw0AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECEQTIDB7Psi0/Z13mbZ/+sn9ylec3NN82jOcdq4VVpoAgWgCBKIJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQjJs9nzZnusu0OeWTe1JP27N7l5PXPO0Z3vh77WKlCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQCCaAMHR2fNds8w3Onnv0+aUdzk5U79ynJPn+uTvCUx7V600AQLRBAhEEyAQTYBANAEC0QQIRBMgEE2AQDQBAtEECEQTIPh6nue7rwHgGlaaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEIgmQCCaAIFoAgSiCRCIJkAgmgCBaAIEogkQiCZAIJoAgWgCBKIJEPwDlQXxm5SlPnUAAAAASUVORK5CYII=" alt="掃描追蹤 Fincode 粉絲專頁 QR Code" loading="lazy" decoding="async" style="width:100%;height:100%;display:block;image-rendering:pixelated;">`;
 }
 
 function renderQrSlots() {
@@ -2125,6 +2788,10 @@ function setCardMode(mode) {
       if (f && b) {
         const fClone = f.cloneNode(true);
         const bClone = b.cloneNode(true);
+        [fClone, bClone].forEach(clone => {
+          clone.removeAttribute("id");
+          clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        });
         bClone.classList.remove("card-face-back");
         dualStage.innerHTML = "";
         dualStage.appendChild(fClone);
@@ -2191,8 +2858,8 @@ function downloadVCard() {
       "TITLE:程式系統大師",
       "TEL;TYPE=CELL,VOICE:0921520352",
       "EMAIL;TYPE=PREF,INTERNET:n1693131@gmail.com",
-      "URL:https://facebook.com/jinxun.liu",
-      "NOTE:LINE: 0921520352 | 平日 08:00-22:00 假日 10:00-21:00 | 可遠端接案・新竹",
+      "URL:https://www.facebook.com/profile.php?id=61596978815467",
+      "NOTE:LINE官方帳號即將開通，請至 fincodetech.com 填洽談表單 | 平日 08:00-22:00 假日 10:00-21:00 | 可遠端接案・新竹",
       "END:VCARD"
     ].join("\r\n");
     const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
@@ -2210,14 +2877,400 @@ function downloadVCard() {
   }
 }
 
+
+
+// ===== Admin analytics report =====
+function num(v){ const n=Number(v); return Number.isFinite(n)&&n>0?Math.floor(n):0; }
+function dateKeyOffset(daysAgo){
+  const base=new Date(taipeiDateKey()+"T12:00:00+08:00");
+  base.setDate(base.getDate()-daysAgo);
+  return taipeiDateKey(base);
+}
+function dayData(val,key){ return (val&&val.daily&&val.daily[key])||{}; }
+function sumDays(val,startAgo,endAgo,field){
+  let t=0; for(let i=startAgo;i<=endAgo;i++) t+=num(dayData(val,dateKeyOffset(i))[field]); return t;
+}
+function pctChange(cur,prev){
+  if(!prev) return cur?{t:"▲ 新增",c:"up"}:{t:"— 持平",c:"flat"};
+  const p=((cur-prev)/prev*100);
+  return {t:(p>0?"▲ +":p<0?"▼ ":"— ")+p.toFixed(1)+"%",c:p>0?"up":p<0?"down":"flat"};
+}
+function barRows(rows){
+  const max=Math.max(1,...rows.map(r=>r[1]));
+  return rows.map(([label,v])=>`<div class="bar-row"><span>${escapeHtml(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%"></div></div><b>${formatCount(v)}</b></div>`).join("")||"<p>尚無資料</p>";
+}
+function toggleAdminReport(){
+  if(!isAdminUser) return;
+  reportOpen=!reportOpen;
+  byId("admin-report")?.classList.toggle("open",reportOpen);
+  if(reportOpen){ renderAdminReport(); byId("admin-report")?.scrollIntoView({behavior:"smooth",block:"start"}); }
+}
+function setReportRange(days){
+  reportRangeDays=days===30?30:7;
+  byId("range-7")?.classList.toggle("on",reportRangeDays===7);
+  byId("range-30")?.classList.toggle("on",reportRangeDays===30);
+  renderAdminReport();
+}
+function clearAdminReport(){
+  reportOpen=false; analyticsData=null;
+  byId("admin-report")?.classList.remove("open");
+  ["report-kpis","report-trend","report-daily-table","report-projects","report-contacts","report-sources","report-devices","report-hours","report-dwell"].forEach(id=>{const e=byId(id); if(e)e.innerHTML="";});
+  setText("report-status","登入後讀取中…只存匿名聚合計數，不收集 IP、個資或完整來源網址。");
+}
+function renderAdminReport(){
+  if(!isAdminUser) return;
+  const val=analyticsData||{};
+  const today=taipeiDateKey(), yday=dateKeyOffset(1);
+  const t=num(dayData(val,today).views), y=num(dayData(val,yday).views);
+  const w7=sumDays(val,0,6,"views"), pw7=sumDays(val,7,13,"views");
+  const total=num(val.totalViews), uniq=num(val.uniqueVisitors);
+  const proj=num(val.totalProjectClicks), contact=num(val.totalContactClicks);
+  const conv=total?(contact/total*100).toFixed(1)+"%":"—";
+  const projRate=total?(proj/total*100).toFixed(1)+"%":"—";
+  // peak day
+  let peakKey="—",peakVal=0;
+  Object.keys(val.daily||{}).forEach(k=>{const v=num(val.daily[k].views); if(v>peakVal){peakVal=v;peakKey=k;}});
+  const d1=pctChange(t,y), d7=pctChange(w7,pw7);
+  const kpis=[
+    [formatCount(total),"總瀏覽次數",""],
+    [formatCount(t),"今日瀏覽",`vs 昨日 ${formatCount(y)} <span class="${d1.c}">${d1.t}</span>`],
+    [formatCount(w7),"近 7 天瀏覽",`vs 前 7 天 ${formatCount(pw7)} <span class="${d7.c}">${d7.t}</span>`],
+    [formatCount(uniq),"總不重複訪客",`今日 ${formatCount(dayData(val,today).uniqueVisitors)}`],
+    [(w7/7).toFixed(1),"平均每日（近 7 天）",""],
+    [peakVal?formatCount(peakVal):"—","最高峰單日",peakKey],
+    [formatCount(proj),"專案點擊總數",`點擊率 ${projRate}`],
+    [formatCount(contact),"聯絡點擊總數",`轉換率 ${conv}`],
+    [fmtDuration(num(val.dwellSessions)?num(val.totalDwellSeconds)/num(val.dwellSessions):0),"平均停留時間",`${formatCount(val.dwellSessions)} 次有效停留`],
+    [fmtDuration(num(dayData(val,today).dwellSessions)?num(dayData(val,today).dwellSeconds)/num(dayData(val,today).dwellSessions):0),"今日平均停留",`${formatCount(dayData(val,today).dwellSessions)} 次有效停留`],
+    [fmtDuration(num(val.maxDwellSeconds)),"最長停留（總體）","精確值"],
+    [fmtDuration(num(val.minDwellSeconds)),"最短停留（總體）","精確值"],
+    [fmtDuration(num(dayData(val,today).maxDwellSeconds)),"今日最長停留","精確值"],
+    [fmtDuration(num(dayData(val,today).minDwellSeconds)),"今日最短停留","精確值"]
+  ];
+  const kEl=byId("report-kpis");
+  if(kEl) kEl.innerHTML=kpis.map(([v,l,sub])=>`<div class="report-kpi"><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:""}</div>`).join("");
+  setText("report-status",`📊 今日 ${today}（台北時間）・同一瀏覽器 30 分鐘內只計一次・只存匿名聚合計數`);
+  // trend SVG
+  const days=[]; for(let i=reportRangeDays-1;i>=0;i--){const k=dateKeyOffset(i);const d=dayData(val,k);days.push({k,views:num(d.views),uniq:num(d.uniqueVisitors),proj:num(d.projectClicks),contact:num(d.contactClicks)});}
+  const W=Math.max(560,reportRangeDays*34),H=220,pad=34,maxV=Math.max(1,...days.map(d=>Math.max(d.views,d.uniq)));
+  const bw=(W-pad*2)/days.length;
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="每日瀏覽趨勢圖">`;
+  days.forEach((d,i)=>{const x=pad+i*bw,bh=(H-60)*d.views/maxV;svg+=`<rect x="${(x+2).toFixed(1)}" y="${(H-34-bh).toFixed(1)}" width="${Math.max(3,bw-5).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="#3d94f2"><title>${d.k} 瀏覽 ${d.views}</title></rect>`;});
+  const pts=days.map((d,i)=>`${(pad+i*bw+bw/2).toFixed(1)},${(H-34-(H-60)*d.uniq/maxV).toFixed(1)}`).join(" ");
+  svg+=`<polyline points="${pts}" fill="none" stroke="#ff7a1a" stroke-width="2.5"/>`;
+  days.forEach((d,i)=>{if(reportRangeDays===7||i%3===0||i===days.length-1)svg+=`<text x="${(pad+i*bw+bw/2).toFixed(1)}" y="${H-12}" font-size="10" text-anchor="middle" fill="currentColor">${d.k.slice(5)}</text>`;});
+  svg+=`<text x="${pad}" y="16" font-size="11" fill="currentColor">最高 ${maxV}</text></svg>`;
+  const tr=byId("report-trend"); if(tr)tr.innerHTML=svg;
+  const tbl=byId("report-daily-table");
+  if(tbl)tbl.innerHTML=`<table class="report-table"><thead><tr><th>日期</th><th>瀏覽</th><th>不重複訪客</th><th>專案點擊</th><th>聯絡點擊</th></tr></thead><tbody>${[...days].reverse().map(d=>`<tr><td>${d.k}</td><td>${formatCount(d.views)}</td><td>${formatCount(d.uniq)}</td><td>${formatCount(d.proj)}</td><td>${formatCount(d.contact)}</td></tr>`).join("")}</tbody></table>`;
+  // projects ranking
+  const prows=INITIAL_PROJECTS.map(p=>[p.title,num(val.projects&&val.projects[p.id]&&val.projects[p.id].clicks)]).sort((a,b)=>b[1]-a[1]);
+  const pe=byId("report-projects"); if(pe)pe.innerHTML=barRows(prows);
+  const cLabels={phone:"📞 電話",email:"✉️ Email／Gmail",line:"💬 LINE",facebook:"👍 粉絲專頁"};
+  const crows=Object.keys(cLabels).map(k=>[cLabels[k],num(val.contacts&&val.contacts[k]&&val.contacts[k].clicks)]);
+  const ce=byId("report-contacts"); if(ce)ce.innerHTML=barRows(crows)+`<p class="note">聯絡轉換率＝聯絡點擊 ÷ 總瀏覽＝<b>${conv}</b>；專案點擊率＝<b>${projRate}</b></p>`;
+  const sLabels={direct:"直接造訪",search:"搜尋引擎",social:"社群（粉專／LINE／IG 等）",other:"其他網站"};
+  const se=byId("report-sources"); if(se)se.innerHTML=barRows(Object.keys(sLabels).map(k=>[sLabels[k],num(val.sources&&val.sources[k])]));
+  const dvLabels={mobile:"📱 手機",desktop:"🖥️ 桌機",tablet:"平板"};
+  const de=byId("report-devices"); if(de)de.innerHTML=barRows(Object.keys(dvLabels).map(k=>[dvLabels[k],num(val.devices&&val.devices[k])]));
+  // hours
+  const hours=Array.from({length:24},(_,h)=>num(val.hours&&val.hours["h"+String(h).padStart(2,"0")]));
+  const hMax=Math.max(1,...hours),HW=720;
+  let hsvg=`<svg width="${HW}" height="190" viewBox="0 0 ${HW} 190" role="img" aria-label="瀏覽時段分布">`;
+  hours.forEach((v,h)=>{const bh=130*v/hMax,x=24+h*28;hsvg+=`<rect x="${x}" y="${150-bh}" width="20" height="${bh}" rx="3" fill="#0a9d6c"><title>${h}:00 瀏覽 ${v}</title></rect><text x="${x+10}" y="168" font-size="10" text-anchor="middle" fill="currentColor">${h}</text>`;});
+  hsvg+="</svg>";
+  const he=byId("report-hours"); if(he)he.innerHTML=hsvg;
+  const dwLabels={lt10:"< 10 秒",s10_30:"10–30 秒",s30_60:"30–60 秒",m1_3:"1–3 分鐘",gt3m:"3 分鐘以上"};
+  const dwe=byId("report-dwell"); if(dwe)dwe.innerHTML=barRows(Object.keys(dwLabels).map(k=>[dwLabels[k],num(val.dwellBuckets&&val.dwellBuckets[k])]));
+}
+function fmtDuration(sec){
+  sec=Math.round(Number(sec)||0); if(!sec) return "—";
+  if(sec<60) return sec+" 秒";
+  return Math.floor(sec/60)+" 分 "+(sec%60)+" 秒";
+}
+// coarse classification only; never store full referrer / IP / personal data
+function classifySource(){
+  try{
+    const r=document.referrer||"";
+    if(!r) return "direct";
+    const host=new URL(r).hostname.toLowerCase();
+    if(host===location.hostname) return "direct";
+    if(/(google|bing|yahoo|duckduckgo|baidu)\./.test(host)) return "search";
+    if(/(facebook|instagram|threads|line|youtube|twitter|x\.com|ptt|dcard)/.test(host)) return "social";
+    return "other";
+  }catch(_){ return "other"; }
+}
+function classifyDevice(){
+  const ua=navigator.userAgent||"";
+  if(/iPad|Tablet|PlayBook|Silk/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))) return "tablet";
+  if(/Mobi|iPhone|iPod|Android|Windows Phone/i.test(ua)) return "mobile";
+  return "desktop";
+}
+function taipeiHourKey(){
+  try{
+    const h=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",hour12:false}).format(new Date());
+    return "h"+String(parseInt(h,10)%24).padStart(2,"0");
+  }catch(_){ return "h"+String(new Date().getHours()).padStart(2,"0"); }
+}
+function recordClickCount(kind,key){
+  try{
+    if(isAdminUser) return;
+    if(!window.db||!window.dbRef||!window.dbUpdate||!window.dbIncrement) return;
+    const ck=kind+":"+key, now=Date.now();
+    if(clickCooldown[ck]&&now-clickCooldown[ck]<3000) return;
+    clickCooldown[ck]=now;
+    const today=taipeiDateKey(), inc=()=>window.dbIncrement(1);
+    const updates={};
+    if(kind==="project"){
+      updates["totalProjectClicks"]=inc();
+      updates[`projects/${key}/clicks`]=inc();
+      updates[`daily/${today}/projectClicks`]=inc();
+      updates[`daily/${today}/projects/${key}`]=inc();
+    }else{
+      updates["totalContactClicks"]=inc();
+      updates[`contacts/${key}/clicks`]=inc();
+      updates[`daily/${today}/contactClicks`]=inc();
+      updates[`daily/${today}/contacts/${key}`]=inc();
+    }
+    const r=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),updates);
+    if(r&&r.catch)r.catch(err=>console.warn("Click count skipped:",err));
+  }catch(err){ console.warn("Click count skipped:",err); }
+}
+
+// Dwell time: foreground visible time only, sent once on hide/leave, anonymous aggregates only
+let dwellVisibleSince = document.visibilityState === "visible" ? Date.now() : 0;
+let dwellAccumMs = 0;
+let dwellSent = false;
+function dwellBucket(sec){
+  if(sec<10) return "lt10";
+  if(sec<30) return "s10_30";
+  if(sec<60) return "s30_60";
+  if(sec<180) return "m1_3";
+  return "gt3m";
+}
+function flushDwellTime(){
+  try{
+    if(dwellSent || isAdminUser) return;
+    if(dwellVisibleSince){ dwellAccumMs += Date.now()-dwellVisibleSince; dwellVisibleSince=0; }
+    const sec=Math.min(1800,Math.floor(dwellAccumMs/1000));
+    if(sec<1) return;
+    // only count dwell for a counted visit session (anti-refresh skew); if counting
+    // has not succeeded yet (rules/auth pending), still allow after 3s on page
+    let counted=false;
+    try{ counted=Boolean(sessionStorage.getItem("fincode_counted_session")); }catch(_){}
+    if(!counted && sec<3) return;
+    if(!window.db||!window.dbRef||!window.dbUpdate||!window.dbIncrement) return;
+    dwellSent=true;
+    const today=taipeiDateKey(), bucket=dwellBucket(sec);
+    const updates={
+      "totalDwellSeconds": window.dbIncrement(sec),
+      "dwellSessions": window.dbIncrement(1),
+      [`dwellBuckets/${bucket}`]: window.dbIncrement(1),
+      [`daily/${today}/dwellSeconds`]: window.dbIncrement(sec),
+      [`daily/${today}/dwellSessions`]: window.dbIncrement(1),
+      [`daily/${today}/dwellBuckets/${bucket}`]: window.dbIncrement(1)
+    };
+    const r=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),updates);
+    if(r&&r.catch)r.catch(err=>console.warn("Dwell count skipped:",err));
+    // Exact max/min without reading: rules only accept a strictly larger max /
+    // strictly smaller min (1-1800s). Each path is attempted separately so a
+    // non-record value being denied does not block the aggregate counts.
+    [["maxDwellSeconds",sec],["minDwellSeconds",sec],
+     [`daily/${today}/maxDwellSeconds`,sec],[`daily/${today}/minDwellSeconds`,sec]
+    ].forEach(([path,v])=>{
+      try{
+        const rr=window.dbUpdate(window.dbRef(window.db,ANALYTICS_NODE),{[path]:v});
+        if(rr&&rr.catch)rr.catch(()=>{});
+      }catch(_){}
+    });
+  }catch(err){ console.warn("Dwell count skipped:",err); }
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden") flushDwellTime();
+  else if(!dwellSent && !dwellVisibleSince) dwellVisibleSince=Date.now();
+});
+window.addEventListener("pagehide",flushDwellTime);
+
+document.addEventListener("click",(e)=>{
+  try{
+    const a=e.target&&e.target.closest?e.target.closest("a[href]"):null;
+    if(!a) return;
+    const href=a.getAttribute("href")||"";
+    const clean=href.replace(/\/+$/,"");
+    const proj=INITIAL_PROJECTS.find(p=>p.url.replace(/\/+$/,"")===clean);
+    if(proj){ recordClickCount("project",proj.id); return; }
+    if(href.startsWith("tel:")) recordClickCount("contact","phone");
+    else if(href.startsWith("mailto:")||href.includes("mail.google.com")) recordClickCount("contact","email");
+    else if(a.dataset&&a.dataset.contact) recordClickCount("contact",a.dataset.contact);
+    else if(href.includes("line.me")) recordClickCount("contact","line");
+    else if(href.includes("facebook.com")) recordClickCount("contact","facebook");
+  }catch(_){}
+},true);
+
+
+// ===== Visitor analytics (admin-only display) =====
+// 訪客只寫入 +1 計數、看不到數字；數字僅管理者登入後在管理區顯示。
+// 使用 Firebase 伺服器端 increment 原子遞增（不需先讀取），
+// 因此資料庫規則可設定訪客完全不能讀取計數，只有管理者能讀。
+function taipeiDateKey(date) {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(date || new Date());
+  } catch (_) {
+    const d = date || new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+}
+
+function formatCount(n) {
+  const v = Number(n);
+  return Number.isFinite(v) && v >= 0 ? Math.floor(v).toLocaleString("zh-TW") : "0";
+}
+
+function clearAdminStats(statusText) {
+  setText("stat-total-views", "—");
+  setText("stat-today-views", "—");
+  setText("stat-total-unique", "—");
+  setText("stat-today-unique", "—");
+  if (statusText) setText("admin-stats-status", statusText);
+}
+
+function stopAdminAnalyticsListener() {
+  if (typeof analyticsUnsubscribe === "function") {
+    try { analyticsUnsubscribe(); } catch (_) {}
+  }
+  analyticsUnsubscribe = null;
+  clearAdminStats("📊 瀏覽人數（僅管理者登入後可見）");
+  clearAdminReport();
+}
+
+function startAdminAnalyticsListener() {
+  if (!isAdminUser || analyticsUnsubscribe) return;
+  if (!window.db || !window.dbRef || !window.dbOnValue) {
+    clearAdminStats("📊 瀏覽人數：Firebase 尚未載入完成，請稍候重新整理。");
+    return;
+  }
+  setText("admin-stats-status", "📊 瀏覽人數讀取中…（僅管理者可見）");
+  try {
+    analyticsUnsubscribe = window.dbOnValue(
+      window.dbRef(window.db, ANALYTICS_NODE),
+      (snap) => {
+        const val = (snap && typeof snap.val === "function" && snap.val()) || {};
+        analyticsData = val;
+        if (reportOpen) renderAdminReport();
+        const today = taipeiDateKey();
+        const day = (val.daily && val.daily[today]) || {};
+        setText("stat-total-views", formatCount(val.totalViews));
+        setText("stat-today-views", formatCount(day.views));
+        setText("stat-total-unique", formatCount(val.uniqueVisitors));
+        setText("stat-today-unique", formatCount(day.uniqueVisitors));
+        setText("admin-stats-status", `📊 瀏覽人數（僅管理者可見）・今日 ${today}（台北時間）・同一瀏覽器 30 分鐘內只計一次`);
+      },
+      (err) => {
+        console.warn("Analytics read failed:", err);
+        analyticsUnsubscribe = null; // 允許下次 renderAll 重試（例如規則剛發布）
+        clearAdminStats("📊 瀏覽人數讀取失敗：請確認已在 Firebase 貼上瀏覽人數資料庫規則並發布（見說明檔）。");
+      }
+    );
+  } catch (err) {
+    console.warn("Analytics listener error:", err);
+    analyticsUnsubscribe = null;
+    clearAdminStats("📊 瀏覽人數讀取失敗：請確認已在 Firebase 貼上瀏覽人數資料庫規則並發布（見說明檔）。");
+  }
+}
+
+function syncAdminAnalyticsListener() {
+  if (isAdminUser) startAdminAnalyticsListener();
+  else if (analyticsUnsubscribe) stopAdminAnalyticsListener();
+}
+
+async function recordVisitorCount() {
+  if (analyticsCountAttempted) return;
+  analyticsCountAttempted = true;
+  try {
+    if (isAdminUser) return; // 管理者自己的瀏覽不計入
+    if (!window.db || !window.dbRef || !window.dbUpdate || !window.dbIncrement) return;
+
+    const now = Date.now();
+    const today = taipeiDateKey();
+    let lastCountedAt = 0;
+    let anonId = "";
+    let lastUniqueDate = "";
+    try {
+      lastCountedAt = Number(localStorage.getItem("fincode_last_counted_at") || 0);
+      anonId = localStorage.getItem("fincode_anon_id") || "";
+      lastUniqueDate = localStorage.getItem("fincode_last_unique_date") || "";
+      if (sessionStorage.getItem("fincode_counted_session")) return;
+    } catch (_) {}
+    if (lastCountedAt && now - lastCountedAt < ANALYTICS_COOLDOWN_MS) return;
+
+    const isNewVisitor = !anonId; // 本瀏覽器第一次造訪
+    const isTodayNewVisitor = lastUniqueDate !== today;
+    if (!anonId) {
+      anonId = (window.crypto && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : "anon-" + now.toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    // 匿名 ID 只存在訪客自己的瀏覽器，不傳送到 Firebase、不收集個資。
+    const src = classifySource();
+    const dev = classifyDevice();
+    const hr = taipeiHourKey();
+    const updates = {
+      "totalViews": window.dbIncrement(1),
+      [`daily/${today}/views`]: window.dbIncrement(1),
+      [`sources/${src}`]: window.dbIncrement(1),
+      [`devices/${dev}`]: window.dbIncrement(1),
+      [`hours/${hr}`]: window.dbIncrement(1),
+      [`daily/${today}/sources/${src}`]: window.dbIncrement(1),
+      [`daily/${today}/devices/${dev}`]: window.dbIncrement(1),
+      [`daily/${today}/hours/${hr}`]: window.dbIncrement(1)
+    };
+    if (isNewVisitor) updates["uniqueVisitors"] = window.dbIncrement(1);
+    if (isTodayNewVisitor) updates[`daily/${today}/uniqueVisitors`] = window.dbIncrement(1);
+
+    await window.dbUpdate(window.dbRef(window.db, ANALYTICS_NODE), updates);
+
+    try {
+      localStorage.setItem("fincode_anon_id", anonId);
+      localStorage.setItem("fincode_last_counted_at", String(now));
+      localStorage.setItem("fincode_last_unique_date", today);
+      sessionStorage.setItem("fincode_counted_session", "1");
+    } catch (_) {}
+  } catch (err) {
+    // 規則尚未部署時計數會被拒絕：訪客端不顯示任何訊息，也不寫入冷卻標記，
+    // 規則部署後的下一次造訪即可開始計數。
+    console.warn("Visitor count skipped:", err);
+  }
+}
+
+function scheduleVisitorCount() {
+  const startedAt = Date.now();
+  const timer = setInterval(() => {
+    const dbReady = Boolean(window.db && window.dbRef && window.dbUpdate && window.dbIncrement);
+    const waited = Date.now() - startedAt;
+    if (dbReady && (authStateKnown || waited >= 3000)) {
+      clearInterval(timer);
+      recordVisitorCount();
+    } else if (waited >= 8000) {
+      clearInterval(timer);
+    }
+  }, 150);
+}
+
 // Admin & Firebase helpers
 function syncToFirebase() {
   try {
     if (window.db && window.dbRef && window.dbUpdate) {
-      window.dbUpdate(window.dbRef(window.db, DB_NODE), {
+      const result = window.dbUpdate(window.dbRef(window.db, DB_NODE), {
         projects: projectItems,
         updatedAt: new Date().toISOString()
       });
+      if (result && typeof result.catch === "function") {
+        result.catch(err => console.warn("Firebase sync failed:", err));
+      }
     }
   } catch (err) {
     console.warn("Firebase sync skipped:", err);
@@ -2258,10 +3311,13 @@ function handleAddProject(e) {
   const form = e && e.target ? e.target : byId("admin-add-form");
   if (!form) return;
 
-  const category = form.newCategory?.value || "mfg";
+  const category = CATS[form.newCategory?.value] ? form.newCategory.value : "mfg";
   const title = (form.newTitle?.value || "").trim();
   const url = (form.newUrl?.value || "").trim();
-  if (!title || !url) return;
+  if (!title || !/^https?:\/\/[^\s]+$/i.test(url)) {
+    showToast("請輸入專案名稱與正確的 https:// 網址");
+    return;
+  }
 
   projectItems.unshift({
     id: "p" + Date.now().toString(36),
@@ -2296,6 +3352,10 @@ function closeAuthModal() {
   byId("auth-modal")?.classList.remove("open");
 }
 
+function handleAuthBackdropClick(e) {
+  if (e && e.target && e.target.id === "auth-modal") closeAuthModal();
+}
+
 function signOutAdmin() {
   try {
     if (window.auth && window.signOut) {
@@ -2303,6 +3363,7 @@ function signOutAdmin() {
     }
   } catch (_) {}
   isAdminUser = false;
+  stopAdminLeadsListener();
   renderAll();
 }
 
@@ -2310,7 +3371,9 @@ function renderAll() {
   try {
     document.body.classList.toggle("admin-active", isAdminUser);
     byId("admin-panel-bar")?.classList.toggle("active", isAdminUser);
-    setText("admin-btn-label", isAdminUser ? "登出管理者" : "管理者登入");
+    setText("admin-btn-label", isAdminUser ? t("adminLogout") : t("adminLogin"));
+    syncAdminAnalyticsListener();
+    syncAdminLeadsListener();
 
     updateSectionVisibility();
     updateCountsAndStats();
@@ -2321,9 +3384,416 @@ function renderAll() {
     if (activeSection === "card" && cardMode !== "dual") {
       syncCardStageHeight();
     }
+    applyLanguage(false);
   } catch (err) {
     console.warn("renderAll error:", err);
   }
+}
+
+
+// ===== v2: i18n / services filter / leads / FAQ ask / CSV =====
+const I18N = {
+  zh: {
+    nav:{all:"完整總覽",services:"服務項目",cases:"精選案例",catalog:"專案演示",pricing:"價格方案",process:"合作流程",faq:"常見問題",contact:"免費洽詢",card:"數位名片"},
+    adminLogin:"管理者登入",adminLogout:"登出管理者",freeConsult:"免費諮詢",heroBadge:"程式系統設計專家 Jacky Liu ・ 可遠端接案 ・ 新竹",
+    heroTitle:'把散亂資料，<br>整理成<span class="hl">好用的系統</span>',
+    heroLead1:"品保、製造、學習、翻譯四大核心，加上財務會計、人資行政、業務 CRM、採購供應鏈、倉儲物流、研發工程、AI 自動化、BI 儀表板、網站 App、客服售後、ESG 環安衛、專案協作、資安 IT、教育醫療社區——共 18 大類系統全面客製。",
+    heroLead2:"從 IQC／SPC／8D、MES／APS／OEE／IIoT、語言／技能學習與多語翻譯，到財務報表自動化、Excel 資料整理、LINE／Email 通知與跨系統串接，不用再靠手工複製貼上。成功客戶案例 100+，精選 6 個專案線上演示，看過再決定。",
+    heroCta1:"免費諮詢需求 →",heroCta2:"瀏覽 6 個專案演示",heroCta3:"🪪 數位名片",heroNote:"平日 08:00–22:00 ・ 假日 10:00–21:00，當天回覆",
+    secServices:"服務項目",secCases:"精選案例・可直接試用",secCatalog:"專案演示",secPricing:"價格方案",secProcess:"合作流程",secFaq:"常見問題",secCard:"數位名片",
+    pricingSub:"先有概念再洽談，實際金額依需求範圍報價，報價前不收費。",
+    planTitles:["快速小工具","客製系統開發","長期維護顧問"],
+    planFors:["報表自動化、資料整理、單一功能工具","公司專屬系統、財務 / 品保 / 製造 / 管理平台","系統上線後的調整、擴充與技術支援"],
+    planPrices:["NT$5,000","NT$30,000","洽談"],planPriceSmall:["起 / 案","起 / 案","依範圍月計"],
+    planBtns:["詢問這方案","免費諮詢估價","詢問這方案"],
+    planNote:"以上為範例價格帶，實際依功能範圍、資料量與導入時程報價；新增需求一律先報價、確認後才進行。",
+    processSub:"四步驟，從洽談到上線都透明。",
+    stepTitles:["免費諮詢","規格與報價","開發與試用","驗收上線"],
+    stepTexts:["電話、LINE 或 Email 說明需求，先確認做不做得到。","整理客製化規格、導入時程與金額，確認後才簽約。","分階段交付測試環境，邊做邊看、邊調整。","7 天驗收期，確認無誤後正式上線與交接。"],
+    faqSub:"報價、工期、付款、驗收、維護與資料安全，先看這裡；沒寫到的直接免費洽詢。",
+    contactTitle:"免費洽詢・有想自動化的流程嗎？先聊聊，不收費。",
+    leadTitle:"📝 線上洽談表單",
+    leadSub:"填完送出後會存入線索清單，並開啟預填好的 Gmail，請按「傳送」寄到 n1693131@gmail.com，我收到 email 就會依你留的聯絡方式回覆。純靜態頁面無法在你無感下自動寄信，所以需要你按一次傳送。資料只有管理者看得到，公開訪客無法讀取他人填寫內容。",
+    leadName:"姓名／公司 *",leadContact:"聯絡方式（電話／Email／LINE）*",leadCategory:"需求類別 *",leadBudget:"預算區間",leadTimeline:"希望時程",leadDesc:"需求說明 *（至少 10 字）",leadSubmit:"送出並開啟 Gmail 寄信",
+    svcSearch:"搜尋 18 大類關鍵字，如：球標、MES、報表、翻譯…",svcAll:"全部 18 類",svcCore:"⭐ 核心四類",svcExtended:"🧩 延伸 14 類",
+    svcCount:(a,b)=>`顯示 ${a} / ${b} 類`,svcLangNote:"",
+    caseProblem:"問題",caseApproach:"做法",caseBenefit:"效益",openSystem:"開啟系統",similar:"做一套類似的",projectInquiry:"專案洽談",
+    allSystems:n=>`全部 ${n} 套`,catalogSearch:"搜尋系統名稱或關鍵字…",catalogCount:(a,b)=>`顯示 ${a} 個系統（共 ${b} 個）`,catalogEmpty:"找不到符合的系統，換個關鍵字試試，或直接免費諮詢客製。",
+    mcta:"免費諮詢"
+  },
+  en: {
+    nav:{all:"Overview",services:"Services",cases:"Featured Cases",catalog:"Live Demos",pricing:"Pricing",process:"Process",faq:"FAQ",contact:"Free Consultation",card:"Digital Card"},
+    adminLogin:"Admin Login",adminLogout:"Log Out",freeConsult:"Free Consultation",heroBadge:"Systems Developer Jacky Liu ・ Remote ・ Hsinchu, Taiwan",
+    heroTitle:'Turn scattered data<br>into <span class="hl">systems that work</span>',
+    heroLead1:"Four core areas — quality assurance, manufacturing, learning, and translation — plus finance, HR, CRM, supply chain, warehousing, R&D, AI automation, BI dashboards, websites & apps, after-sales, ESG/EHS, collaboration, IT security, and education/medical/community: 18 categories of custom systems.",
+    heroLead2:"From IQC/SPC/8D, MES/APS/OEE/IIoT, language learning and multilingual translation to financial-report automation, Excel data cleanup, LINE/Email notifications and cross-system integration. 100+ successful client cases, with 6 featured live demos to try first.",
+    heroCta1:"Free Consultation →",heroCta2:"Browse 6 Live Demos",heroCta3:"🪪 Digital Card",heroNote:"Weekdays 08:00–22:00 ・ Weekends 10:00–21:00 (Taipei), same-day reply",
+    secServices:"Services",secCases:"Featured Cases — Try Them Live",secCatalog:"Live Demos",secPricing:"Pricing",secProcess:"How We Work",secFaq:"FAQ",secCard:"Digital Card",
+    pricingSub:"Get a ballpark first. Final quotes depend on scope; no charge before quoting.",
+    planTitles:["Quick Tool","Custom System","Long-term Support"],
+    planFors:["Report automation, data cleanup, single-purpose tools","Company systems for finance / QA / manufacturing / management","Adjustments, expansion and support after launch"],
+    planPrices:["NT$5,000","NT$30,000","Let's Talk"],planPriceSmall:["from / project","from / project","monthly, by scope"],
+    planBtns:["Ask About This","Free Estimate","Ask About This"],
+    planNote:"Example price bands only. Actual quotes depend on scope, data volume and timeline. Extra work is always quoted and confirmed first.",
+    processSub:"Four transparent steps from consultation to launch.",
+    stepTitles:["Free Consultation","Spec & Quote","Build & Trial","Acceptance & Launch"],
+    stepTexts:["Describe your needs by phone, LINE or email; we first confirm feasibility.","Scope, timeline and price are documented before any contract.","Staged delivery to a test environment, adjusted with your feedback.","7-day acceptance period, then go-live and handover."],
+    faqSub:"Pricing, timeline, payment, acceptance, support and data security. Anything else — just ask.",
+    contactTitle:"Free consultation — have a process to automate? Let's talk, no charge.",
+    leadTitle:"📝 Online Inquiry Form",
+    leadSub:"After submitting, your inquiry is saved and a pre-filled Gmail opens — please press Send to email n1693131@gmail.com. A static page cannot send email silently, so one tap from you is needed. Only the admin can read submissions.",
+    leadName:"Name / Company *",leadContact:"Contact (Phone / Email / LINE) *",leadCategory:"Category *",leadBudget:"Budget Range",leadTimeline:"Desired Timeline",leadDesc:"Your Needs * (min. 10 characters)",leadSubmit:"Submit & Open Gmail",
+    svcSearch:"Search 18 categories, e.g. balloon, MES, report, translation…",svcAll:"All 18",svcCore:"⭐ Core 4",svcExtended:"🧩 Extended 14",
+    svcCount:(a,b)=>`Showing ${a} / ${b} categories`,svcLangNote:"Note: the detailed 18-category descriptions below are in Traditional Chinese. Use the search box or contact us for an English summary.",
+    caseProblem:"Problem",caseApproach:"Approach",caseBenefit:"Benefit",openSystem:"Open System",similar:"Build Something Similar",projectInquiry:"Inquire",
+    allSystems:n=>`All ${n}`,catalogSearch:"Search systems or keywords…",catalogCount:(a,b)=>`Showing ${a} of ${b} systems`,catalogEmpty:"No matching system. Try another keyword, or ask for a custom build.",
+    mcta:"Free Consultation"
+  },
+  ja: {
+    nav:{all:"全体概要",services:"サービス",cases:"導入事例",catalog:"デモ",pricing:"料金",process:"進め方",faq:"よくある質問",contact:"無料相談",card:"デジタル名刺"},
+    adminLogin:"管理者ログイン",adminLogout:"ログアウト",freeConsult:"無料相談",heroBadge:"システム開発 Jacky Liu ・ リモート対応 ・ 台湾・新竹",
+    heroTitle:'散らかったデータを、<br><span class="hl">使えるシステム</span>に',
+    heroLead1:"品質保証・製造・学習・翻訳の4つの中核に、財務、人事、CRM、サプライチェーン、倉庫物流、研究開発、AI自動化、BI、Web/App、アフターサービス、ESG/安全衛生、協働、ITセキュリティ、教育・医療・地域まで、全18分野のカスタムシステム。",
+    heroLead2:"IQC/SPC/8D、MES/APS/OEE/IIoT、語学学習と多言語翻訳から、財務レポート自動化、Excelデータ整理、LINE/Email通知、システム連携まで。成功事例100+、厳選6件のデモをそのまま試せます。",
+    heroCta1:"無料相談 →",heroCta2:"6件のデモを見る",heroCta3:"🪪 デジタル名刺",heroNote:"平日 08:00–22:00 ・ 休日 10:00–21:00（台北時間）、当日返信",
+    secServices:"サービス",secCases:"導入事例・そのまま試用可",secCatalog:"デモ",secPricing:"料金プラン",secProcess:"進め方",secFaq:"よくある質問",secCard:"デジタル名刺",
+    pricingSub:"まず目安をご覧ください。正式見積もりは範囲により異なり、見積もり前は無料です。",
+    planTitles:["クイックツール","カスタムシステム","長期保守・顧問"],
+    planFors:["レポート自動化、データ整理、単機能ツール","財務／品質／製造／管理の専用システム","稼働後の調整・拡張・技術支援"],
+    planPrices:["NT$5,000","NT$30,000","要相談"],planPriceSmall:["から / 件","から / 件","範囲により月額"],
+    planBtns:["このプランを相談","無料見積もり","このプランを相談"],
+    planNote:"上記は目安です。実際は機能範囲・データ量・導入時期で見積もり、追加要望は必ず先に見積もり・確認します。",
+    processSub:"相談から稼働まで、4ステップで透明に進めます。",
+    stepTitles:["無料相談","仕様と見積もり","開発と試用","検収と稼働"],
+    stepTexts:["電話・LINE・Emailで要望を伺い、実現可否をまず確認します。","仕様・時期・金額を整理し、確認後に契約します。","段階的にテスト環境へ納品し、見ながら調整します。","7日間の検収期間後、本番稼働と引き継ぎを行います。"],
+    faqSub:"料金・期間・支払い・検収・保守・データセキュリティ。載っていないことは無料相談へ。",
+    contactTitle:"無料相談・自動化したい業務はありませんか？まず話しましょう、無料です。",
+    leadTitle:"📝 オンライン相談フォーム",
+    leadSub:"送信すると相談内容が保存され、入力済みのGmailが開きます。「送信」を押して n1693131@gmail.com へお送りください。静的ページでは無断で自動送信できないため、1回だけ送信操作が必要です。内容は管理者のみ閲覧できます。",
+    leadName:"氏名／会社名 *",leadContact:"連絡先（電話／Email／LINE）*",leadCategory:"ご希望の分野 *",leadBudget:"予算目安",leadTimeline:"希望時期",leadDesc:"ご要望 *（10文字以上）",leadSubmit:"送信してGmailを開く",
+    svcSearch:"18分野を検索（例：バルーン、MES、レポート、翻訳）…",svcAll:"全18分野",svcCore:"⭐ 中核4分野",svcExtended:"🧩 拡張14分野",
+    svcCount:(a,b)=>`${a} / ${b} 分野を表示`,svcLangNote:"注：下記の18分野の詳細説明は繁体字中国語です。検索またはお問い合わせで日本語概要をご案内します。",
+    caseProblem:"課題",caseApproach:"対策",caseBenefit:"効果",openSystem:"システムを開く",similar:"似たものを作る",projectInquiry:"相談する",
+    allSystems:n=>`全 ${n} 件`,catalogSearch:"システム名・キーワード検索…",catalogCount:(a,b)=>`${a} / ${b} システムを表示`,catalogEmpty:"該当するシステムがありません。キーワードを変えるか、カスタム開発をご相談ください。",
+    mcta:"無料相談"
+  }
+};
+function t(key, a, b){
+  const dict = I18N[currentLang] || I18N.zh;
+  const v = (key in dict) ? dict[key] : I18N.zh[key];
+  return typeof v === "function" ? v(a,b) : (v ?? key);
+}
+function setLanguage(lang){
+  currentLang = ["zh","en","ja"].includes(lang) ? lang : "zh";
+  try{ localStorage.setItem("fincode_lang", currentLang); }catch(_){}
+  const sel = byId("lang-select"); if(sel) sel.value = currentLang;
+  document.documentElement.lang = currentLang==="zh" ? "zh-Hant" : currentLang;
+  renderAll();
+}
+function applyLanguage(rerenderDynamic){
+  try{
+    const d = I18N[currentLang] || I18N.zh;
+    document.querySelectorAll("[data-sec]").forEach(btn=>{
+      const k = btn.getAttribute("data-sec");
+      if(d.nav[k]) btn.textContent = d.nav[k];
+    });
+    const set=(sel,val,html)=>{const e=document.querySelector(sel); if(e){ if(html)e.innerHTML=val; else e.textContent=val; }};
+    const setAll=(sel,vals)=>{document.querySelectorAll(sel).forEach((e,i)=>{ if(vals[i]!=null)e.textContent=vals[i]; });};
+    set(".hero .badge",d.heroBadge); set(".hero h1",d.heroTitle,true);
+    const leads=document.querySelectorAll(".hero .lead");
+    if(leads[0])leads[0].textContent=d.heroLead1; if(leads[1])leads[1].textContent=d.heroLead2;
+    const heroBtns=document.querySelectorAll(".hero-cta .btn");
+    [d.heroCta1,d.heroCta2,d.heroCta3].forEach((v,i)=>{if(heroBtns[i])heroBtns[i].textContent=v;});
+    set(".hero-note",d.heroNote);
+    set("#sec-services .sec-head h2",d.secServices); set("#sec-cases .sec-head h2",d.secCases);
+    set("#sec-catalog .sec-head h2",d.secCatalog); set("#sec-pricing .sec-head h2",d.secPricing);
+    set("#sec-pricing .sec-head p",d.pricingSub); set("#sec-process .sec-head h2",d.secProcess);
+    set("#sec-process .sec-head p",d.processSub); set("#faq-title",d.secFaq); set("#faq-sub",d.faqSub);
+    set("#sec-card .sec-head h2",d.secCard); set("#sec-contact .contact > h2",d.contactTitle);
+    setAll("#sec-pricing .plan > h3",d.planTitles); setAll("#sec-pricing .plan .for",d.planFors);
+    document.querySelectorAll("#sec-pricing .plan .price").forEach((e,i)=>{
+      if(d.planPrices[i]) e.innerHTML = escapeHtml(d.planPrices[i]) + " <small>" + escapeHtml(d.planPriceSmall[i]||"") + "</small>";
+    });
+    setAll("#sec-pricing .plan .btn",d.planBtns); set(".plan-note",d.planNote);
+    setAll("#sec-process .step h3",d.stepTitles); setAll("#sec-process .step p",d.stepTexts);
+    set("#lead-title",d.leadTitle); set("#lead-sub",d.leadSub);
+    set("#lead-label-name",d.leadName); set("#lead-label-contact",d.leadContact);
+    set("#lead-label-category",d.leadCategory); set("#lead-label-budget",d.leadBudget);
+    set("#lead-label-timeline",d.leadTimeline); set("#lead-label-desc",d.leadDesc);
+    set("#lead-submit",d.leadSubmit);
+    const svcSearch=byId("svc-search"); if(svcSearch){svcSearch.placeholder=d.svcSearch; svcSearch.setAttribute("aria-label",d.svcSearch);}
+    set("#svc-filter-all",d.svcAll); set("#svc-filter-core",d.svcCore); set("#svc-filter-extended",d.svcExtended);
+    const note=byId("svc-lang-note");
+    if(note){ note.textContent=d.svcLangNote||""; note.style.display=d.svcLangNote?"block":"none"; }
+    set("#mcta-consult",d.mcta);
+    const navFree=document.querySelector(".nav-actions .btn-primary"); if(navFree)navFree.textContent=d.freeConsult;
+    setText("admin-btn-label", isAdminUser ? d.adminLogout : d.adminLogin);
+    const planLists={
+      zh:[["Excel / 資料整理自動化","單頁工具或報表產生器","約 4 小時～3 天交付","交付後操作說明"],["需求訪談與規格確認","專屬網域＋雲端部署","帳號權限與資料庫","分期付款 30 / 40 / 30","7 天驗收期"],["功能擴充與流程調整","異常處理與備份檢查","新需求優先排程","遠端即時支援"]],
+      en:[["Excel / data cleanup automation","Single-page tool or report generator","Delivery in ~4 hours to 3 days","Operating instructions included"],["Requirements interview & spec","Custom domain + cloud deployment","Accounts, permissions & database","30 / 40 / 30 installment payments","7-day acceptance period"],["Feature expansion & process changes","Incident handling & backup checks","Priority scheduling for new needs","Remote support"]],
+      ja:[["Excel／データ整理の自動化","1ページツール／レポート生成","約4時間〜3日で納品","操作説明付き"],["要件ヒアリングと仕様確認","専用ドメイン＋クラウド配置","アカウント権限とデータベース","30 / 40 / 30 分割払い","7日間の検収期間"],["機能拡張と業務調整","障害対応とバックアップ確認","新規要望の優先対応","リモート支援"]]
+    }[currentLang];
+    document.querySelectorAll("#sec-pricing .plan").forEach((plan,i)=>{
+      plan.querySelectorAll("li").forEach((li,j)=>{ if(planLists[i]&&planLists[i][j])li.textContent=planLists[i][j]; });
+    });
+    const optTexts={
+      "lead-budget":{zh:["尚未確定，先諮詢","NT$5,000 以下","NT$5,000–30,000","NT$30,000–100,000","NT$100,000–300,000","NT$300,000 以上"],en:["Not sure yet","Under NT$5,000","NT$5,000–30,000","NT$30,000–100,000","NT$100,000–300,000","Over NT$300,000"],ja:["未定・まず相談","NT$5,000以下","NT$5,000–30,000","NT$30,000–100,000","NT$100,000–300,000","NT$300,000以上"]},
+      "lead-timeline":{zh:["尚未確定","越快越好","1 個月內","1–3 個月","3 個月以上／規劃中"],en:["Not sure yet","ASAP","Within 1 month","1–3 months","Over 3 months / planning"],ja:["未定","できるだけ早く","1か月以内","1–3か月","3か月以上／計画中"]}
+    };
+    Object.entries(optTexts).forEach(([id,byLang])=>{
+      const selEl=byId(id); if(!selEl)return;
+      Array.from(selEl.options||[]).forEach((op,i)=>{ if(byLang[currentLang][i])op.textContent=byLang[currentLang][i]; });
+    });
+    filterServices();
+  }catch(err){ console.warn("applyLanguage skipped:",err); }
+}
+
+// Services 18-category search / core-extended filter
+function initServiceCards(){
+  const grid=byId("svc-grid"); if(!grid||grid.dataset.ready)return;
+  grid.dataset.ready="1";
+  let group="core";
+  Array.from(grid.children).forEach(el=>{
+    if(el.classList.contains("svc-group")){
+      group = el.textContent.includes("延伸") ? "extended" : "core";
+      el.dataset.svcGroupHead=group;
+    }else if(el.classList.contains("svc-card")){
+      el.dataset.svcGroup=group;
+      el.dataset.svcSearch=(el.textContent||"").toLowerCase();
+    }
+  });
+}
+function setSvcFilter(group){
+  svcFilterGroup=["all","core","extended"].includes(group)?group:"all";
+  ["all","core","extended"].forEach(k=>byId("svc-filter-"+k)?.classList.toggle("on",k===svcFilterGroup));
+  filterServices();
+}
+function filterServices(){
+  const grid=byId("svc-grid"); if(!grid)return;
+  initServiceCards();
+  const q=(byId("svc-search")?.value||"").trim().toLowerCase();
+  let shown=0,total=0; const groupShown={core:0,extended:0};
+  grid.querySelectorAll(".svc-card").forEach(card=>{
+    total++;
+    const ok=(svcFilterGroup==="all"||card.dataset.svcGroup===svcFilterGroup)&&(!q||(card.dataset.svcSearch||"").includes(q));
+    card.style.display=ok?"":"none";
+    if(ok){shown++;groupShown[card.dataset.svcGroup]++;}
+  });
+  grid.querySelectorAll("[data-svc-group-head]").forEach(h=>{
+    h.style.display=groupShown[h.dataset.svcGroupHead]?"":"none";
+  });
+  setText("svc-count",t("svcCount",shown,total));
+}
+
+// Leads: public create-only + prefilled Gmail (static page cannot send email silently)
+function leadEmailComposeUrl(data, kind){
+  const catLabel=LEAD_CATEGORIES[data.category]||data.category;
+  const subject=(kind==="faq"?"[Fincode FAQ 問題] ":"[Fincode 洽談] ")+catLabel+" - "+data.nameCompany;
+  const body=[
+    "您好，我想洽談／提問：","",
+    "姓名／公司："+data.nameCompany,
+    "聯絡方式："+data.contact,
+    "需求類別："+catLabel,
+    "預算區間："+data.budget,
+    "希望時程："+data.timeline,
+    "","需求／問題說明：",data.description,"",
+    "（由 fincodetech.com 表單送出）"
+  ].join("\n");
+  return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(INQUIRY_EMAIL)
+    +"&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+function leadMailtoUrl(data, kind){
+  const catLabel=LEAD_CATEGORIES[data.category]||data.category;
+  const subject=(kind==="faq"?"[Fincode FAQ 問題] ":"[Fincode 洽談] ")+catLabel+" - "+data.nameCompany;
+  const body="姓名／公司："+data.nameCompany+"\n聯絡方式："+data.contact+"\n需求類別："+catLabel
+    +"\n預算區間："+data.budget+"\n希望時程："+data.timeline+"\n\n需求／問題說明：\n"+data.description;
+  return "mailto:"+INQUIRY_EMAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+async function waitForFirebaseDb(ms){
+  const start=Date.now();
+  while(Date.now()-start<(ms||5000)){
+    if(window.db&&window.dbRef&&window.dbPush&&window.dbSet)return true;
+    await new Promise(r=>setTimeout(r,150));
+  }
+  return Boolean(window.db&&window.dbRef&&window.dbPush&&window.dbSet);
+}
+async function submitLead(data, kind, statusEl){
+  const gmailUrl=leadEmailComposeUrl(data,kind);
+  const mailtoUrl=leadMailtoUrl(data,kind);
+  let saved=false, saveErr=null;
+  try{
+    if(await waitForFirebaseDb(5000)){
+      const payload={...data,status:"new",
+        createdAt:(window.dbServerTimestamp?window.dbServerTimestamp():Date.now())};
+      await window.dbSet(window.dbPush(window.dbRef(window.db,LEADS_NODE)),payload);
+      saved=true;
+    }else{ saveErr=new Error("firebase-not-ready"); }
+  }catch(err){ saveErr=err; console.warn("Lead save failed:",err); }
+  const opened=window.open(gmailUrl,"_blank","noopener");
+  if(statusEl){
+    statusEl.innerHTML=(saved
+      ?"✅ 已存入線索清單。"
+      :"⚠️ 線索儲存失敗（資料庫規則可能尚未部署）。")
+      +"請在開啟的 Gmail 按「傳送」寄到 "+escapeHtml(INQUIRY_EMAIL)+"，我收到 email 才算通知完成（靜態頁面無法自動寄信）。"
+      +(opened?"":' 若 Gmail 沒自動開啟，請點 <a href="'+escapeAttr(gmailUrl)+'" target="_blank" rel="noopener noreferrer">開啟預填 Gmail</a> 或 <a href="'+escapeAttr(mailtoUrl)+'">用郵件 App 寄出</a>。');
+  }
+  return saved;
+}
+async function handleLeadSubmit(e){
+  e.preventDefault();
+  const statusEl=byId("lead-status");
+  if((byId("lead-website")?.value||"").trim()){ // honeypot: silently pretend success
+    if(statusEl)statusEl.textContent="✅ 已收到，謝謝。"; return;
+  }
+  const data={
+    nameCompany:(byId("lead-name")?.value||"").trim().slice(0,80),
+    contact:(byId("lead-contact")?.value||"").trim().slice(0,120),
+    category:byId("lead-category")?.value||"other",
+    budget:byId("lead-budget")?.value||"unknown",
+    timeline:byId("lead-timeline")?.value||"unknown",
+    description:(byId("lead-desc")?.value||"").trim().slice(0,2000)
+  };
+  if(!data.nameCompany||data.contact.length<3||!LEAD_CATEGORIES[data.category]||data.description.length<10){
+    if(statusEl)statusEl.textContent="請填姓名／公司、聯絡方式、需求類別，需求說明至少 10 字。"; return;
+  }
+  const btn=byId("lead-submit"); if(btn)btn.disabled=true;
+  if(statusEl)statusEl.textContent="送出中…";
+  try{ await submitLead(data,"lead",statusEl); byId("lead-form")?.reset(); }
+  finally{ if(btn)btn.disabled=false; }
+}
+async function handleFaqAskSubmit(e){
+  e.preventDefault();
+  const statusEl=byId("faq-ask-status");
+  if((byId("faq-website")?.value||"").trim()){
+    if(statusEl)statusEl.textContent="✅ 已收到，謝謝。"; return;
+  }
+  const data={
+    nameCompany:(byId("faq-name")?.value||"").trim().slice(0,80),
+    contact:(byId("faq-contact")?.value||"").trim().slice(0,120),
+    category:"other",budget:"unknown",timeline:"unknown",
+    description:(byId("faq-question")?.value||"").trim().slice(0,2000)
+  };
+  if(!data.nameCompany||data.contact.length<3||data.description.length<5){
+    if(statusEl)statusEl.textContent="請填姓名／公司、聯絡方式，問題至少 5 字。"; return;
+  }
+  const btn=byId("faq-ask-submit"); if(btn)btn.disabled=true;
+  if(statusEl)statusEl.textContent="送出中…";
+  try{ await submitLead(data,"faq",statusEl); byId("faq-ask-form")?.reset(); }
+  finally{ if(btn)btn.disabled=false; }
+}
+
+// Admin lead list
+function toggleAdminLeads(){
+  if(!isAdminUser)return;
+  leadsOpen=!leadsOpen;
+  byId("admin-leads")?.classList.toggle("open",leadsOpen);
+  if(leadsOpen){ renderAdminLeads(); byId("admin-leads")?.scrollIntoView({behavior:"smooth",block:"start"}); }
+}
+function stopAdminLeadsListener(){
+  if(typeof leadsUnsubscribe==="function"){try{leadsUnsubscribe();}catch(_){}}
+  leadsUnsubscribe=null; leadsData=null; leadsOpen=false;
+  byId("admin-leads")?.classList.remove("open");
+  const list=byId("leads-list"); if(list)list.innerHTML="";
+  setText("leads-count-badge","");
+}
+function syncAdminLeadsListener(){
+  if(!isAdminUser){ if(leadsUnsubscribe)stopAdminLeadsListener(); return; }
+  if(leadsUnsubscribe)return;
+  if(!window.db||!window.dbRef||!window.dbOnValue)return;
+  try{
+    leadsUnsubscribe=window.dbOnValue(window.dbRef(window.db,LEADS_NODE),
+      snap=>{
+        leadsData=(snap&&typeof snap.val==="function"&&snap.val())||{};
+        const items=Object.values(leadsData);
+        const fresh=items.filter(x=>x&&x.status!=="contacted").length;
+        setText("leads-count-badge",items.length?`（${items.length}，未聯絡 ${fresh}）`:"");
+        if(leadsOpen)renderAdminLeads();
+      },
+      err=>{
+        console.warn("Leads read failed:",err);
+        leadsUnsubscribe=null;
+        setText("leads-status","📥 線索讀取失敗：請確認已在 Firebase 貼上 leads 資料庫規則並發布（見規則說明檔）。");
+      });
+  }catch(err){ console.warn("Leads listener error:",err); leadsUnsubscribe=null; }
+}
+function renderAdminLeads(){
+  const list=byId("leads-list"); if(!list||!isAdminUser)return;
+  const entries=Object.entries(leadsData||{})
+    .map(([id,v])=>({id,...(v||{})}))
+    .sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+  setText("leads-status",entries.length?`共 ${entries.length} 筆線索（新到舊）`:"目前沒有線索。表單送出後會出現在這裡（需先部署 leads 規則）。");
+  list.innerHTML=entries.map(x=>{
+    const when=x.createdAt?new Date(Number(x.createdAt)).toLocaleString("zh-TW",{timeZone:"Asia/Taipei"}):"";
+    const contacted=x.status==="contacted";
+    return `<article class="lead-card ${contacted?"contacted":""}">
+      <h4>${escapeHtml(x.nameCompany||"")} <small>${contacted?"✅ 已聯絡":"🆕 未聯絡"}</small></h4>
+      <p>聯絡：${escapeHtml(x.contact||"")}｜類別：${escapeHtml(LEAD_CATEGORIES[x.category]||x.category||"")}｜預算：${escapeHtml(x.budget||"")}｜時程：${escapeHtml(x.timeline||"")}｜${escapeHtml(when)}</p>
+      <p>${escapeHtml(x.description||"")}</p>
+      <div class="lead-actions">
+        <button type="button" class="btn btn-blue btn-sm" onclick="toggleLeadContacted('${escapeAttr(x.id)}',${contacted?"false":"true"})">${contacted?"改回未聯絡":"標記已聯絡"}</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="deleteLead('${escapeAttr(x.id)}')">刪除</button>
+      </div></article>`;
+  }).join("");
+}
+async function toggleLeadContacted(id, contacted){
+  if(!isAdminUser||!window.db||!window.dbRef||!window.dbUpdate)return;
+  try{ await window.dbUpdate(window.dbRef(window.db,LEADS_NODE+"/"+id),{status:contacted?"contacted":"new"}); }
+  catch(err){ console.warn("Lead update failed:",err); showToast("更新失敗，請確認 leads 規則已部署"); }
+}
+async function deleteLead(id){
+  if(!isAdminUser||!window.db||!window.dbRef||!window.dbRemove)return;
+  if(!window.confirm("確定刪除這筆線索？刪除後無法復原。"))return;
+  try{ await window.dbRemove(window.dbRef(window.db,LEADS_NODE+"/"+id)); showToast("已刪除線索"); }
+  catch(err){ console.warn("Lead delete failed:",err); showToast("刪除失敗，請確認 leads 規則已部署"); }
+}
+
+// Admin report CSV export (daily detail + KPI)
+function exportAdminCsv(){
+  if(!isAdminUser)return;
+  const val=analyticsData||{};
+  const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[];
+  rows.push(["Fincode 瀏覽報表匯出",taipeiDateKey()]);
+  rows.push(["KPI","數值"]);
+  rows.push(["總瀏覽次數",num(val.totalViews)]);
+  rows.push(["總不重複訪客",num(val.uniqueVisitors)]);
+  rows.push(["專案點擊總數",num(val.totalProjectClicks)]);
+  rows.push(["聯絡點擊總數",num(val.totalContactClicks)]);
+  rows.push(["平均停留秒數",num(val.dwellSessions)?Math.round(num(val.totalDwellSeconds)/num(val.dwellSessions)):""]);
+  rows.push(["最長停留秒數",num(val.maxDwellSeconds)]);
+  rows.push(["最短停留秒數",num(val.minDwellSeconds)]);
+  rows.push([]);
+  rows.push(["日期","瀏覽","不重複訪客","專案點擊","聯絡點擊","停留總秒數","有效停留次數","平均停留秒數","最長停留秒數","最短停留秒數"]);
+  Object.keys(val.daily||{}).sort().forEach(k=>{
+    const d=val.daily[k]||{};
+    rows.push([k,num(d.views),num(d.uniqueVisitors),num(d.projectClicks),num(d.contactClicks),
+      num(d.dwellSeconds),num(d.dwellSessions),
+      num(d.dwellSessions)?Math.round(num(d.dwellSeconds)/num(d.dwellSessions)):"",
+      num(d.maxDwellSeconds),num(d.minDwellSeconds)]);
+  });
+  const csv="\ufeff"+rows.map(r=>r.map(esc).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="fincode-analytics-"+taipeiDateKey()+".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("已匯出瀏覽報表 CSV");
+}
+
+let enhancementsReady=false;
+function initEnhancements(){
+  if(enhancementsReady)return;
+  enhancementsReady=true;
+  try{
+    const saved=localStorage.getItem("fincode_lang");
+    if(saved&&["zh","en","ja"].includes(saved))currentLang=saved;
+  }catch(_){}
+  document.documentElement.lang=currentLang==="zh"?"zh-Hant":currentLang;
+  const sel=byId("lang-select"); if(sel)sel.value=currentLang;
+  initServiceCards();
+  byId("lead-form")?.addEventListener("submit",handleLeadSubmit);
+  byId("faq-ask-form")?.addEventListener("submit",handleFaqAskSubmit);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -2333,35 +3803,47 @@ document.addEventListener("DOMContentLoaded", () => {
       handleLogoLoad(logoImg);
     }
 
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeAuthModal(); closeQrModal(); closeMobileDrawer(); }
+    });
+
     const loginForm = byId("admin-login-form");
     if (loginForm) {
-      loginForm.addEventListener("submit", (e) => {
+      loginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = (byId("admin-email")?.value || "").trim();
         const pass = byId("admin-password")?.value || "";
 
-        const done = () => {
+        if (email !== ADMIN_EMAIL) {
+          setText("auth-error", "此帳號不是管理者，無法登入後台。");
+          if (window.auth && window.signOut) window.signOut(window.auth).catch(() => {});
+          return;
+        }
+
+        if (!window.auth || !window.signInWithEmailAndPassword) {
+          setText("auth-error", "登入服務尚未載入完成，請稍後再試。");
+          return;
+        }
+
+        try {
+          const credential = await window.signInWithEmailAndPassword(window.auth, email, pass);
+          const signedInEmail = credential?.user?.email || "";
+          if (signedInEmail !== ADMIN_EMAIL) {
+            isAdminUser = false;
+            if (window.signOut) await window.signOut(window.auth).catch(() => {});
+            setText("auth-error", "此帳號不是管理者，已自動登出。");
+            renderAll();
+            return;
+          }
           setText("auth-error", "");
           isAdminUser = true;
           if (byId("admin-password")) byId("admin-password").value = "";
           closeAuthModal();
           renderAll();
-        };
-
-        if (window.auth && window.signInWithEmailAndPassword) {
-          window.signInWithEmailAndPassword(window.auth, email, pass)
-            .then(done)
-            .catch(() => {
-              if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-                done();
-              } else {
-                setText("auth-error", "登入失敗，請確認管理者帳號與密碼。");
-              }
-            });
-        } else if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-          done();
-        } else {
+        } catch (_) {
+          isAdminUser = false;
           setText("auth-error", "登入失敗，請確認管理者帳號與密碼。");
+          renderAll();
         }
       });
     }
@@ -2371,14 +3853,29 @@ document.addEventListener("DOMContentLoaded", () => {
         clearInterval(waiter);
         try {
           window.onAuthStateChanged(window.auth, (user) => {
-            if (user) isAdminUser = true;
+            authStateKnown = true;
+            if (user && user.email !== ADMIN_EMAIL) {
+              isAdminUser = false;
+              setText("auth-error", "此帳號不是管理者，已自動登出。");
+              showToast("此帳號不是管理者，已自動登出。");
+              if (window.signOut) window.signOut(window.auth).catch(() => {});
+              renderAll();
+              return;
+            }
+            isAdminUser = Boolean(user && user.email === ADMIN_EMAIL);
             renderAll();
           });
           window.dbOnValue(window.dbRef(window.db, DB_NODE), (snap) => {
             const val = snap && typeof snap.val === "function" ? snap.val() : null;
             if (val && Array.isArray(val.projects) && val.projects.length > 0) {
-              projectItems = val.projects.map(p => ({ ...p, hidden: Boolean(p.hidden) }));
-              renderAll();
+              const demoOnly = INITIAL_PROJECTS.map(base => {
+                const saved = val.projects.find(p => p.id === base.id);
+                return { ...base, title: (saved && saved.title) || base.title, url: base.url, category: base.category, hidden: false };
+              });
+              if (demoOnly.length > 0) {
+                projectItems = demoOnly;
+                renderAll();
+              }
             }
           });
         } catch (err) {
@@ -2388,6 +3885,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 150);
 
     setTimeout(() => clearInterval(waiter), 8000);
+    scheduleVisitorCount();
+    initEnhancements();
     renderAll();
   } catch (err) {
     console.warn("DOMContentLoaded error:", err);
@@ -2400,6 +3899,7 @@ window.addEventListener("resize", () => {
   }
 });
 
+initEnhancements();
 renderAll();
 </script>
 </body>
