@@ -66,6 +66,25 @@
       z-index: 20;
       transition: transform 0.08s ease, background-color 0.15s;
     }
+    .balloon-marker.is-sub {
+      width: 25px;
+      height: 25px;
+      border-color: #7c3aed;
+      color: #6d28d9;
+      font-size: 9.5px;
+      box-shadow: 0 2px 5px rgba(124, 58, 237, 0.30);
+    }
+    .balloon-mode-btn.active {
+      background-color: #dc2626 !important;
+      border-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+    .balloon-mode-btn[data-mode="sub"].active {
+      background-color: #7c3aed !important;
+      border-color: #7c3aed !important;
+    }
+    #pdf-render-canvas { image-rendering: auto; }
+    .pdf-page-nav button:disabled { opacity: .38; cursor: not-allowed; }
     .balloon-marker:hover {
       background-color: #fef2f2;
       transform: translate(-50%, -50%) scale(1.15);
@@ -375,6 +394,25 @@
             <span>全螢幕檢視</span>
           </button>
 
+          <div class="flex items-center rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="球標模式">
+            <button type="button" data-mode="main" onclick="setBalloonMode('main')" title="球標模式（快捷鍵 B）：點擊圖面新增主球標"
+              class="balloon-mode-btn js-mode-main active bg-white hover:bg-red-50 text-slate-700 px-3 py-2 text-xs font-bold transition">
+              <i class="fa-regular fa-circle text-red-600"></i> 球標 <kbd class="opacity-70">B</kbd>
+            </button>
+            <button type="button" data-mode="sub" onclick="setBalloonMode('sub')" title="子標模式（快捷鍵 S）：點擊圖面新增子標，如 3.1、3.2；再按 S 切回球標"
+              class="balloon-mode-btn js-mode-sub bg-white hover:bg-violet-50 text-slate-700 border-l border-slate-300 px-3 py-2 text-xs font-bold transition">
+              <i class="fa-regular fa-circle text-violet-600"></i> 子標 <kbd class="opacity-70">S</kbd>
+            </button>
+          </div>
+
+          <div class="pdf-page-nav flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-1.5 py-1" title="多頁 PDF 切換（PageUp / PageDown）">
+            <button type="button" id="pdf-prev-page" onclick="prevPdfPage()" class="px-2 py-1 text-slate-700 hover:bg-slate-100 rounded" aria-label="上一頁"><i class="fa-solid fa-chevron-left"></i></button>
+            <span class="text-xs font-semibold text-slate-600">第</span>
+            <select id="pdf-page-select" onchange="goToPdfPage(this.value)" class="text-xs font-bold border border-slate-300 rounded px-1 py-1 bg-white" aria-label="PDF 頁碼"><option value="1">1</option></select>
+            <span class="text-xs font-semibold text-slate-600">/ <span id="pdf-page-total">1</span> 頁</span>
+            <button type="button" id="pdf-next-page" onclick="nextPdfPage()" class="px-2 py-1 text-slate-700 hover:bg-slate-100 rounded" aria-label="下一頁"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+
           <button data-guest-lock onclick="clearAllBalloons()"
             class="bg-white hover:bg-red-50 text-red-600 border border-red-200 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
             <i class="fa-solid fa-trash-can"></i>
@@ -384,6 +422,7 @@
 
         <div class="flex flex-wrap items-center gap-2.5">
           <span id="pdf-filename-display" class="text-xs text-slate-500 font-medium">尚未匯入 PDF</span>
+          <span id="pdf-render-info" class="hidden text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full"></span>
           <span id="ocr-status-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800"></span>
           
           <button data-guest-lock onclick="exportBalloonedPdf()"
@@ -399,9 +438,11 @@
           <span><i class="fa-solid fa-circle-info mr-1"></i><strong>規則說明：</strong></span>
           <span>• <strong>匯入 PDF 時自動全螢幕且完整貼合左右兩側</strong>（無左右拉條）；<strong>只要掃描到數字即於右上角自動加入球標</strong>。</span>
           <span>• <strong>點擊圖面</strong>新增或點擊 <strong>×</strong> 刪除球標時，全部球標將<strong>自動重新依序編碼</strong>；<strong>雙擊球標</strong>可修改內容。</span>
+          <span>• <strong>B</strong> 球標、<strong>S</strong> 子標（再按 S 切回）；多頁 PDF 用頁碼或 <strong>PageUp/PageDown</strong> 切換，球標依頁保存。</span>
+          <span>• 圖面以 <strong>300 DPI 高解析度</strong>渲染（顯示自動縮放、不失真），匯出為 PNG 無損多頁 PDF。</span>
         </div>
         <div class="font-semibold text-red-600">
-          目前球標總數：<span id="balloon-total-text">0</span> 顆
+          球標（本頁/全部）：<span id="balloon-total-text">0/0</span> 顆
         </div>
       </div>
 
@@ -425,9 +466,21 @@
               <i class="fa-solid fa-arrows-left-right"></i>
               <span>重新貼合兩側</span>
             </button>
+            <div class="flex items-center rounded-lg border border-slate-600 overflow-hidden" role="group" aria-label="球標模式">
+              <button type="button" data-mode="main" onclick="setBalloonMode('main')" title="球標模式（B）" class="balloon-mode-btn js-mode-main active bg-slate-700 text-white px-3 py-1.5 text-xs font-bold">球標 B</button>
+              <button type="button" data-mode="sub" onclick="setBalloonMode('sub')" title="子標模式（S，再按切回）" class="balloon-mode-btn js-mode-sub bg-slate-700 text-white border-l border-slate-600 px-3 py-1.5 text-xs font-bold">子標 S</button>
+            </div>
+            <div class="pdf-page-nav flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-700 px-1.5 py-1">
+              <button type="button" id="fs-pdf-prev-page" onclick="prevPdfPage()" class="px-2 py-0.5 hover:bg-slate-600 rounded" aria-label="上一頁"><i class="fa-solid fa-chevron-left"></i></button>
+              <span class="text-xs font-semibold">第</span>
+              <select id="fs-pdf-page-select" onchange="goToPdfPage(this.value)" class="text-xs font-bold text-slate-800 border border-slate-500 rounded px-1 py-0.5 bg-white" aria-label="PDF 頁碼"><option value="1">1</option></select>
+              <span class="text-xs font-semibold">/ <span id="fs-pdf-page-total">1</span> 頁</span>
+              <button type="button" id="fs-pdf-next-page" onclick="nextPdfPage()" class="px-2 py-0.5 hover:bg-slate-600 rounded" aria-label="下一頁"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
             <span class="text-xs text-red-300 font-semibold ml-2">
-              球標總數：<span id="fs-balloon-total">0</span> 顆
+              球標（本頁/全部）：<span id="fs-balloon-total">0/0</span> 顆
             </span>
+            <span id="fs-ocr-status-badge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800"></span>
           </div>
           <div class="flex items-center gap-2">
             <button data-guest-lock onclick="exportBalloonedPdf()"
@@ -731,8 +784,15 @@
 
     let pdfDoc = null;
     let currentPdfPage = null;
+    let pdfPageNum = 1;
+    let pdfNumPages = 1;
     let pdfFileName = "";
     let detectedTextItems = [];
+    const detectedTextByPage = new Map();
+    let balloonMode = "main"; // main=球標 / sub=子標（快捷鍵 B / S）
+    let pdfRenderSeq = 0;
+    let pdfRenderTask = null;
+    let pdfRenderInfo = { dpi: 0, width: 0, height: 0, displayWidth: 0, displayHeight: 0 };
     let balloons = [];
     let reportRows = [];
     let editingBalloonIndex = null;
@@ -783,6 +843,8 @@
     function showGuestLockPrompt() {
       const toast = document.getElementById("guest-lock-toast");
       if (!toast) return;
+      const span = toast.querySelector("span");
+      if (span) span.textContent = "登入後使用完整功能";
       toast.classList.remove("hidden");
       clearTimeout(guestLockToastTimer);
       guestLockToastTimer = setTimeout(() => toast.classList.add("hidden"), 2600);
@@ -804,6 +866,123 @@
       }
     }, true);
 
+
+    // ==================== 球標資料正規化（頁碼 / 主標 / 子標） ====================
+    function normalizeBalloons(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((b, i) => {
+        const label = String(b?.label ?? (i + 1));
+        const kind = b?.kind === "sub" || b?.kind === "main"
+          ? b.kind
+          : (label.includes(".") ? "sub" : "main");
+        const id = b?.id || `b_legacy_${i}_${Math.random().toString(36).slice(2, 7)}`;
+        let groupId = b?.groupId || "";
+        if (!groupId) {
+          groupId = kind === "sub"
+            ? (label.includes(".") ? `legacy-group-${label.split(".")[0]}` : id)
+            : id;
+        }
+        return {
+          ...b,
+          id,
+          label,
+          kind,
+          groupId,
+          page: Math.max(1, parseInt(b?.page, 10) || 1),
+          xPct: Number(b?.xPct) || 50,
+          yPct: Number(b?.yPct) || 50,
+          specText: b?.specText ?? ""
+        };
+      });
+    }
+
+    function currentPageBalloons() {
+      return balloons.filter((b) => (b.page || 1) === pdfPageNum);
+    }
+
+    function updateBalloonTotals() {
+      const text = `${currentPageBalloons().length}/${balloons.length}`;
+      const a = document.getElementById("balloon-total-text");
+      const b = document.getElementById("fs-balloon-total");
+      const c = document.getElementById("badge-count");
+      if (a) a.textContent = text;
+      if (b) b.textContent = text;
+      if (c) c.textContent = balloons.length;
+    }
+
+    function updatePdfPageUi() {
+      const total = Math.max(1, pdfNumPages || 1);
+      pdfPageNum = Math.min(total, Math.max(1, pdfPageNum || 1));
+      [["pdf-page-select", "pdf-page-total", "pdf-prev-page", "pdf-next-page"],
+       ["fs-pdf-page-select", "fs-pdf-page-total", "fs-pdf-prev-page", "fs-pdf-next-page"]]
+      .forEach(([selId, totalId, prevId, nextId]) => {
+        const sel = document.getElementById(selId);
+        const totalEl = document.getElementById(totalId);
+        const prev = document.getElementById(prevId);
+        const next = document.getElementById(nextId);
+        if (sel && sel.options.length !== total) {
+          sel.innerHTML = "";
+          for (let i = 1; i <= total; i++) {
+            const opt = document.createElement("option");
+            opt.value = String(i);
+            opt.textContent = String(i);
+            sel.appendChild(opt);
+          }
+        }
+        if (sel) { sel.value = String(pdfPageNum); sel.disabled = !pdfDoc || total <= 1; }
+        if (totalEl) totalEl.textContent = String(total);
+        if (prev) prev.disabled = !pdfDoc || pdfPageNum <= 1;
+        if (next) next.disabled = !pdfDoc || pdfPageNum >= total;
+      });
+      updateBalloonTotals();
+    }
+
+    let modeToastTimer = null;
+    function showModeToast(text) {
+      const toast = document.getElementById("guest-lock-toast");
+      if (!toast) return;
+      const span = toast.querySelector("span");
+      if (span) span.textContent = text;
+      toast.classList.remove("hidden");
+      clearTimeout(modeToastTimer);
+      modeToastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        if (span) span.textContent = "登入後使用完整功能";
+      }, 1600);
+    }
+
+    function setOcrBadge(text, hideAfterMs = 0) {
+      ["ocr-status-badge", "fs-ocr-status-badge"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (text === null) { el.classList.add("hidden"); return; }
+        el.textContent = text;
+        el.classList.remove("hidden");
+        if (hideAfterMs > 0) setTimeout(() => el.classList.add("hidden"), hideAfterMs);
+      });
+    }
+
+    window.setBalloonMode = (mode, announce = true) => {
+      balloonMode = mode === "sub" ? "sub" : "main";
+      document.querySelectorAll(".balloon-mode-btn").forEach((btn) => {
+        const active = btn.dataset.mode === balloonMode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const overlay = document.getElementById("balloon-overlay");
+      if (overlay) {
+        overlay.style.cursor = balloonMode === "sub" ? "cell" : "crosshair";
+        overlay.title = balloonMode === "sub"
+          ? "子標模式（S）：點擊圖面新增子標，如 3.1、3.2"
+          : "球標模式（B）：點擊圖面新增主球標";
+      }
+      if (announce) {
+        showModeToast(balloonMode === "sub"
+          ? "子標模式：點擊圖面新增子標（S 切回球標）"
+          : "球標模式：點擊圖面新增主球標（S 切子標）");
+      }
+    };
+
     function guestSeedData() {
       const specs = [
         ["1", "Ø12.00", 30, 28, "hole", "CMM", ["12.001", "11.998", "12.003", "12.000", "11.999"]],
@@ -820,7 +999,8 @@
       return {
         pdfFileName: "DEMO-QC-001_示範工程圖.pdf",
         balloons: specs.map(([label, specText, xPct, yPct]) => ({
-          id: `guest_b_${label}`, label, xPct, yPct, specText
+          id: `guest_b_${label}`, label, xPct, yPct, specText,
+          page: 1, kind: "main", groupId: `guest_b_${label}`
         })),
         reportRows: specs.map(([label, spec, , , feature, equipment, meas]) => ({
           balloonId: `guest_b_${label}`,
@@ -867,7 +1047,8 @@
     function saveGuestToLocalStorage(nowStr) {
       try {
         localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify({
-          pdfFileName, balloons, reportRows, sheetMeta, sheetFooter, lastSaved: nowStr
+          pdfFileName, pdfPageNum: 1, pdfNumPages: 1,
+          balloons, reportRows, sheetMeta, sheetFooter, lastSaved: nowStr
         }));
       } catch (err) {
         console.warn("訪客本機儲存失敗:", err);
@@ -886,7 +1067,13 @@
         data = guestSeedData();
       }
       pdfFileName = data.pdfFileName || "DEMO-QC-001_示範工程圖.pdf";
-      balloons = data.balloons;
+      pdfDoc = null;
+      currentPdfPage = null;
+      pdfPageNum = 1;
+      pdfNumPages = 1;
+      detectedTextItems = [];
+      detectedTextByPage.clear();
+      balloons = normalizeBalloons(data.balloons);
       reportRows = data.reportRows;
       if (data.sheetMeta) sheetMeta = { ...sheetMeta, ...data.sheetMeta };
       if (data.sheetFooter) sheetFooter = { ...sheetFooter, ...data.sheetFooter };
@@ -895,6 +1082,8 @@
         document.getElementById("last-saved-time").textContent = `${data.lastSaved} (本機)`;
       }
       renderGuestDemoDrawing();
+      updatePdfPageUi();
+      window.setBalloonMode("main", false);
       renderSheetMeta();
       renderSheetFooter();
       renderBalloons();
@@ -904,9 +1093,13 @@
     // 訪客示範工程圖：以 canvas 繪製簡化圖面，讓範例球標可直接檢視/拖曳/雙擊編輯
     function renderGuestDemoDrawing() {
       const canvas = document.getElementById("pdf-render-canvas");
-      canvas.width = 1280;
-      canvas.height = 800;
+      // 2 倍 backing store，CSS 顯示 1280px，縮放不糊
+      canvas.width = 2560;
+      canvas.height = 1600;
+      canvas.style.width = "1280px";
+      canvas.style.height = "800px";
       const ctx = canvas.getContext("2d");
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, 1280, 800);
       ctx.strokeStyle = "#334155";
@@ -952,18 +1145,30 @@
       ctx.fillText("品號 DEMO-QC-001", 900, 712);
       ctx.fillText("版次 A ・ 比例 NTS", 900, 760);
       guestDemoCanvasActive = true;
+      const wrapper = document.getElementById("canvas-wrapper");
+      wrapper.style.width = "fit-content";
+      wrapper.style.height = "fit-content";
       document.getElementById("pdf-empty-state").classList.add("hidden");
       document.getElementById("canvas-wrapper").classList.remove("hidden");
     }
 
     function resetGuestDemoState() {
       guestDemoCanvasActive = false;
+      pdfDoc = null;
+      currentPdfPage = null;
+      pdfPageNum = 1;
+      pdfNumPages = 1;
+      detectedTextItems = [];
+      detectedTextByPage.clear();
       balloons = [];
       reportRows = [];
       pdfFileName = "";
       document.getElementById("pdf-filename-display").textContent = "尚未匯入 PDF";
       document.getElementById("canvas-wrapper").classList.add("hidden");
       document.getElementById("pdf-empty-state").classList.remove("hidden");
+      const info = document.getElementById("pdf-render-info");
+      if (info) info.classList.add("hidden");
+      updatePdfPageUi();
       renderBalloons();
       renderReportTable();
     }
@@ -992,7 +1197,7 @@
         floatingBar.classList.add("hidden");
         toggleBtn.innerHTML = '<i class="fa-solid fa-expand"></i><span>全螢幕檢視</span>';
       }
-      document.getElementById("fs-balloon-total").textContent = balloons.length;
+      updateBalloonTotals();
     }
 
     window.enterPdfFullscreen = async () => {
@@ -1017,31 +1222,115 @@
       }
     };
 
+    // 高 DPI 渲染：backing store 以 300 DPI 產生（受 canvas 上限保護），
+    // CSS 顯示寬度維持貼合版面，縮放/列印不失真。
+    const PDF_TARGET_DPI = 300;
+    const PDF_MAX_CANVAS_DIM = 8192;
+    const PDF_MAX_CANVAS_PIXELS = 42000000;
+    function computeRenderScale(baseViewport, minScale = 0) {
+      const target = PDF_TARGET_DPI / 72;
+      const capByDim = Math.min(
+        PDF_MAX_CANVAS_DIM / baseViewport.width,
+        PDF_MAX_CANVAS_DIM / baseViewport.height
+      );
+      const capByPixels = Math.sqrt(
+        PDF_MAX_CANVAS_PIXELS / (baseViewport.width * baseViewport.height)
+      );
+      return Math.max(0.1, Math.min(Math.max(target, minScale), capByDim, capByPixels));
+    }
+
     window.renderFittedPdfPage = async () => {
       if (!currentPdfPage) return;
+      const seq = ++pdfRenderSeq;
+      if (pdfRenderTask) {
+        try { pdfRenderTask.cancel(); } catch (_) {}
+        pdfRenderTask = null;
+      }
 
       const stage = document.getElementById("pdf-viewer-stage");
       const canvas = document.getElementById("pdf-render-canvas");
-      const context = canvas.getContext("2d");
+      const context = canvas.getContext("2d", { alpha: false });
 
-      // 取得可用寬度（扣除左右 padding 與捲軸空間），確保兩側完整顯示且不出現左右拉條
       const stageRect = stage.getBoundingClientRect();
       const horizontalPad = isPdfFullscreen ? 44 : 48;
       const availWidth = Math.max(320, (stageRect.width || window.innerWidth) - horizontalPad);
 
       const baseViewport = currentPdfPage.getViewport({ scale: 1 });
       const fitScale = availWidth / baseViewport.width;
-      const viewport = currentPdfPage.getViewport({ scale: fitScale });
+      const displayWidth = Math.floor(baseViewport.width * fitScale);
+      const displayHeight = Math.floor(baseViewport.height * fitScale);
 
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
+      const renderScale = computeRenderScale(
+        baseViewport,
+        fitScale * Math.min(3, window.devicePixelRatio || 1)
+      );
+      const viewport = currentPdfPage.getViewport({ scale: renderScale });
+
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      canvas.style.width = `${displayWidth}px`;
+      canvas.style.height = `${displayHeight}px`;
+      const wrapper = document.getElementById("canvas-wrapper");
+      wrapper.style.width = `${displayWidth}px`;
+      wrapper.style.height = `${displayHeight}px`;
+
+      pdfRenderInfo = {
+        dpi: Math.round(renderScale * 72),
+        width: canvas.width,
+        height: canvas.height,
+        displayWidth,
+        displayHeight
+      };
+      const info = document.getElementById("pdf-render-info");
+      if (info) {
+        info.textContent = `第 ${pdfPageNum}/${pdfNumPages} 頁・${pdfRenderInfo.dpi} DPI・${canvas.width}×${canvas.height}`;
+        info.classList.remove("hidden");
+      }
 
       document.getElementById("pdf-empty-state").classList.add("hidden");
-      document.getElementById("canvas-wrapper").classList.remove("hidden");
+      wrapper.classList.remove("hidden");
 
-      await currentPdfPage.render({ canvasContext: context, viewport }).promise;
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      pdfRenderTask = currentPdfPage.render({ canvasContext: context, viewport });
+      try {
+        await pdfRenderTask.promise;
+      } catch (err) {
+        if (err && err.name === "RenderingCancelledException") return;
+        throw err;
+      } finally {
+        if (seq === pdfRenderSeq) pdfRenderTask = null;
+      }
+      if (seq !== pdfRenderSeq) return;
+      updatePdfPageUi();
       renderBalloons();
     };
+
+    async function extractTextForPage(pageNum) {
+      if (detectedTextByPage.has(pageNum)) return detectedTextByPage.get(pageNum);
+      const page = await pdfDoc.getPage(pageNum);
+      const textContent = await page.getTextContent();
+      const viewport = page.getViewport({ scale: 1 });
+      const items = extractNumberTextItems(textContent, viewport);
+      detectedTextByPage.set(pageNum, items);
+      return items;
+    }
+
+    window.goToPdfPage = async (page) => {
+      if (!pdfDoc) { updatePdfPageUi(); return; }
+      const target = Math.min(pdfNumPages, Math.max(1, parseInt(page, 10) || 1));
+      if (target === pdfPageNum && currentPdfPage) { updatePdfPageUi(); return; }
+      detectedTextByPage.set(pdfPageNum, detectedTextItems);
+      pdfPageNum = target;
+      currentPdfPage = await pdfDoc.getPage(pdfPageNum);
+      updatePdfPageUi();
+      await window.renderFittedPdfPage();
+      detectedTextItems = await extractTextForPage(pdfPageNum);
+      renderBalloons();
+      saveToFirebase();
+    };
+    window.prevPdfPage = () => window.goToPdfPage(pdfPageNum - 1);
+    window.nextPdfPage = () => window.goToPdfPage(pdfPageNum + 1);
 
     let resizeTimer = null;
     window.addEventListener("resize", () => {
@@ -1211,6 +1500,8 @@
       const payload = {
         inspector: userRealName,
         pdfFileName: pdfFileName || "",
+        pdfPageNum,
+        pdfNumPages,
         balloons: balloons,
         reportRows: reportRows,
         sheetMeta: sheetMeta,
@@ -1247,7 +1538,7 @@
         if (data.sheetFooter) {
           sheetFooter = { ...sheetFooter, ...data.sheetFooter };
         }
-        balloons = Array.isArray(data.balloons) ? data.balloons : [];
+        balloons = normalizeBalloons(data.balloons);
         reportRows = Array.isArray(data.reportRows) ? data.reportRows : [];
         if (balloons.length > 0 && reportRows.length === 0) {
           syncBalloonsToReport();
@@ -1481,31 +1772,50 @@
       const file = event.target.files[0];
       if (!file) return;
 
+      const previousFileName = pdfFileName;
+      const isSameDrawing = previousFileName && previousFileName === file.name;
       pdfFileName = file.name;
       guestDemoCanvasActive = false;
       detectedTextItems = [];
+      detectedTextByPage.clear();
+      if (!isSameDrawing) {
+        // 新圖面：清除舊圖球標/報表，避免多頁資料混入；同檔名重匯入則保留已存球標
+        balloons = [];
+        reportRows = [];
+      } else {
+        balloons = normalizeBalloons(balloons);
+      }
       document.getElementById("pdf-filename-display").textContent = `已載入圖檔：${pdfFileName}`;
-      if (!sheetMeta.partNo) {
+      if (!sheetMeta.partNo || !isSameDrawing) {
         sheetMeta.partNo = pdfFileName.replace(/\.pdf$/i, "");
         renderSheetMeta();
       }
       document.getElementById("ocr-status-badge").classList.add("hidden");
 
-      const arrayBuffer = await file.arrayBuffer();
-      pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      currentPdfPage = await pdfDoc.getPage(1);
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        pdfNumPages = Math.max(1, pdfDoc.numPages || 1);
+        pdfPageNum = 1;
+        currentPdfPage = await pdfDoc.getPage(1);
+        // 球標頁碼超出新文件頁數者保留在報表，但不顯示於圖面；正規化後更新 UI
+        updatePdfPageUi();
 
-      // 1. 匯入 PDF 後自動改成全螢幕顯示，且不出現左右拉條
-      isPdfFullscreen = true;
-      syncFullscreenUi();
-      await new Promise((r) => requestAnimationFrame(r));
-      await window.renderFittedPdfPage();
+        isPdfFullscreen = true;
+        syncFullscreenUi();
+        await new Promise((r) => requestAnimationFrame(r));
+        await window.renderFittedPdfPage();
 
-      const textContent = await currentPdfPage.getTextContent();
-      const fitViewport = currentPdfPage.getViewport({ scale: 1 });
-      detectedTextItems = extractNumberTextItems(textContent, fitViewport);
-      event.target.value = "";
-      saveToFirebase();
+        detectedTextItems = await extractTextForPage(1);
+        renderBalloons();
+        renderReportTable();
+        saveToFirebase();
+      } catch (err) {
+        console.error("PDF 匯入失敗:", err);
+        alert(`PDF 匯入失敗：${err.message || err}`);
+      } finally {
+        event.target.value = "";
+      }
     };
 
     function extractNumberTextItems(textContent, viewport) {
@@ -1530,113 +1840,396 @@
           xPct,
           yPct,
           wPct: (width / viewport.width) * 100,
-          hPct: (fontHeight / viewport.height) * 100
+          hPct: (fontHeight / viewport.height) * 100,
+          confidence: 100,
+          source: "pdf-text"
         });
       }
 
       return mergeNumberItems(rawItems);
     }
 
-    async function buildHighResOcrCanvas() {
-      const page = await pdfDoc.getPage(1);
-      const ocrScale = 2.8;
-      const viewport = page.getViewport({ scale: ocrScale });
-
-      const offCanvas = document.createElement("canvas");
-      offCanvas.width = viewport.width;
-      offCanvas.height = viewport.height;
-      const ctx = offCanvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
-      await page.render({ canvasContext: ctx, viewport }).promise;
-
-      const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
-      const data = imgData.data;
-      for (let i = 0; i < data.length; i += 4) {
-        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        const val = gray < 195 ? 0 : 255;
-        data[i] = val;
-        data[i + 1] = val;
-        data[i + 2] = val;
-      }
-      ctx.putImageData(imgData, 0, 0);
-      return offCanvas;
+    // ==================== OCR 數字辨識強化 ====================
+    // 前處理（對比拉伸 + Otsu 二值化 + 銳化灰階）→ 白名單 →
+    // 全頁 + 2x2 分塊放大 + 左右旋轉（直式尺寸）多趟辨識 →
+    // 信心過濾 → 尺寸格式校正/評分 → 合併與去重。
+    function normalizeOcrText(raw) {
+      let str = String(raw || "").normalize("NFKC")
+        .replace(/[∅⌀ø]/g, "Ø")
+        .replace(/[＋]/g, "+").replace(/[－−–—]/g, "-")
+        .replace(/[×✕]/g, "x")
+        .replace(/(\d)\s*,\s*(\d)/g, "$1.$2")          // 歐式小數逗號
+        .replace(/(\d)\s+\.\s*(\d)/g, "$1.$2")          // 12 . 50
+        .replace(/(\d)\s*\.\s+(\d)/g, "$1.$2")
+        .replace(/([ØRrMm])\s+(?=\d)/g, "$1")           // Ø 12 / R 3 / M 8
+        .replace(/(\d)\s*[xX]\s*(?=[Ø\d])/g, "$1x ")    // 4 x Ø6.5
+        .replace(/\s+/g, " ")
+        .trim();
+      // 數字語境下的常見 OCR 混淆校正（只動含數字的 token）
+      str = str.split(" ").map((tok) => {
+        if (!/\d/.test(tok)) return tok;
+        if (!/^[0-9OoQlI|SsBbZzGg.,+\-xXØ/()°±:]+$/.test(tok)) return tok;
+        return tok
+          .replace(/[OoQ]/g, "0")
+          .replace(/[lI|]/g, "1")
+          .replace(/S(?=[\d.])|(?<=[\d.])S/g, "5")
+          .replace(/B(?=[\d.])|(?<=[\d.])B/g, "8")
+          .replace(/Z(?=[\d.])|(?<=[\d.])Z/g, "2")
+          .replace(/G(?=[\d.])|(?<=[\d.])G/g, "6");
+      }).join(" ");
+      return str.replace(/^[|,_'"`~]+|[|,_'"`~]+$/g, "").trim();
     }
 
-    async function runOcrOnCanvas() {
-      const badge = document.getElementById("ocr-status-badge");
-      badge.classList.remove("hidden");
-      badge.textContent = "準備高解析度圖面...";
+    function dimensionScore(str) {
+      const t = normalizeOcrText(str);
+      if (!/\d/.test(t)) return -100;
+      let score = 0;
+      if (/(?:^|\s)\d+(?:\.\d+)?(?:\s|$)/.test(t)) score += 30;
+      if (/\d+\.\d{1,4}/.test(t)) score += 35;                    // 小數尺寸
+      if (/Ø\s?\d/.test(t)) score += 35;                          // 孔徑
+      if (/\bR\s?\d/.test(t)) score += 25;                        // 圓角
+      if (/\bM\s?\d+(?:\.\d+)?(?:\s?x\s?\d+(?:\.\d+)?)?/i.test(t)) score += 35; // 螺紋
+      if (/^\d+\s?x\s/i.test(t)) score += 25;                     // 數量 x
+      if (/±\s?\d|\+[^ ]+\s*\/\s*-\d|\+\d+\.\d+\s+-\d+\.\d+/.test(t)) score += 30; // 公差
+      if (/\d\s?°/.test(t)) score += 25;                          // 角度
+      if (/\b(THRU|DEEP|TYP|REF|CSK|CBORE)\b/i.test(t)) score += 15;
+      if (/^\d+$/.test(t)) score += 10;
+      if (/[A-Za-z]{4,}/.test(t.replace(/THRU|DEEP|TYP|REF|CSK|CBORE/gi, ""))) score -= 25;
+      return score;
+    }
 
-      const highResCanvas = await buildHighResOcrCanvas();
-      const rawWords = [];
+    function ocrWordAccepted(str, confidence) {
+      const t = normalizeOcrText(str);
+      if (!t || !/\d/.test(t)) return false;
+      const conf = Number.isFinite(confidence) ? confidence : 0;
+      const score = dimensionScore(t);
+      if (score < 20) return false;
+      if (/^\d$/.test(t)) return conf >= 55;          // 單一數字易誤判，提高門檻
+      if (conf >= 38) return true;
+      if (conf >= 26 && score >= 60) return true;     // 格式很像尺寸者保留
+      if (conf >= 18 && score >= 85) return true;
+      return false;
+    }
 
-      const worker = await Tesseract.createWorker("eng", 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text" && typeof m.progress === "number") {
-            badge.textContent = `高解析度 OCR 辨識中 ${Math.round(m.progress * 100)}%...`;
-          }
-        }
-      });
+    function itemQuality(item) {
+      const conf = Number.isFinite(item.confidence) ? item.confidence : 50;
+      return conf + dimensionScore(item.str) * 0.7;
+    }
 
-      await worker.setParameters({
-        tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT
-      });
+    function bboxOf(item) {
+      return {
+        x0: item.xPct, x1: item.xPct + item.wPct,
+        y0: item.yPct - item.hPct, y1: item.yPct
+      };
+    }
+    function bboxIou(a, b) {
+      const A = bboxOf(a), B = bboxOf(b);
+      const ix = Math.max(0, Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0));
+      const iy = Math.max(0, Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0));
+      const inter = ix * iy;
+      const union = (A.x1 - A.x0) * (A.y1 - A.y0) + (B.x1 - B.x0) * (B.y1 - B.y0) - inter;
+      return union > 0 ? inter / union : 0;
+    }
 
-      const { data } = await worker.recognize(highResCanvas);
-      await worker.terminate();
-
-      if (data && Array.isArray(data.words)) {
-        for (const w of data.words) {
-          const str = (w.text || "").trim();
-          if (!str) continue;
-
-          const { x0, y0, x1, y1 } = w.bbox;
-          const xPct = (x0 / highResCanvas.width) * 100;
-          const yPct = (y1 / highResCanvas.height) * 100;
-          const wPct = ((x1 - x0) / highResCanvas.width) * 100;
-          const hPct = ((y1 - y0) / highResCanvas.height) * 100;
-
-          if (xPct < 0.5 || xPct > 99.5 || yPct < 0.5 || yPct > 99.5) continue;
-
-          rawWords.push({ str, xPct, yPct, wPct, hPct });
-        }
+    function dedupeNumberItems(items) {
+      const sorted = [...items].sort((a, b) => itemQuality(b) - itemQuality(a));
+      const kept = [];
+      for (const item of sorted) {
+        const dup = kept.some((k) => {
+          const cx = Math.abs((k.xPct + k.wPct / 2) - (item.xPct + item.wPct / 2));
+          const cy = Math.abs((k.yPct - k.hPct / 2) - (item.yPct - item.hPct / 2));
+          const sameDigits = normalizeOcrText(k.str).replace(/\D/g, "") ===
+            normalizeOcrText(item.str).replace(/\D/g, "");
+          const kDigits = normalizeOcrText(k.str).replace(/\D/g, "");
+          const iDigits = normalizeOcrText(item.str).replace(/\D/g, "");
+          const digitSubset = kDigits && iDigits &&
+            (kDigits.includes(iDigits) || iDigits.includes(kDigits));
+          const centerInside = cx < Math.max(k.wPct, item.wPct) / 2 &&
+            cy < Math.max(k.hPct, item.hPct);
+          return bboxIou(k, item) > 0.32 ||
+            (digitSubset && centerInside) ||
+            (sameDigits && cx < Math.max(1.2, k.wPct) && cy < Math.max(0.9, k.hPct * 1.6));
+        });
+        if (!dup) kept.push(item);
       }
+      return kept;
+    }
 
-      const filtered = mergeNumberItems(rawWords);
-      badge.textContent = `OCR 完成，掃描到 ${filtered.length} 個含數字項目`;
-      setTimeout(() => badge.classList.add("hidden"), 4500);
-      return filtered;
+    function shouldMergeTokens(prev, cur) {
+      const gap = cur.xPct - (prev.xPct + prev.wPct);
+      const h = Math.max(prev.hPct, cur.hPct, 0.35);
+      if (gap < -h * 0.6 || gap > Math.max(2.4, h * 4.2)) return false;
+      const a = normalizeOcrText(prev.str), b = normalizeOcrText(cur.str);
+      if (/[xXØRrMm±+\-./]$/.test(a)) return true;                    // 前綴/運算子待接
+      if (/^(THRU|DEEP|TYP|REF|CSK|CBORE|°|±)/i.test(b)) return true;
+      if (/^\.\d+$/.test(b) || /^\d+\.\d+$/.test(b) && /[ØRrMm]$/.test(a)) return true;
+      if (/^\d+$/.test(a) && /^x\b/i.test(b)) return true;
+      const combined = `${a} ${b}`;
+      // 合併後更像完整尺寸，且不是兩個獨立小數尺寸並排
+      const twoDecimals = /\d+\.\d+/.test(a) && /\d+\.\d+/.test(b) &&
+        !/±|\+|-/.test(b) && !/^\d+\s?x/i.test(a);
+      return !twoDecimals && dimensionScore(combined) > Math.max(dimensionScore(a), dimensionScore(b));
     }
 
     function mergeNumberItems(words) {
-      const sorted = [...words].sort((a, b) =>
-        Math.abs(a.yPct - b.yPct) < 0.85 ? a.xPct - b.xPct : a.yPct - b.yPct
+      const cleaned = (words || [])
+        .map((w) => ({ ...w, str: normalizeOcrText(w.str) }))
+        .filter((w) => w.str && /\d/.test(w.str) && dimensionScore(w.str) >= 20);
+      const sorted = cleaned.sort((a, b) =>
+        Math.abs(a.yPct - b.yPct) < Math.max(0.55, Math.max(a.hPct, b.hPct) * 0.8)
+          ? a.xPct - b.xPct
+          : a.yPct - b.yPct
       );
-
       const merged = [];
       for (const cur of sorted) {
         const prev = merged[merged.length - 1];
-        if (
-          prev &&
-          Math.abs(prev.yPct - cur.yPct) < 0.85 &&
-          cur.xPct - (prev.xPct + prev.wPct) < 2.2
-        ) {
-          prev.str = `${prev.str} ${cur.str}`.replace(/\s+/g, " ").trim();
+        const sameLine = prev &&
+          Math.abs(prev.yPct - cur.yPct) < Math.max(0.65, Math.max(prev.hPct, cur.hPct) * 0.9);
+        if (sameLine && shouldMergeTokens(prev, cur)) {
+          prev.str = normalizeOcrText(`${prev.str} ${cur.str}`);
           prev.wPct = (cur.xPct + cur.wPct) - prev.xPct;
           prev.hPct = Math.max(prev.hPct, cur.hPct);
+          prev.confidence = Math.min(prev.confidence ?? 100, cur.confidence ?? 100);
         } else {
           merged.push({ ...cur });
         }
       }
+      return dedupeNumberItems(merged);
+    }
 
-      return merged
-        .map((item) => ({
-          ...item,
-          str: item.str.replace(/[|,_'"`~]/g, "").trim()
-        }))
-        .filter((item) => item.str && /\d/.test(item.str));
+    async function renderPdfPageCanvas(pageNum, targetDpi = 320) {
+      const page = await pdfDoc.getPage(pageNum);
+      const base = page.getViewport({ scale: 1 });
+      const cap = Math.min(
+        PDF_MAX_CANVAS_DIM / base.width,
+        PDF_MAX_CANVAS_DIM / base.height,
+        Math.sqrt(PDF_MAX_CANVAS_PIXELS / (base.width * base.height))
+      );
+      const scale = Math.max(0.1, Math.min(targetDpi / 72, cap));
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(viewport.width);
+      canvas.height = Math.round(viewport.height);
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      return canvas;
+    }
+
+    // 對比拉伸 + Otsu 二值化；另產銳化灰階版供第二趟辨識
+    function buildOcrVariants(source) {
+      const w = source.width, h = source.height;
+      const srcCtx = source.getContext("2d", { willReadFrequently: true });
+      const img = srcCtx.getImageData(0, 0, w, h);
+      const data = img.data;
+      const gray = new Uint8ClampedArray(w * h);
+      const hist = new Uint32Array(256);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        const g = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        gray[p] = g;
+        hist[g]++;
+      }
+      const total = w * h;
+      let acc = 0, lo = 0, hi = 255;
+      for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc >= total * 0.005) { lo = i; break; } }
+      acc = 0;
+      for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= total * 0.005) { hi = i; break; } }
+      const range = Math.max(1, hi - lo);
+      const stretched = new Uint8ClampedArray(total);
+      const hist2 = new Uint32Array(256);
+      for (let p = 0; p < total; p++) {
+        const v = Math.max(0, Math.min(255, Math.round((gray[p] - lo) * 255 / range)));
+        stretched[p] = v;
+        hist2[v]++;
+      }
+      // Otsu 閾值
+      let sum = 0;
+      for (let i = 0; i < 256; i++) sum += i * hist2[i];
+      let sumB = 0, wB = 0, maxVar = -1, threshold = 180;
+      for (let i = 0; i < 256; i++) {
+        wB += hist2[i];
+        if (!wB) continue;
+        const wF = total - wB;
+        if (!wF) break;
+        sumB += i * hist2[i];
+        const mB = sumB / wB, mF = (sum - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > maxVar) { maxVar = between; threshold = i; }
+      }
+      threshold = Math.max(90, Math.min(225, threshold));
+
+      const binary = document.createElement("canvas");
+      binary.width = w; binary.height = h;
+      const bCtx = binary.getContext("2d", { alpha: false });
+      const bImg = bCtx.createImageData(w, h);
+      for (let p = 0, i = 0; p < total; p++, i += 4) {
+        const v = stretched[p] < threshold ? 0 : 255;
+        bImg.data[i] = bImg.data[i + 1] = bImg.data[i + 2] = v;
+        bImg.data[i + 3] = 255;
+      }
+      bCtx.putImageData(bImg, 0, 0);
+
+      const grayCanvas = document.createElement("canvas");
+      grayCanvas.width = w; grayCanvas.height = h;
+      const gCtx = grayCanvas.getContext("2d", { alpha: false });
+      const gImg = gCtx.createImageData(w, h);
+      // 3x3 銳化（unsharp 近似）：5*c - 上下左右
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        const up = Math.max(0, y - 1) * w;
+        const down = Math.min(h - 1, y + 1) * w;
+        for (let x = 0; x < w; x++) {
+          const p = row + x;
+          const left = row + Math.max(0, x - 1);
+          const right = row + Math.min(w - 1, x + 1);
+          let v = 5 * stretched[p] - stretched[up + x] - stretched[down + x] -
+            stretched[left] - stretched[right];
+          v = Math.max(0, Math.min(255, v));
+          const i = p * 4;
+          gImg.data[i] = gImg.data[i + 1] = gImg.data[i + 2] = v;
+          gImg.data[i + 3] = 255;
+        }
+      }
+      gCtx.putImageData(gImg, 0, 0);
+      return { binary, gray: grayCanvas, threshold };
+    }
+
+    function makeTileCanvas(source, sx, sy, sw, sh, upscale = 1.35, pad = 28) {
+      const scale = Math.min(upscale, 2800 / Math.max(sw, sh));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(sw * scale) + pad * 2;
+      canvas.height = Math.round(sh * scale) + pad * 2;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(source, sx, sy, sw, sh, pad, pad, sw * scale, sh * scale);
+      return { canvas, sx, sy, scale, pad };
+    }
+
+    function rotateCanvas(source, degrees) {
+      const canvas = document.createElement("canvas");
+      canvas.width = source.height;
+      canvas.height = source.width;
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(degrees * Math.PI / 180);
+      ctx.drawImage(source, -source.width / 2, -source.height / 2);
+      return canvas;
+    }
+
+    // 將 OCR bbox（像素）依 pass 類型映射回原頁百分比座標
+    function mapOcrBbox(bbox, pass, pageW, pageH) {
+      let { x0, y0, x1, y1 } = bbox;
+      if (pass.kind === "tile") {
+        x0 = pass.sx + (x0 - pass.pad) / pass.scale;
+        x1 = pass.sx + (x1 - pass.pad) / pass.scale;
+        y0 = pass.sy + (y0 - pass.pad) / pass.scale;
+        y1 = pass.sy + (y1 - pass.pad) / pass.scale;
+      } else if (pass.kind === "rot90") {
+        // 原圖順時針 90°：xr = H - y, yr = x  =>  x = yr, y = H - xr
+        const nx0 = y0, nx1 = y1, ny0 = pageH - x1, ny1 = pageH - x0;
+        x0 = nx0; x1 = nx1; y0 = ny0; y1 = ny1;
+      } else if (pass.kind === "rot270") {
+        // 原圖逆時針 90°：xr = y, yr = W - x  =>  x = W - yr, y = xr
+        const nx0 = pageW - y1, nx1 = pageW - y0, ny0 = x0, ny1 = x1;
+        x0 = nx0; x1 = nx1; y0 = ny0; y1 = ny1;
+      }
+      return {
+        xPct: (x0 / pageW) * 100,
+        yPct: (y1 / pageH) * 100,
+        wPct: ((x1 - x0) / pageW) * 100,
+        hPct: ((y1 - y0) / pageH) * 100
+      };
+    }
+
+    async function runOcrOnCanvas() {
+      setOcrBadge(`準備第 ${pdfPageNum} 頁高解析度圖面...`);
+
+      const source = await renderPdfPageCanvas(pdfPageNum, 300);
+      const pageW = source.width, pageH = source.height;
+      const { binary, gray } = buildOcrVariants(source);
+      source.width = 0; source.height = 0; // 釋放原圖 canvas 記憶體
+
+      // pass 採 lazy 建立 canvas，避免全頁/分塊/旋轉圖同時佔用記憶體
+      const passes = [
+        { kind: "whole", label: "全頁二值化", makeCanvas: () => binary },
+        { kind: "whole", label: "全頁銳化灰階", makeCanvas: () => gray }
+      ];
+      const overlapX = pageW * 0.06, overlapY = pageH * 0.06;
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 2; col++) {
+          const sx = Math.max(0, col * pageW / 2 - overlapX);
+          const sy = Math.max(0, row * pageH / 2 - overlapY);
+          const sw = Math.min(pageW - sx, pageW / 2 + overlapX * 2);
+          const sh = Math.min(pageH - sy, pageH / 2 + overlapY * 2);
+          passes.push({
+            kind: "tile", label: `分塊 ${row * 2 + col + 1}/4`,
+            sx, sy, scale: Math.min(1.35, 2800 / Math.max(sw, sh)), pad: 28,
+            makeCanvas: () => makeTileCanvas(binary, sx, sy, sw, sh).canvas
+          });
+        }
+      }
+      passes.push({ kind: "rot90", label: "直式文字（右旋）", makeCanvas: () => rotateCanvas(binary, 90) });
+      passes.push({ kind: "rot270", label: "直式文字（左旋）", makeCanvas: () => rotateCanvas(binary, -90) });
+
+      const rawWords = [];
+      let passLabel = "";
+      const worker = await Tesseract.createWorker("eng", 1, {
+        logger: (m) => {
+          if (m.status === "recognizing text" && typeof m.progress === "number" && passLabel) {
+            setOcrBadge(`OCR ${passLabel} ${Math.round(m.progress * 100)}%...`);
+          }
+        }
+      });
+      try {
+        await worker.setParameters({
+          tessedit_pageseg_mode: Tesseract.PSM.SPARSE_TEXT,
+          tessedit_char_whitelist: "0123456789.,+-xXØRrMmTtHhUuDdEePp/()°±: ",
+          preserve_interword_spaces: "1",
+          user_defined_dpi: "300"
+        });
+        for (let i = 0; i < passes.length; i++) {
+          const pass = passes[i];
+          passLabel = `${i + 1}/${passes.length} ${pass.label}`;
+          setOcrBadge(`OCR ${passLabel}...`);
+          const canvas = pass.makeCanvas();
+          try {
+            const { data } = await worker.recognize(canvas);
+            for (const w of (data?.words || [])) {
+              const str = normalizeOcrText(w.text || "");
+              const confidence = Number(w.confidence);
+              if (!ocrWordAccepted(str, confidence)) continue;
+              const mapped = mapOcrBbox(w.bbox, pass, pageW, pageH);
+              if (mapped.xPct < 0.3 || mapped.xPct > 99.7 ||
+                  mapped.yPct < 0.3 || mapped.yPct > 99.7 ||
+                  mapped.wPct <= 0 || mapped.hPct <= 0) continue;
+              rawWords.push({ str, ...mapped, confidence, source: `ocr-${pass.kind}` });
+            }
+          } finally {
+            if (canvas !== binary && canvas !== gray) { canvas.width = 0; canvas.height = 0; }
+          }
+        }
+      } finally {
+        await worker.terminate();
+        binary.width = 0; binary.height = 0;
+        gray.width = 0; gray.height = 0;
+      }
+
+      const filtered = mergeNumberItems(rawWords);
+      const avgConf = filtered.length
+        ? Math.round(filtered.reduce((sum, x) => sum + (x.confidence || 0), 0) / filtered.length)
+        : 0;
+      setOcrBadge(
+        `OCR 完成（第 ${pdfPageNum} 頁・${passes.length} 趟），掃描到 ${filtered.length} 個尺寸項目，平均信心 ${avgConf}%`,
+        6000
+      );
+      detectedTextByPage.set(pdfPageNum, filtered);
+      return filtered;
     }
 
     function sortByVerticalBands(items) {
@@ -1654,27 +2247,34 @@
     }
 
     function renumberAllBalloons() {
-      let currentMain = 1;
-      let prevOldMain = null;
+      balloons = normalizeBalloons(balloons);
+      // 依頁碼穩定排序（同頁保持原順序），編號跨頁連續
+      balloons = balloons
+        .map((b, i) => [b, i])
+        .sort((a, b) => ((a[0].page || 1) - (b[0].page || 1)) || (a[1] - b[1]))
+        .map(([b]) => b);
 
-      balloons.forEach((b) => {
-        const parts = String(b.label).split(".");
-        if (parts.length > 1) {
-          const oldMain = parts[0];
-          const subPart = parts.slice(1).join(".");
-          if (prevOldMain !== null && oldMain === prevOldMain) {
-            b.label = `${currentMain - 1}.${subPart}`;
-          } else {
-            b.label = `${currentMain}.${subPart}`;
-            prevOldMain = oldMain;
-            currentMain++;
-          }
+      let mainSeq = 0;
+      let subSeq = 0;
+      let currentGroupId = null;
+      for (const b of balloons) {
+        if (b.kind === "main") {
+          mainSeq++;
+          subSeq = 0;
+          currentGroupId = b.groupId || b.id;
+          b.label = String(mainSeq);
         } else {
-          b.label = String(currentMain);
-          prevOldMain = null;
-          currentMain++;
+          const groupId = b.groupId || b.id;
+          if (groupId !== currentGroupId) {
+            // 無主標的子標群組（如 4x 孔的 5.1~5.4）：配一個新主編號
+            mainSeq++;
+            subSeq = 0;
+            currentGroupId = groupId;
+          }
+          subSeq++;
+          b.label = `${mainSeq}.${subSeq}`;
         }
-      });
+      }
     }
 
     // ==================== 一鍵產生球標 ====================
@@ -1698,50 +2298,55 @@
         }
 
         const sorted = sortByVerticalBands(detectedTextItems);
-
-        const newBalloons = [];
-        let mainSeq = 1;
+        const pageBalloons = [];
+        let seq = 0;
 
         sorted.forEach((item) => {
-          const multiMatch = item.str.match(/^([2-5])\s*[xX]\s*(.+)$/);
+          const multiMatch = normalizeOcrText(item.str).match(/^([2-9]|1\d|2\d)\s*x\s*(.+)$/i);
           const topRightX = Math.min(98.5, item.xPct + item.wPct + 0.9);
           const topRightY = Math.max(1.5, item.yPct - item.hPct - 0.5);
+          seq++;
 
           if (multiMatch) {
-            const count = parseInt(multiMatch[1], 10);
-            const baseSpec = item.str;
+            const count = Math.min(20, parseInt(multiMatch[1], 10));
+            const groupId = `grp_${Date.now()}_${pdfPageNum}_${seq}`;
             for (let sub = 1; sub <= count; sub++) {
-              const label = `${mainSeq}.${sub}`;
-              const offsetX = Math.min(98.5, topRightX + (sub - 1) * 1.4);
-              const offsetY = Math.max(1.5, topRightY - (sub - 1) * 0.6);
-
-              newBalloons.push({
-                id: `b_${Date.now()}_${mainSeq}_${sub}`,
-                label: label,
-                xPct: Number(offsetX.toFixed(2)),
-                yPct: Number(offsetY.toFixed(2)),
-                specText: baseSpec
+              pageBalloons.push({
+                id: `b_${Date.now()}_${pdfPageNum}_${seq}_${sub}`,
+                label: `${seq}.${sub}`,
+                kind: "sub",
+                groupId,
+                page: pdfPageNum,
+                xPct: Number(Math.min(98.5, topRightX + (sub - 1) * 1.4).toFixed(2)),
+                yPct: Number(Math.max(1.5, topRightY - (sub - 1) * 0.6).toFixed(2)),
+                specText: normalizeOcrText(item.str)
               });
             }
-            mainSeq++;
           } else {
-            newBalloons.push({
-              id: `b_${Date.now()}_${mainSeq}`,
-              label: String(mainSeq),
+            const id = `b_${Date.now()}_${pdfPageNum}_${seq}`;
+            pageBalloons.push({
+              id,
+              label: String(seq),
+              kind: "main",
+              groupId: id,
+              page: pdfPageNum,
               xPct: Number(topRightX.toFixed(2)),
               yPct: Number(topRightY.toFixed(2)),
-              specText: item.str
+              specText: normalizeOcrText(item.str)
             });
-            mainSeq++;
           }
         });
 
-        balloons = newBalloons;
+        // 只取代本頁球標，其他頁保留；編號跨頁重新連續編排
+        balloons = balloons.filter((b) => (b.page || 1) !== pdfPageNum).concat(pageBalloons);
         renumberAllBalloons();
         syncBalloonsToReport();
         renderBalloons();
         renderReportTable();
         await saveToFirebase();
+      } catch (err) {
+        console.error("自動產生球標失敗:", err);
+        alert(`自動產生球標失敗：${err.message || err}`);
       } finally {
         btn.disabled = false;
         btn.innerHTML = origHtml;
@@ -1810,13 +2415,34 @@
         }
       }
 
-      balloons.push({
-        id: `b_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        label: String(balloons.length + 1),
+      const id = `b_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const page = guestDemoCanvasActive ? 1 : pdfPageNum;
+      const balloon = {
+        id,
+        label: "0",
+        kind: balloonMode,
+        groupId: id,
+        page,
         xPct,
         yPct,
         specText: nearestSpec
-      });
+      };
+
+      if (balloonMode === "sub") {
+        // 子標掛在同頁最後一個主標/子標群組之後（如 3 -> 3.1、3.2）
+        const samePageIdx = balloons
+          .map((b, i) => [b, i])
+          .filter(([b]) => (b.page || 1) === page);
+        if (samePageIdx.length > 0) {
+          const [parent, parentIdx] = samePageIdx[samePageIdx.length - 1];
+          balloon.groupId = parent.kind === "main" ? (parent.groupId || parent.id) : (parent.groupId || parent.id);
+          balloons.splice(parentIdx + 1, 0, balloon);
+        } else {
+          balloons.push(balloon); // 無主標時自成子標群組（1.1 起）
+        }
+      } else {
+        balloons.push(balloon);
+      }
 
       renumberAllBalloons();
       syncBalloonsToReport();
@@ -1856,6 +2482,8 @@
 
       const b = balloons[editingBalloonIndex];
       b.label = newLabel;
+      b.kind = newLabel.includes(".") ? "sub" : "main";
+      if (b.kind === "main") b.groupId = b.id;
       b.specText = newSpec;
 
       const matchedRow = reportRows.find((r) => r.balloonId === b.id) || reportRows[editingBalloonIndex];
@@ -1887,6 +2515,29 @@
       }
       if (e.key === "Escape" && isPdfFullscreen) {
         window.exitPdfFullscreen();
+        return;
+      }
+      const target = e.target;
+      const typing = target && (
+        target.tagName === "INPUT" || target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" || target.isContentEditable
+      );
+      if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.getElementById("main-app").classList.contains("hidden")) return;
+      if (document.getElementById("page1-container").classList.contains("hidden")) return;
+      const key = e.key.toLowerCase();
+      if (key === "b") {
+        e.preventDefault();
+        window.setBalloonMode("main");
+      } else if (key === "s") {
+        e.preventDefault();
+        window.setBalloonMode(balloonMode === "sub" ? "main" : "sub");
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        window.nextPdfPage();
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        window.prevPdfPage();
       }
     });
 
@@ -1895,11 +2546,12 @@
       overlay.innerHTML = "";
 
       balloons.forEach((b, index) => {
+        if ((b.page || 1) !== pdfPageNum) return;
         const el = document.createElement("div");
-        el.className = "balloon-marker";
+        el.className = "balloon-marker" + (b.kind === "sub" ? " is-sub" : "");
         el.style.left = `${b.xPct}%`;
         el.style.top = `${b.yPct}%`;
-        el.title = `編號 ${b.label}${b.specText ? " | 規格: " + b.specText : ""} (雙擊修改內容 / 拖曳移動)`;
+        el.title = `${b.kind === "sub" ? "子標" : "球標"} ${b.label}（第 ${b.page || 1} 頁）${b.specText ? " | 規格: " + b.specText : ""} (雙擊修改內容 / 拖曳移動)`;
         el.textContent = b.label;
 
         el.addEventListener("dblclick", (e) => {
@@ -1922,9 +2574,7 @@
         overlay.appendChild(el);
       });
 
-      document.getElementById("balloon-total-text").textContent = balloons.length;
-      document.getElementById("fs-balloon-total").textContent = balloons.length;
-      document.getElementById("badge-count").textContent = balloons.length;
+      updateBalloonTotals();
     }
 
     function makeBalloonDraggable(el, index) {
@@ -1992,7 +2642,7 @@
     window.clearAllBalloons = () => {
       if (guardGuestFeature()) return;
       if (balloons.length === 0) return;
-      if (!confirm("確定要清除全部球標與對應報表資料嗎？")) return;
+      if (!confirm(`確定要清除全部 ${pdfNumPages} 頁球標與對應報表資料嗎？`)) return;
       balloons = [];
       reportRows = [];
       renderBalloons();
@@ -2000,54 +2650,76 @@
       saveToFirebase();
     };
 
-    // ==================== 匯出球標 PDF（白底、紅框、紅字） ====================
-    window.exportBalloonedPdf = () => {
+    // ==================== 匯出球標 PDF（多頁、300 DPI、PNG 無損） ====================
+    function drawBalloonsOnCanvas(canvas, pageNum) {
+      const ctx = canvas.getContext("2d");
+      const baseRadius = Math.max(18, Math.min(44, canvas.width * 0.011));
+      balloons
+        .filter((b) => (b.page || 1) === pageNum)
+        .forEach((b) => {
+          const cx = (b.xPct / 100) * canvas.width;
+          const cy = (b.yPct / 100) * canvas.height;
+          const isSub = b.kind === "sub";
+          const radius = isSub ? baseRadius * 0.88 : baseRadius;
+          const color = isSub ? "#7c3aed" : "#dc2626";
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.fill();
+          ctx.lineWidth = Math.max(2, radius * 0.09);
+          ctx.strokeStyle = color;
+          ctx.stroke();
+          ctx.fillStyle = color;
+          let fontSize = radius * 0.92;
+          ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+          const label = String(b.label);
+          const textW = ctx.measureText(label).width;
+          if (textW > radius * 1.72) {
+            fontSize *= (radius * 1.72) / textW;
+            ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+          }
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, cx, cy);
+        });
+    }
+
+    window.exportBalloonedPdf = async () => {
       if (guardGuestFeature()) return;
       if (!pdfDoc && !guestDemoCanvasActive) {
         alert("請先匯入工程圖 PDF！");
         return;
       }
-
-      const srcCanvas = document.getElementById("pdf-render-canvas");
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = srcCanvas.width;
-      tempCanvas.height = srcCanvas.height;
-      const ctx = tempCanvas.getContext("2d");
-
-      ctx.drawImage(srcCanvas, 0, 0);
-
-      const radius = 15;
-      balloons.forEach((b) => {
-        const cx = (b.xPct / 100) * tempCanvas.width;
-        const cy = (b.yPct / 100) * tempCanvas.height;
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-        ctx.fill();
-        ctx.lineWidth = 2.2;
-        ctx.strokeStyle = "#dc2626";
-        ctx.stroke();
-
-        ctx.fillStyle = "#dc2626";
-        ctx.font = "bold 12px Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(b.label), cx, cy);
-      });
-
-      const { jsPDF } = window.jspdf;
-      const orientation = tempCanvas.width > tempCanvas.height ? "l" : "p";
-      const pdf = new jsPDF({
-        orientation,
-        unit: "px",
-        format: [tempCanvas.width, tempCanvas.height]
-      });
-
-      const imgData = tempCanvas.toDataURL("image/jpeg", 0.95);
-      pdf.addImage(imgData, "JPEG", 0, 0, tempCanvas.width, tempCanvas.height);
-      const outName = (pdfFileName ? pdfFileName.replace(/\.pdf$/i, "") : "QC_Drawing") + "_Ballooned.pdf";
-      pdf.save(outName);
+      try {
+        const { jsPDF } = window.jspdf;
+        let pdf = null;
+        const totalPages = pdfDoc ? pdfNumPages : 1;
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+          setOcrBadge(`匯出球標 PDF：第 ${pageNum}/${totalPages} 頁（300 DPI）...`);
+          let canvas;
+          if (pdfDoc) {
+            canvas = await renderPdfPageCanvas(pageNum, PDF_TARGET_DPI);
+          } else {
+            canvas = document.getElementById("pdf-render-canvas");
+          }
+          drawBalloonsOnCanvas(canvas, pageNum);
+          const orientation = canvas.width > canvas.height ? "l" : "p";
+          if (!pdf) {
+            pdf = new jsPDF({ orientation, unit: "px", format: [canvas.width, canvas.height], compress: true });
+          } else {
+            pdf.addPage([canvas.width, canvas.height], orientation);
+          }
+          // PNG 無損，避免 JPEG 壓縮糊掉細線與小字
+          pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, canvas.width, canvas.height);
+        }
+        const outName = (pdfFileName ? pdfFileName.replace(/\.pdf$/i, "") : "QC_Drawing") + "_Ballooned.pdf";
+        pdf.save(outName);
+        setOcrBadge(`匯出完成：${totalPages} 頁`, 4000);
+      } catch (err) {
+        console.error("匯出球標 PDF 失敗:", err);
+        setOcrBadge(null);
+        alert(`匯出失敗：${err.message || err}`);
+      }
     };
 
     // ==================== 頁面二：自動報表系統 ====================
@@ -2406,6 +3078,8 @@
     renderSheetMeta();
     renderSheetFooter();
     renderReportTable();
+    updatePdfPageUi();
+    window.setBalloonMode("main", false);
   </script>
 </body>
 </html>
