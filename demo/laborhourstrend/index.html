@@ -65,8 +65,14 @@
 
     <!-- 2. 主控台畫面 (登入後顯示) -->
     <div id="app-section" class="hidden flex-grow flex flex-col">
+        <!-- 訪客模式橫幅（僅匿名訪客顯示） -->
+        <div id="guest-banner" class="hidden bg-amber-400 text-amber-950 px-4 py-2.5 items-center justify-center gap-3 flex-wrap text-sm font-semibold sticky top-0 z-50 shadow">
+            <span>👁️ 訪客展示中</span>
+            <span class="font-medium">目前顯示為假資料（示範數據），非真實營運資料；匯入／匯出功能需登入後使用。</span>
+            <button type="button" onclick="goToLoginFromGuest()" class="bg-amber-950 hover:bg-slate-900 text-white px-3.5 py-1 rounded-lg text-sm font-bold transition">前往登入</button>
+        </div>
         <!-- 企業頂部導覽列 -->
-        <header class="bg-slate-900 text-white shadow-md px-8 py-4 flex justify-between items-center sticky top-0 z-40">
+        <header class="bg-slate-900 text-white shadow-md px-8 py-4 flex justify-between items-center">
             <div class="flex items-center space-x-4">
                 <div class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center font-bold shadow">LT</div>
                 <div>
@@ -85,13 +91,13 @@
             <!-- 工具列與操作區 -->
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-4 items-center justify-between">
                 <div class="flex items-center space-x-3 flex-wrap gap-y-2">
-                    <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl cursor-pointer transition text-sm font-semibold shadow-sm flex items-center space-x-2">
+                    <label id="import-excel-label" data-guest-lock onclick="return guardImportClick(event)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl cursor-pointer transition text-sm font-semibold shadow-sm flex items-center space-x-2">
                         <span>📥 匯入 Excel 寬表</span>
                         <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="importExcel(event)">
                     </label>
-                    <button onclick="downloadTemplate()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl transition text-sm font-semibold shadow-sm">📥 下載測試範例</button>
-                    <button onclick="exportExcel()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl transition text-sm font-semibold shadow-sm">📤 匯出資料</button>
-                    <button onclick="exportTop20ChartsPDF()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl transition text-sm font-semibold shadow-sm flex items-center space-x-1.5">
+                    <button data-guest-lock onclick="downloadTemplate()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl transition text-sm font-semibold shadow-sm">📥 下載測試範例</button>
+                    <button data-guest-lock onclick="exportExcel()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl transition text-sm font-semibold shadow-sm">📤 匯出資料</button>
+                    <button data-guest-lock onclick="exportTop20ChartsPDF()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl transition text-sm font-semibold shadow-sm flex items-center space-x-1.5">
                         <span>📄 匯出前20個部門圖表 PDF</span>
                     </button>
                     <button onclick="loadSampleData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl transition text-sm font-semibold">🔄 載入預設數據</button>
@@ -146,6 +152,46 @@
         let pdfOffscreenChart = null;
         let globalData = [];
         let currentTab = '';
+        let isGuestMode = false; // 匿名登入 = 訪客模式：只看假資料，匯入/匯出鎖定
+
+        // 訪客鎖定提示：回傳 true 表示已攔截，呼叫端應直接 return
+        function requireLogin(actionName) {
+            if (!isGuestMode) return false;
+            if (confirm(`🔒 訪客模式無法使用「${actionName}」。\n\n目前顯示為假資料，請先登入正式帳號後再使用此功能。\n\n要前往登入嗎？`)) {
+                window.goToLoginFromGuest();
+            }
+            return true;
+        }
+
+        function updateGuestUI() {
+            const banner = document.getElementById('guest-banner');
+            banner.classList.toggle('hidden', !isGuestMode);
+            banner.classList.toggle('flex', isGuestMode);
+            document.querySelectorAll('[data-guest-lock]').forEach(el => {
+                el.classList.toggle('opacity-60', isGuestMode);
+                el.classList.toggle('cursor-not-allowed', isGuestMode);
+                if (isGuestMode) {
+                    el.title = '🔒 訪客模式鎖定，請登入後使用';
+                    el.setAttribute('aria-disabled', 'true');
+                } else {
+                    el.removeAttribute('title');
+                    el.removeAttribute('aria-disabled');
+                }
+            });
+        }
+
+        // 前往登入：登出匿名帳號後 onAuthStateChanged 會切回登入畫面
+        window.goToLoginFromGuest = async () => {
+            try { await signOut(auth); } catch (e) { console.warn('訪客登出失敗:', e); }
+        };
+
+        // 匯入 label 點擊攔截：訪客不開啟檔案選擇器，直接提示登入
+        window.guardImportClick = (event) => {
+            if (!isGuestMode) return true;
+            event.preventDefault();
+            requireLogin('匯入 Excel 寬表');
+            return false;
+        };
 
         let utilFactorMap = {
             'metal-1': 0.81, 'metal-2': 0.82, 'metal-3': 0.79, 'lathe': 0.85, 'post treat': 0.89,
@@ -210,11 +256,22 @@
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
+                isGuestMode = !!user.isAnonymous;
                 document.getElementById('login-section').classList.add('hidden');
                 document.getElementById('app-section').classList.remove('hidden');
-                document.getElementById('user-display').textContent = `使用者: ${user.email || '示範訪客'}`;
-                loadDataFromCloud();
+                document.getElementById('user-display').textContent = isGuestMode ? '使用者: 訪客（假資料展示）' : `使用者: ${user.email || ''}`;
+                updateGuestUI();
+                if (isGuestMode) {
+                    // 訪客只載入假資料，不讀取雲端真實資料
+                    document.getElementById('last-update-time').textContent = '訪客展示：假資料（示範數據）';
+                    globalData = sampleRawData.map(r => ({ ...r, month: formatToMonthYear(r.month), hours: Math.round(r.hours) }));
+                    initDashboard(globalData);
+                } else {
+                    loadDataFromCloud();
+                }
             } else {
+                isGuestMode = false;
+                updateGuestUI();
                 document.getElementById('login-section').classList.remove('hidden');
                 document.getElementById('app-section').classList.add('hidden');
             }
@@ -281,11 +338,12 @@
         window.loadSampleData = async () => {
             globalData = sampleRawData.map(r => ({ ...r, month: formatToMonthYear(r.month), hours: Math.round(r.hours) }));
             initDashboard(globalData);
-            document.getElementById('status-msg').textContent = "已載入預設示範數據";
+            document.getElementById('status-msg').textContent = isGuestMode ? "已載入假資料（訪客展示）" : "已載入預設示範數據";
             await saveToCloud(globalData, utilFactorMap);
         };
 
         async function saveToCloud(records, factors) {
+            if (isGuestMode) return; // 訪客假資料絕不寫回雲端
             try {
                 const now = new Date();
                 const timeString = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
@@ -315,6 +373,7 @@
             } else {
                 renderDepartmentFullscreenView(currentTab, data);
             }
+            updateGuestUI();
         }
 
         function renderTabs(departments) {
@@ -404,6 +463,7 @@
         }
 
         window.saveFactors = async () => {
+            if (requireLogin('儲存權重設定')) return;
             const inputs = document.querySelectorAll('.factor-input');
             inputs.forEach(input => {
                 const deptKey = input.getAttribute('data-dept');
@@ -555,7 +615,7 @@
                                 <span>顯示稼動率柱狀圖</span>
                             </label>
 
-                            <button onclick="downloadChartPNG()" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-xl transition text-sm font-bold shadow-sm flex items-center space-x-2">
+                            <button data-guest-lock onclick="downloadChartPNG()" class="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2 rounded-xl transition text-sm font-bold shadow-sm flex items-center space-x-2">
                                 <span>📸 匯出白底高畫質 PNG</span>
                             </button>
                         </div>
@@ -700,6 +760,7 @@
         };
 
         window.downloadChartPNG = () => {
+            if (requireLogin('匯出 PNG 圖表')) return;
             const canvas = document.getElementById('fullscreenChart');
             if (!canvas) return;
             
@@ -712,6 +773,7 @@
 
         // --- 匯出 Excel 範例 (統一為數值 + 取至小數點 0 位) ---
         window.downloadTemplate = () => {
+            if (requireLogin('下載測試範例')) return;
             const templateData = [
                 { dep: 'metal-1', '2025/1/1': 18211, '2025/2/1': 6475, '2025/3/1': 7333, '2025/4/1': 18035 },
                 { dep: 'metal-2', '2025/1/1': 11841, '2025/2/1': 8641, '2025/3/1': 3842, '2025/4/1': 14206 },
@@ -742,6 +804,7 @@
 
         // --- 匯入 Excel (支援 2025/1/1, 2025/01/01 及 Jan-25 轉成統一 Jan-25) ---
         window.importExcel = async (e) => {
+            if (requireLogin('匯入 Excel 寬表')) { e.target.value = ''; return; }
             const file = e.target.files[0];
             if (!file) return;
 
@@ -809,6 +872,7 @@
 
         // --- 匯出 Excel 資料 (數值格式化小數點 0 位) ---
         window.exportExcel = async () => {
+            if (requireLogin('匯出資料')) return;
             if (globalData.length === 0) {
                 alert("目前無資料可供匯出！");
                 return;
@@ -848,6 +912,7 @@
 
         // --- 🌟 一鍵匯出前20個部門圖表 PDF 功能 (metal-1 ~ ep) ---
         window.exportTop20ChartsPDF = async () => {
+            if (requireLogin('匯出 PDF 報表')) return;
             if (!globalData || globalData.length === 0) {
                 alert("目前無可匯出的部門數據！");
                 return;
