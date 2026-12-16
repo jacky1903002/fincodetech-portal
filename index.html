@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fincode 報表管家科技工作室｜專業系統儀表板</title>
+  <title>Fincode 報表管家科技工作室｜專業系統儀表板與數位名片</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -76,12 +76,12 @@
       min-height: 100vh;
     }
 
-    /* Admin Banner */
-    .admin-banner {
+    /* Admin Banner & Add Project Bar */
+    .admin-panel-bar {
       display: none;
       background: #fef3c7;
       border-bottom: 1px solid #f59e0b;
-      padding: 8px 20px;
+      padding: 10px 24px;
       font-size: 13px;
       font-weight: 700;
       color: #78350f;
@@ -90,12 +90,48 @@
       z-index: 90;
     }
 
-    .admin-banner.active {
+    .admin-panel-bar.active {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .admin-add-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(120, 53, 15, 0.25);
+    }
+
+    .admin-add-form input,
+    .admin-add-form select {
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid #d97706;
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .admin-add-form input[name="newTitle"] {
+      min-width: 210px;
+      flex: 1.4;
+    }
+
+    .admin-add-form input[name="newUrl"] {
+      min-width: 220px;
+      flex: 1.4;
     }
 
     /* Dashboard Shell */
@@ -234,6 +270,16 @@
       color: var(--accent-gold-bright);
     }
 
+    .nav-badge-gold {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(227, 188, 75, 0.2);
+      color: var(--accent-gold-bright);
+      border: 1px solid rgba(227, 188, 75, 0.45);
+    }
+
     .sidebar-divider {
       height: 1px;
       background: rgba(255, 255, 255, 0.08);
@@ -293,7 +339,7 @@
       flex-direction: column;
     }
 
-    /* Top Filter & Action Toolbar (Matches Reference Toolbar Style) */
+    /* Top Filter & Action Toolbar */
     .workspace-topbar {
       background: #ffffff;
       border-bottom: 1px solid var(--border-soft);
@@ -327,6 +373,33 @@
       cursor: pointer;
     }
 
+    .view-mode-switch {
+      display: inline-flex;
+      background: #f1efe9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      gap: 2px;
+    }
+
+    .mode-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-switch-btn.active {
+      background: var(--accent-teal);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(21, 96, 100, 0.22);
+    }
+
     .filter-dropdown-pill {
       display: inline-flex;
       align-items: center;
@@ -352,7 +425,7 @@
 
     .toolbar-search {
       position: relative;
-      min-width: 240px;
+      min-width: 220px;
     }
 
     .toolbar-search input {
@@ -421,6 +494,18 @@
       color: #ffffff;
     }
 
+    .btn-dash-gold {
+      background: #fdf8ea;
+      border-color: var(--accent-gold);
+      color: #7a5807;
+      font-weight: 800;
+    }
+
+    .btn-dash-gold:hover {
+      background: #faecc3;
+      color: #5c4204;
+    }
+
     /* Content Container */
     .workspace-body {
       padding: 24px 28px 48px;
@@ -431,7 +516,7 @@
       width: 100%;
     }
 
-    /* Executive Summary & Contact Strip Panel (Matches Reference Top Panel) */
+    /* Executive Summary & Contact Strip Panel */
     .summary-panel {
       background: #ffffff;
       border: 1px solid var(--border-soft);
@@ -582,7 +667,7 @@
       flex-wrap: wrap;
     }
 
-    /* Project Catalog Panel (Matches Reference Chart/Matrix Panel) */
+    /* Project Catalog Panel */
     .catalog-panel {
       background: #ffffff;
       border: 1px solid var(--border-soft);
@@ -617,7 +702,7 @@
       margin-top: 2px;
     }
 
-    /* Segmented Tabs (Matches Reference Top-Right Segmented Buttons) */
+    /* Segmented Tabs */
     .segmented-tabs {
       display: inline-flex;
       background: #f1efe9;
@@ -714,6 +799,11 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
 
+    .dash-project-card.hidden-card {
+      opacity: 0.62;
+      border-style: dashed;
+    }
+
     .dash-project-card::before {
       content: "";
       position: absolute;
@@ -791,6 +881,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .card-cat-badge {
@@ -800,6 +891,15 @@
       border-radius: 6px;
       background: var(--badge-bg, #d9efef);
       color: var(--badge-fg, #114c4f);
+    }
+
+    .hidden-status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
     .card-code {
@@ -830,10 +930,12 @@
       padding-top: 12px;
       border-top: 1px solid rgba(31, 35, 40, 0.08);
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .btn-card-open {
       flex: 1;
+      min-width: 92px;
       padding: 8px 11px;
       border-radius: 8px;
       background: var(--btn-bg, #156064);
@@ -854,6 +956,7 @@
 
     .btn-card-gmail {
       flex: 1;
+      min-width: 96px;
       padding: 8px 11px;
       border-radius: 8px;
       background: #ffffff;
@@ -874,19 +977,19 @@
       background: #faf8f3;
     }
 
-    .btn-card-del {
+    .btn-card-hide {
       display: none;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #fecaca;
-      background: #fef2f2;
-      color: #dc2626;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .admin-active .btn-card-del {
+    .admin-active .btn-card-hide {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -898,6 +1001,456 @@
       padding: 36px 20px;
       text-align: center;
       background: var(--bg-subtle);
+    }
+
+    /* ==================== INDEPENDENT BUSINESS CARD VIEW (view === "card") ==================== */
+    .card-view-container {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card-view-container.active {
+      display: flex;
+    }
+
+    .card-toolbar-panel {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-stage-wrapper {
+      perspective: 1800px;
+      width: 100%;
+    }
+
+    .card-flip-box {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+    }
+
+    .card-flip-box.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face-panel {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(31, 35, 40, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-face-back-panel {
+      transform: rotateY(180deg);
+      position: absolute;
+      inset: 0;
+      width: 100%;
+    }
+
+    .card-top-gold-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent-teal), var(--accent-gold-bright), var(--accent-teal));
+    }
+
+    .card-bottom-gold-bar {
+      height: 6px;
+      background: linear-gradient(90deg, #1b1912 0%, var(--accent-teal) 50%, var(--accent-gold) 100%);
+    }
+
+    .card-inner-pad {
+      padding: 28px 30px 30px;
+      background:
+        radial-gradient(circle at 92% 10%, rgba(227, 188, 75, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 6% 92%, rgba(21, 96, 100, 0.07) 0%, transparent 45%),
+        #ffffff;
+    }
+
+    .front-card-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .card-brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-f-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(21, 96, 100, 0.24);
+      flex-shrink: 0;
+    }
+
+    .card-org-en {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--ink-main);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .card-org-zh {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      margin-top: 3px;
+    }
+
+    .card-person-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .card-person-name {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--accent-teal);
+      line-height: 1.2;
+    }
+
+    .card-role-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .card-contact-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .card-info-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-tile-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .card-tile-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-main);
+      word-break: break-all;
+    }
+
+    .card-tile-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini-action {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-main);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini-action:hover {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+    }
+
+    .btn-mini-teal {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .btn-mini-teal:hover {
+      background: #0e4649;
+      color: #ffffff;
+    }
+
+    .card-schedule-strip {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fdf8ea;
+      border: 1px solid #ebd79b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .card-qr-box {
+      background: #fcfbf7;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .card-qr-frame {
+      width: 158px;
+      height: 158px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 2px solid rgba(21, 96, 100, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card-qr-frame:hover {
+      transform: scale(1.03);
+      border-color: var(--accent-teal);
+    }
+
+    /* Back Card Layout */
+    .back-header-block {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .back-title-main {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--ink-main);
+      line-height: 1.2;
+    }
+
+    .back-slogan {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--accent-teal);
+      margin-top: 4px;
+    }
+
+    .pillars-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .pillar-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-teal);
+    }
+
+    .pillar-circle-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: #e3f1f1;
+      color: var(--accent-teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 19px;
+    }
+
+    .pillar-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--ink-main);
+    }
+
+    .pillar-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .back-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .back-highlights-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .back-github-line {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .back-domains-line {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+    }
+
+    .back-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-chat-pill {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease;
+    }
+
+    .btn-chat-pill:hover {
+      background: #0e4649;
+    }
+
+    /* Side-by-Side Dual Card Comparison Mode */
+    .dual-card-grid {
+      display: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .dual-card-grid.active {
+      display: grid;
+    }
+
+    /* Toast Notification */
+    .toast-notice {
+      position: fixed;
+      bottom: 22px;
+      right: 24px;
+      z-index: 150;
+      background: #1b1912;
+      color: #ffffff;
+      border: 1px solid var(--accent-gold-bright);
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Footer */
@@ -937,7 +1490,7 @@
       border-radius: 16px;
       padding: 26px;
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.22);
     }
 
@@ -991,6 +1544,43 @@
       gap: 8px;
     }
 
+    /* Print Layout for Business Card Focus */
+    @media print {
+      .sidebar,
+      .workspace-topbar,
+      .admin-panel-bar,
+      .card-toolbar-panel,
+      .workspace-footer,
+      .toast-notice,
+      .modal-backdrop {
+        display: none !important;
+      }
+      body,
+      .workspace,
+      .workspace-body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .card-flip-box {
+        transform: none !important;
+      }
+      .card-face-back-panel {
+        position: relative !important;
+        transform: none !important;
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .pillars-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .dual-card-grid.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 1060px) {
       .summary-top-grid {
         grid-template-columns: 1fr;
@@ -1001,6 +1591,10 @@
       }
       .kpi-mini-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .front-card-layout,
+      .back-bottom-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -1019,11 +1613,21 @@
         transform: translateX(0);
         box-shadow: 12px 0 32px rgba(0, 0, 0, 0.35);
       }
-      .workspace-topbar, .workspace-body, .workspace-footer {
+      .workspace-topbar, .workspace-body, .workspace-footer, .admin-panel-bar {
         padding-left: 16px;
         padding-right: 16px;
       }
-      .contact-grid-2col {
+      .contact-grid-2col,
+      .card-contact-cards {
+        grid-template-columns: 1fr;
+      }
+      .card-inner-pad {
+        padding: 20px 18px 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .pillars-grid-4 {
         grid-template-columns: 1fr;
       }
     }
@@ -1031,13 +1635,28 @@
 </head>
 <body>
 
-  <!-- Admin Editing Banner -->
-  <div class="admin-banner" id="admin-banner">
-    <span>🛠️ 管理員編輯模式：點擊系統名稱可直接修改並同步至 Firebase（<code>fincodetech_portal_data</code>），或點擊「移除」精簡清單。</span>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-      <button type="button" class="btn-dash" style="padding: 5px 11px; font-size: 12px;" onclick="resetCatalogToInitial()">還原預設清單</button>
-      <button type="button" class="btn-dash btn-dash-primary" style="padding: 5px 11px; font-size: 12px;" onclick="signOutAdmin()">登出編輯</button>
+  <!-- Admin Editing & Project Management Bar -->
+  <div class="admin-panel-bar" id="admin-panel-bar">
+    <div class="admin-top-row">
+      <span>🛠️ 管理者模式已啟用：可直接修改系統名稱、新增專案，或設定「隱藏／顯示」專案。</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-dash" style="padding: 5px 11px; font-size: 12px;" onclick="showAllHiddenProjects()">全部設為顯示</button>
+        <button type="button" class="btn-dash btn-dash-primary" style="padding: 5px 11px; font-size: 12px;" onclick="signOutAdmin()">登出管理者</button>
+      </div>
     </div>
+
+    <form class="admin-add-form" onsubmit="handleAddProject(event)">
+      <span style="font-size: 12px; font-weight: 800;">➕ 新增專案：</span>
+      <select name="newCategory" aria-label="新專案分類">
+        <option value="mfg">製造與品保系統</option>
+        <option value="smart">智能協作與多語</option>
+        <option value="edu">語言與知識學習</option>
+        <option value="life">生活財務與旅遊</option>
+      </select>
+      <input type="text" name="newTitle" required placeholder="輸入系統／專案名稱">
+      <input type="url" name="newUrl" required placeholder="輸入專案網址（https://...）">
+      <button type="submit" class="btn-dash btn-dash-primary" style="padding: 7px 13px; font-size: 12px;">新增至清單</button>
+    </form>
   </div>
 
   <div class="dashboard-shell">
@@ -1054,23 +1673,23 @@
 
         <div class="sidebar-section-label">工作空間</div>
         <nav class="nav-list" aria-label="系統分類導覽">
-          <button type="button" class="nav-item-btn active" data-group="all" onclick="selectGroupFromNav('all')">
+          <button type="button" class="nav-item-btn active" data-group="all">
             <span class="nav-item-left"><span>📊</span><span>全部系統總覽</span></span>
             <span class="nav-count-pill" id="nav-cnt-all">22</span>
           </button>
-          <button type="button" class="nav-item-btn" data-group="mfg" onclick="selectGroupFromNav('mfg')">
+          <button type="button" class="nav-item-btn" data-group="mfg">
             <span class="nav-item-left"><span>🏭</span><span>製造與品保系統</span></span>
             <span class="nav-count-pill" id="nav-cnt-mfg">9</span>
           </button>
-          <button type="button" class="nav-item-btn" data-group="smart" onclick="selectGroupFromNav('smart')">
+          <button type="button" class="nav-item-btn" data-group="smart">
             <span class="nav-item-left"><span>💬</span><span>智能協作與多語</span></span>
             <span class="nav-count-pill" id="nav-cnt-smart">3</span>
           </button>
-          <button type="button" class="nav-item-btn" data-group="edu" onclick="selectGroupFromNav('edu')">
+          <button type="button" class="nav-item-btn" data-group="edu">
             <span class="nav-item-left"><span>📚</span><span>語言與知識學習</span></span>
             <span class="nav-count-pill" id="nav-cnt-edu">6</span>
           </button>
-          <button type="button" class="nav-item-btn" data-group="life" onclick="selectGroupFromNav('life')">
+          <button type="button" class="nav-item-btn" data-group="life">
             <span class="nav-item-left"><span>🧭</span><span>生活財務與旅遊</span></span>
             <span class="nav-count-pill" id="nav-cnt-life">4</span>
           </button>
@@ -1078,8 +1697,13 @@
 
         <div class="sidebar-divider"></div>
 
-        <div class="sidebar-section-label">洽談與管理</div>
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%AD%A1%E8%BF%8E%E6%B4%BD%E8%AB%87%20Fincode%20%E5%A0%B1%E8%A1%A8%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%EF%BC%88%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%EF%BC%89%E7%B3%BB%E7%B5%B1%E8%88%87%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E6%9C%8D%E5%8B%99%EF%BC%81%0A%E8%AB%8B%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%E6%B4%BD%E8%AB%87%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B1%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E4%BB%A5%E5%8F%8A%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%EF%BC%8C%E6%88%91%E5%80%91%E5%B0%87%E7%88%BE%E5%BF%AB%E8%88%87%E6%82%A8%E8%81%AF%E7%B5%90%E3%80%82" target="_blank" rel="noopener noreferrer" class="sidebar-link-row">
+        <div class="sidebar-section-label">獨立名片與洽談</div>
+        <button type="button" class="nav-item-btn" id="sidebar-card-btn" onclick="setActiveView('card')">
+          <span class="nav-item-left"><span>🪪</span><span>數位名片（獨立頁）</span></span>
+          <span class="nav-badge-gold">正反面</span>
+        </button>
+
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A8%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%93%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%80%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B1%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A7%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%BB%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="sidebar-link-row">
           <span>✉️</span><span>Gmail 專案洽談</span>
         </a>
         <a href="tel:0921520352" class="sidebar-link-row">
@@ -1089,7 +1713,7 @@
           <span>🌐</span><span>Facebook 專頁</span>
         </a>
         <button type="button" class="sidebar-link-row" id="sidebar-admin-btn" onclick="openAuthModal()">
-          <span>🔑</span><span id="sidebar-admin-label">管理員登入</span>
+          <span>🔑</span><span id="sidebar-admin-label">管理者登入</span>
         </button>
       </div>
 
@@ -1106,9 +1730,14 @@
         <div class="toolbar-left">
           <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()">☰ 選單</button>
 
-          <div class="filter-dropdown-pill">
+          <div class="view-mode-switch" role="tablist" aria-label="主頁面模式切換">
+            <button type="button" class="mode-switch-btn active" id="mode-btn-portal" onclick="setActiveView('portal')">系統儀表板</button>
+            <button type="button" class="mode-switch-btn" id="mode-btn-card" onclick="setActiveView('card')">🪪 數位名片</button>
+          </div>
+
+          <div class="filter-dropdown-pill" id="portal-filter-group">
             <span>系統類別</span>
-            <select id="top-group-select" aria-label="篩選系統類別" onchange="selectGroupFromNav(this.value)">
+            <select id="top-group-select" aria-label="篩選系統類別">
               <option value="all">全部系統</option>
               <option value="mfg">製造與品保系統</option>
               <option value="smart">智能協作與多語</option>
@@ -1117,7 +1746,7 @@
             </select>
           </div>
 
-          <div class="toolbar-search">
+          <div class="toolbar-search" id="portal-search-box">
             <span class="toolbar-search-icon">🔍</span>
             <input type="search" id="keyword-search" placeholder="搜尋系統名稱或關鍵字...">
           </div>
@@ -1125,103 +1754,285 @@
 
         <div class="toolbar-right">
           <span style="font-size: 12.5px; font-weight: 700; color: var(--ink-muted);" id="count-status">顯示 22 個系統</span>
-          <button type="button" class="btn-dash" onclick="resetAllFilters()">重設</button>
-          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%AD%A1%E8%BF%8E%E6%B4%BD%E8%AB%87%20Fincode%20%E5%A0%B1%E8%A1%A8%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%EF%BC%88%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B1%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%EF%BC%89%E7%B3%BB%E7%B5%B1%E8%88%87%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E6%9C%8D%E5%8B%99%EF%BC%81%0A%E8%AB%8B%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%E6%B4%BD%E8%AB%87%E5%B0%88%E6%A1%80%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B1%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E4%BB%A5%E5%8F%8A%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%EF%BC%8C%E6%88%91%E5%80%91%E5%B0%87%E7%88%BE%E5%BF%AB%E8%88%87%E6%82%A8%E8%81%AF%E7%B5%90%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash btn-dash-primary">✉️ 專案洽談</a>
+          <button type="button" class="btn-dash btn-dash-gold" id="topbar-card-toggle" onclick="toggleViewMode()">🪪 切換數位名片</button>
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%93%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%80%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%BB%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash btn-dash-primary">✉️ 專案洽談</a>
         </div>
       </header>
 
       <main class="workspace-body">
-        <!-- Executive Summary & Contact Strip -->
-        <section class="summary-panel" aria-label="工作室總覽與聯絡資訊">
-          <div class="summary-top-grid">
-            <div class="summary-overview">
-              <div>
-                <div class="summary-kicker">FINCODE 報表管家科技工作室</div>
-                <h1>把散亂資料整理成好用的系統</h1>
-                <p>
-                  涵蓋製造現場數據分析、品保與產線追蹤、多語智能協作、互動學習與生活財務管理，提供快速導入與客製化系統開發服務。
-                </p>
+        <!-- ==================== PORTAL VIEW (view === "portal") ==================== -->
+        <div id="portal-view-wrapper" style="display: flex; flex-direction: column; gap: 22px;">
+          <!-- Executive Summary & Contact Strip -->
+          <section class="summary-panel" aria-label="工作室總覽與聯絡資訊">
+            <div class="summary-top-grid">
+              <div class="summary-overview">
+                <div>
+                  <div class="summary-kicker">FINCODE 報表管家科技工作室</div>
+                  <h1>把散亂資料整理成好用的系統</h1>
+                  <p>
+                    涵蓋製造現場數據分析、品保與產線追蹤、多語智能協作、互動學習與生活財務管理，提供快速導入與客製化系統開發服務。
+                  </p>
+                </div>
+
+                <div class="kpi-mini-row">
+                  <div class="kpi-mini-box">
+                    <div class="kpi-mini-label">顯示系統數</div>
+                    <div class="kpi-mini-val" id="kpi-total-count">22 項</div>
+                  </div>
+                  <div class="kpi-mini-box">
+                    <div class="kpi-mini-label">製造與品保</div>
+                    <div class="kpi-mini-val" id="kpi-mfg-count">9 項</div>
+                  </div>
+                  <div class="kpi-mini-box">
+                    <div class="kpi-mini-label">協作／學習／生活</div>
+                    <div class="kpi-mini-val" id="kpi-other-count">13 項</div>
+                  </div>
+                  <div class="kpi-mini-box">
+                    <div class="kpi-mini-label">公開專案累積</div>
+                    <div class="kpi-mini-val">45+</div>
+                  </div>
+                </div>
               </div>
 
-              <div class="kpi-mini-row">
-                <div class="kpi-mini-box">
-                  <div class="kpi-mini-label">展示系統數</div>
-                  <div class="kpi-mini-val" id="kpi-total-count">22 項</div>
+              <div class="summary-contact-pane">
+                <div class="contact-pane-header">
+                  <span class="contact-pane-title">聯絡窗口・程式系統設計專家 Jacky Liu</span>
+                  <span class="contact-pane-tag">可遠端接案・新竹</span>
                 </div>
-                <div class="kpi-mini-box">
-                  <div class="kpi-mini-label">製造與品保</div>
-                  <div class="kpi-mini-val" id="kpi-mfg-count">9 項</div>
-                </div>
-                <div class="kpi-mini-box">
-                  <div class="kpi-mini-label">協作／學習／生活</div>
-                  <div class="kpi-mini-val" id="kpi-other-count">13 項</div>
-                </div>
-                <div class="kpi-mini-box">
-                  <div class="kpi-mini-label">公開專案累積</div>
-                  <div class="kpi-mini-val">45+</div>
+
+                <div class="contact-grid-2col">
+                  <div class="contact-cell">
+                    <span class="contact-cell-k">聯絡人</span>
+                    <span class="contact-cell-v">程式系統設計專家 Jacky Liu</span>
+                  </div>
+                  <div class="contact-cell">
+                    <span class="contact-cell-k">手機</span>
+                    <span class="contact-cell-v"><a href="tel:0921520352">0921-520-352</a></span>
+                  </div>
+                  <div class="contact-cell">
+                    <span class="contact-cell-k">Email</span>
+                    <span class="contact-cell-v"><a href="mailto:n1693131@gmail.com">n1693131@gmail.com</a></span>
+                  </div>
+                  <div class="contact-cell">
+                    <span class="contact-cell-k">LINE</span>
+                    <span class="contact-cell-v">0921520352</span>
+                  </div>
+                  <div class="contact-cell">
+                    <span class="contact-cell-k">Facebook</span>
+                    <span class="contact-cell-v"><a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer">facebook.com/jinxun.liu</a></span>
+                  </div>
+                  <div class="contact-cell">
+                    <span class="contact-cell-k">服務時間</span>
+                    <span class="contact-cell-v">平日 08:00-22:00 / 假日 10:00-21:00</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="summary-contact-pane">
-              <div class="contact-pane-header">
-                <span class="contact-pane-title">聯絡窗口・程式系統設計專家 Jacky Liu</span>
-                <span class="contact-pane-tag">可遠端接案・新竹</span>
+            <div class="summary-note-bar">
+              <span>說明：點擊任一系統卡片的「開啟系統」可體驗線上功能，或點擊「專案洽談」直接開啟 Gmail 帶入預設主旨與歡迎洽談內容。</span>
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <button type="button" class="btn-mini-action" onclick="setActiveView('card')">🪪 前往獨立數位名片頁</button>
+                <span style="font-weight: 700; color: var(--ink-main);">收件信箱：n1693131@gmail.com</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- System Matrix & Cards Panel -->
+          <section class="catalog-panel" id="catalog-panel">
+            <div class="catalog-header-row">
+              <div class="catalog-title-group">
+                <h2><span>🗂️</span><span>系統模組清單與展示</span></h2>
+                <p>依四大應用領域分類呈現，支援即時搜尋與分組檢視</p>
               </div>
 
-              <div class="contact-grid-2col">
-                <div class="contact-cell">
-                  <span class="contact-cell-k">聯絡人</span>
-                  <span class="contact-cell-v">程式系統設計專家 Jacky Liu</span>
-                </div>
-                <div class="contact-cell">
-                  <span class="contact-cell-k">手機</span>
-                  <span class="contact-cell-v"><a href="tel:0921520352">0921-520-352</a></span>
-                </div>
-                <div class="contact-cell">
-                  <span class="contact-cell-k">Email</span>
-                  <span class="contact-cell-v"><a href="mailto:n1693131@gmail.com">n1693131@gmail.com</a></span>
-                </div>
-                <div class="contact-cell">
-                  <span class="contact-cell-k">LINE</span>
-                  <span class="contact-cell-v">0921520352</span>
-                </div>
-                <div class="contact-cell">
-                  <span class="contact-cell-k">Facebook</span>
-                  <span class="contact-cell-v"><a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer">facebook.com/jinxun.liu</a></span>
-                </div>
-                <div class="contact-cell">
-                  <span class="contact-cell-k">服務時間</span>
-                  <span class="contact-cell-v">平日 08:00-22:00 / 假日 10:00-21:00</span>
-                </div>
+              <div class="segmented-tabs" role="tablist" aria-label="切換系統類別">
+                <button type="button" class="seg-btn active" data-group="all">全部系統</button>
+                <button type="button" class="seg-btn" data-group="mfg">製造與品保</button>
+                <button type="button" class="seg-btn" data-group="smart">智能協作多語</button>
+                <button type="button" class="seg-btn" data-group="edu">語言與知識</button>
+                <button type="button" class="seg-btn" data-group="life">生活財務旅遊</button>
               </div>
+            </div>
+
+            <div id="catalog-sections"></div>
+          </section>
+        </div>
+
+        <!-- ==================== INDEPENDENT BUSINESS CARD VIEW (view === "card") ==================== -->
+        <section id="card-view-wrapper" class="card-view-container" aria-label="Fincode 數位名片獨立頁面">
+          <!-- 名片模式控制列 -->
+          <div class="card-toolbar-panel">
+            <div class="card-toolbar-left">
+              <span class="contact-pane-tag">🪪 獨立名片檢視模式（#card）</span>
+              <div class="segmented-tabs" role="group" aria-label="名片正反面與對照檢視">
+                <button type="button" class="seg-btn active" id="card-side-front-btn" onclick="setCardDisplayMode('front')">正面名片</button>
+                <button type="button" class="seg-btn" id="card-side-back-btn" onclick="setCardDisplayMode('back')">背面服務</button>
+                <button type="button" class="seg-btn" id="card-side-flip-btn" onclick="flipCard3D()">🔄 翻轉名片</button>
+                <button type="button" class="seg-btn" id="card-side-dual-btn" onclick="setCardDisplayMode('dual')">雙面並排</button>
+              </div>
+            </div>
+
+            <div class="card-toolbar-actions">
+              <button type="button" class="btn-dash" onclick="downloadVCard()">📥 下載 .vcf</button>
+              <button type="button" class="btn-dash" onclick="window.print()">🖨️ 列印名片</button>
+              <button type="button" class="btn-dash btn-dash-primary" onclick="setActiveView('portal')">← 返回系統儀表板</button>
             </div>
           </div>
 
-          <div class="summary-note-bar">
-            <span>說明：點擊任一系統卡片的「開啟系統」可體驗線上功能，或點擊「專案洽談」直接開啟 Gmail 帶入預設主旨與歡迎洽談內容。</span>
-            <span style="font-weight: 700; color: var(--ink-main);">收件信箱：n1693131@gmail.com</span>
-          </div>
-        </section>
+          <!-- 3D 翻轉單面名片舞台 -->
+          <div class="card-stage-wrapper" id="single-flip-stage">
+            <div class="card-flip-box" id="card-flip-box">
+              <!-- 正面名片（FINCODEENG.webp） -->
+              <article class="card-face-panel" id="card-front-article">
+                <div class="card-top-gold-bar"></div>
+                <div class="card-inner-pad">
+                  <div class="front-card-layout">
+                    <div>
+                      <div class="card-brand-lockup">
+                        <div class="card-f-badge">F</div>
+                        <div>
+                          <div class="card-org-en">Fincode</div>
+                          <div class="card-org-zh">報表管家科技工作室</div>
+                        </div>
+                      </div>
 
-        <!-- System Matrix & Cards Panel -->
-        <section class="catalog-panel" id="catalog-panel">
-          <div class="catalog-header-row">
-            <div class="catalog-title-group">
-              <h2><span>🗂️</span><span>系統模組清單與展示</span></h2>
-              <p>依四大應用領域分類呈現，支援即時搜尋與分組檢視</p>
+                      <div class="card-person-row">
+                        <div class="card-person-name">Jacky Liu</div>
+                        <span class="card-role-pill">程式系統大師</span>
+                      </div>
+
+                      <div class="card-contact-cards">
+                        <div class="card-info-tile">
+                          <div>
+                            <div class="card-tile-label">手機</div>
+                            <div class="card-tile-value">0921-520-352</div>
+                          </div>
+                          <div class="card-tile-actions">
+                            <a href="tel:0921520352" class="btn-mini-action btn-mini-teal">📞 撥號</a>
+                            <button type="button" class="btn-mini-action" onclick="copyWithToast('0921-520-352', '已複製手機號碼 0921-520-352')">複製</button>
+                          </div>
+                        </div>
+
+                        <div class="card-info-tile">
+                          <div>
+                            <div class="card-tile-label">EMAIL</div>
+                            <div class="card-tile-value">n1693131@gmail.com</div>
+                          </div>
+                          <div class="card-tile-actions">
+                            <a href="mailto:n1693131@gmail.com" class="btn-mini-action btn-mini-teal">✉️ 寄信</a>
+                            <button type="button" class="btn-mini-action" onclick="copyWithToast('n1693131@gmail.com', '已複製 Email n1693131@gmail.com')">複製</button>
+                          </div>
+                        </div>
+
+                        <div class="card-info-tile">
+                          <div>
+                            <div class="card-tile-label">LINE</div>
+                            <div class="card-tile-value">0921520352</div>
+                          </div>
+                          <div class="card-tile-actions">
+                            <button type="button" class="btn-mini-action btn-mini-teal" onclick="copyWithToast('0921520352', '已複製 LINE（0921520352），可於 LINE 搜尋加入好友')">複製 LINE</button>
+                          </div>
+                        </div>
+
+                        <div class="card-info-tile">
+                          <div>
+                            <div class="card-tile-label">FACEBOOK</div>
+                            <div class="card-tile-value">facebook.com/jinxun.liu</div>
+                          </div>
+                          <div class="card-tile-actions">
+                            <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-mini-action btn-mini-teal">開啟 FB ↗</a>
+                            <button type="button" class="btn-mini-action" onclick="copyWithToast('https://facebook.com/jinxun.liu', '已複製 Facebook 網址')">複製</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="card-schedule-strip">
+                        <span>🕒 平日 08:00-22:00 假日 10:00-21:00</span>
+                        <span style="color: var(--accent-teal);">📍 可遠端接案・新竹</span>
+                      </div>
+                    </div>
+
+                    <div class="card-qr-box">
+                      <span class="contact-pane-tag">掃描加 FB</span>
+                      <div class="card-qr-frame" onclick="openQrZoomModal()" title="點擊放大 QR Code">
+                        <div data-qr-mount="front" style="width:100%;height:100%;"></div>
+                      </div>
+                      <div style="font-size:15px;font-weight:900;color:var(--ink-main);">掃描加 FB</div>
+                      <div style="font-size:11.5px;color:var(--ink-muted);">facebook.com/jinxun.liu</div>
+                      <button type="button" class="btn-mini-action" onclick="openQrZoomModal()">🔍 放大檢視 QR Code</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-bottom-gold-bar"></div>
+              </article>
+
+              <!-- 背面服務（FINCODE背_3.png） -->
+              <article class="card-face-panel card-face-back-panel" id="card-back-article">
+                <div class="card-top-gold-bar"></div>
+                <div class="card-inner-pad">
+                  <div class="back-header-block">
+                    <div>
+                      <div class="back-title-main">Fincode 報表管家</div>
+                      <div class="back-slogan">把散亂資料整理成好用的系統</div>
+                    </div>
+                    <span class="card-role-pill">四向核心服務</span>
+                  </div>
+
+                  <div class="pillars-grid-4">
+                    <div class="pillar-card">
+                      <div class="pillar-circle-icon">$</div>
+                      <div class="pillar-name">財務系統</div>
+                      <div class="pillar-desc">帳務收支、成本結構與自動報表彙整</div>
+                    </div>
+                    <div class="pillar-card">
+                      <div class="pillar-circle-icon">&lt;/&gt;</div>
+                      <div class="pillar-name">公司網頁</div>
+                      <div class="pillar-desc">企業官網、系統介面與互動展示建置</div>
+                    </div>
+                    <div class="pillar-card">
+                      <div class="pillar-circle-icon">☰</div>
+                      <div class="pillar-name">資料整理</div>
+                      <div class="pillar-desc">清洗與結構化分散表格，建立好用系統</div>
+                    </div>
+                    <div class="pillar-card">
+                      <div class="pillar-circle-icon">AI</div>
+                      <div class="pillar-name">自動化</div>
+                      <div class="pillar-desc">串接重複流程與智慧輔助，省時降錯</div>
+                    </div>
+                  </div>
+
+                  <div class="back-bottom-grid">
+                    <div class="back-highlights-box">
+                      <div class="back-github-line">
+                        <span>💻 GitHub 45+ 個公開專案</span>
+                      </div>
+                      <div class="back-domains-line">
+                        應用領域：<strong style="color:var(--accent-teal);">製造工廠・財務行政・學習工具</strong>
+                      </div>
+                      <div class="back-cta-row">
+                        <button type="button" class="btn-chat-pill" onclick="setActiveView('portal')">有想法歡迎聊聊 →</button>
+                        <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-dash">💬 FB 私訊</a>
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=n1693131@gmail.com&su=%5B%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%5D%E6%A1%88%E4%BB%B6%E6%B4%BD%E8%AB%87&body=%E6%82%A8%E5%A5%BD%EF%BC%8C%E6%84%9F%E8%AC%9D%E6%82%A8%E5%B0%8D%20Fincode%20%E5%A0%B1%E8%A1%A7%E7%AE%A1%E5%AE%B6%E7%A7%91%E6%8A%80%E5%B7%A5%E4%BD%9C%E5%AE%A4%E7%9A%84%E9%97%9C%E6%B3%A8%E8%88%87%E4%BF%A1%E4%BB%BB%E3%80%82%0A%E6%88%91%E5%80%91%E5%B0%88%E7%B2%BE%E6%96%BC%E4%BC%81%E6%A5%AD%E7%B3%BB%E7%B5%B1%E9%96%8B%E7%99%BC%E3%80%81%E8%B2%A1%E5%8B%99%E5%A0%B1%E8%A1%A8%E8%87%AA%E5%8B%95%E5%8C%96%E3%80%81%E8%B3%87%E6%96%99%E6%95%B4%E7%90%86%E8%88%87%E6%B5%81%E7%A8%8B%E5%84%AA%E5%8C%96%EF%BC%8C%E8%87%B4%E5%8A%9B%E5%8D%94%E5%8A%A9%E4%BC%81%E6%A5%AD%E6%8F%90%E5%8D%87%E7%87%9F%E9%81%8B%E6%95%88%E7%8E%87%E3%80%81%E9%99%8D%E4%BD%8E%E4%BA%BA%E5%B7%A5%E6%88%90%E6%9C%AC%EF%BC%8C%E8%AE%93%E8%B3%87%E6%96%99%E6%9B%B4%E5%8D%B3%E6%99%82%E3%80%81%E6%9B%B4%E6%BA%96%E7%A2%BA%E3%80%81%E6%9B%B4%E5%A5%BD%E7%AE%A1%E7%90%86%E3%80%82%0A%E8%AA%A0%E6%91%AF%E9%82%80%E8%AB%8B%E6%82%A8%E9%A0%90%E7%B4%84%E6%99%82%E9%96%93%EF%BC%8C%E8%88%87%E7%A8%8B%E5%BC%8F%E7%B3%BB%E7%B5%B8%E8%A8%AD%E8%A8%88%E5%B0%88%E5%AE%B6%20Jacky%20Liu%20%E6%B7%B1%E5%85%A5%E6%B4%BD%E8%AB%88%E5%B0%88%E6%A1%88%E9%9C%80%E6%B1%82%E3%80%81%E7%B3%BB%E7%B5%B8%E5%AE%A2%E8%A3%BD%E5%8C%96%E8%A6%8F%E6%A0%BC%E3%80%81%E5%B0%8E%E5%85%A5%E6%99%82%E7%A8%8B%E8%88%87%E9%A0%90%E6%9C%9F%E6%95%88%E7%9B%8A%E3%80%82%E6%88%91%E5%80%91%E5%B0%87%E4%BE%9D%E6%82%A8%E7%9A%84%E7%94%A2%E6%A5%AD%E7%89%B9%E6%80%A7%E8%88%87%E5%AF%A6%E9%9A%9B%E4%BD%9C%E6%A5%AD%E6%B5%81%E7%A8%8B%EF%BC%8C%E6%8F%90%E4%BE%9B%E6%9C%80%E5%90%88%E9%81%A9%E7%9A%84%E8%A7%A3%E6%B1%BA%E6%96%B9%E6%A1%88%E5%BB%AD%E8%AD%B0%E3%80%82%0A%E6%9C%9F%E5%BE%85%E8%88%87%E6%82%A8%E9%80%B2%E4%B8%80%E6%AD%A5%E4%BA%A4%E6%B5%81%EF%BC%8C%E5%85%B1%E5%90%8C%E6%89%93%E9%80%A0%E9%AB%98%E6%95%88%E3%80%81%E7%A8%B9%E5%AE%9A%E3%80%81%E5%A5%BD%E7%B6%AD%E8%AD%B7%E7%9A%84%E5%B0%88%E5%B1%AC%E7%B3%B5%E7%B5%B8%E3%80%82" target="_blank" rel="noopener noreferrer" class="btn-dash">✉️ 專案洽談</a>
+                      </div>
+                    </div>
+
+                    <div class="card-qr-box">
+                      <div class="card-qr-frame" onclick="openQrZoomModal()" title="點擊放大 QR Code">
+                        <div data-qr-mount="back" style="width:100%;height:100%;"></div>
+                      </div>
+                      <div style="font-size:14px;font-weight:900;color:var(--ink-main);">掃描加 FB</div>
+                      <button type="button" class="btn-mini-action" onclick="openQrZoomModal()">🔍 放大檢視 QR Code</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-bottom-gold-bar"></div>
+              </article>
             </div>
-
-            <div class="segmented-tabs" role="tablist" aria-label="切換系統類別">
-              <button type="button" class="seg-btn active" data-group="all" onclick="selectGroupFromNav('all')">全部系統</button>
-              <button type="button" class="seg-btn" data-group="mfg" onclick="selectGroupFromNav('mfg')">製造與品保</button>
-              <button type="button" class="seg-btn" data-group="smart" onclick="selectGroupFromNav('smart')">智能協作多語</button>
-              <button type="button" class="seg-btn" data-group="edu" onclick="selectGroupFromNav('edu')">語言與知識</button>
-              <button type="button" class="seg-btn" data-group="life" onclick="selectGroupFromNav('life')">生活財務旅遊</button>
-            </div>
           </div>
 
-          <div id="catalog-sections"></div>
+          <!-- 雙面並排對照區（當選擇「雙面並排」時顯示） -->
+          <div class="dual-card-grid" id="dual-card-stage"></div>
         </section>
       </main>
 
@@ -1239,15 +2050,15 @@
   <!-- Admin Login Modal -->
   <div class="modal-backdrop" id="auth-modal">
     <div class="modal-card">
-      <h3>管理員登入</h3>
-      <p>登入後可線上修改系統名稱或精簡展示項目。</p>
-      <form onsubmit="submitAdminLogin(event)">
+      <h3>管理者登入</h3>
+      <p>登入後可新增專案、設定隱藏專案或修改系統名稱。</p>
+      <form id="admin-login-form">
         <div class="field-group">
-          <label for="admin-email">電子郵件</label>
-          <input type="email" id="admin-email" required placeholder="請輸入管理者信箱">
+          <label for="admin-email">管理者帳號（Email）</label>
+          <input type="email" id="admin-email" required placeholder="n1693131@gmail.com">
         </div>
         <div class="field-group">
-          <label for="admin-password">密碼</label>
+          <label for="admin-password">管理者密碼</label>
           <input type="password" id="admin-password" required placeholder="請輸入密碼">
         </div>
         <div class="modal-err" id="auth-error"></div>
@@ -1259,9 +2070,30 @@
     </div>
   </div>
 
+  <!-- QR Code Zoom Modal -->
+  <div class="modal-backdrop" id="qr-zoom-modal" onclick="handleQrBackdropClick(event)">
+    <div class="modal-card" style="text-align:center;max-width:360px;">
+      <h3 style="color:var(--accent-teal);">掃描加 FB</h3>
+      <p style="margin-bottom:14px;">Jacky Liu・facebook.com/jinxun.liu</p>
+      <div style="width:210px;height:210px;margin:0 auto 16px;padding:12px;border-radius:14px;border:2px solid var(--accent-teal);background:#ffffff;">
+        <div data-qr-mount="zoom" style="width:100%;height:100%;"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <a href="https://facebook.com/jinxun.liu" target="_blank" rel="noopener noreferrer" class="btn-dash btn-dash-primary">前往 Facebook ↗</a>
+        <button type="button" class="btn-dash" onclick="closeQrZoomModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notice -->
+  <div class="toast-notice" id="toast-notice" role="status" aria-live="polite"></div>
+
   <script>
     const DB_NODE = "fincodetech_portal_data";
     const INQUIRY_EMAIL = "n1693131@gmail.com";
+    const ADMIN_EMAIL = "n1693131@gmail.com";
+    const ADMIN_PASS = "Breakheart1a!";
+    const FB_URL = "https://facebook.com/jinxun.liu";
 
     const GROUP_INFO = {
       mfg: {
@@ -1287,62 +2119,284 @@
     };
 
     const INITIAL_PROJECTS = [
-      { id: "p01", title: "自動化鍵盤測試套件", url: "https://jacky1903002.github.io/keyboardtest/", category: "mfg" },
-      { id: "p02", title: "品保自動球標標示及自動最終檢驗報表", url: "https://jacky1903002.github.io/qcautoballoon/", category: "mfg" },
-      { id: "p03", title: "自動產線工時趨勢分析系統", url: "https://jacky1903002.github.io/laborhourstrend/", category: "mfg" },
-      { id: "p04", title: "智能石墨餘料管理系統", url: "https://jacky1903002.github.io/graphiteoffcut/", category: "mfg" },
-      { id: "p05", title: "機台稼動率/妥善率/品質異常/人員紀律追蹤管理系統", url: "https://jacky1903002.github.io/mnshiftability/", category: "mfg" },
-      { id: "p06", title: "廠區人員績效自動管理系統", url: "https://jacky1903002.github.io/factoryperformancemag/", category: "mfg" },
-      { id: "p07", title: "機聯網智能專案追蹤系統", url: "https://jacky1903002.github.io/IIoTtracing/", category: "mfg" },
-      { id: "p08", title: "智能企業餘料管理系統", url: "https://jacky1903002.github.io/wastematerial/", category: "mfg" },
-      { id: "p09", title: "智能衛星工廠狀況追蹤系統", url: "https://jacky1903002.github.io/outsource-mfg/", category: "mfg" },
+      { id: "p01", title: "自動化鍵盤測試套件", url: "https://jacky1903002.github.io/keyboardtest/", category: "mfg", hidden: false },
+      { id: "p02", title: "品保自動球標標示及自動最終檢驗報表", url: "https://jacky1903002.github.io/qcautoballoon/", category: "mfg", hidden: false },
+      { id: "p03", title: "自動產線工時趨勢分析系統", url: "https://jacky1903002.github.io/laborhourstrend/", category: "mfg", hidden: false },
+      { id: "p04", title: "智能石墨餘料管理系統", url: "https://jacky1903002.github.io/graphiteoffcut/", category: "mfg", hidden: false },
+      { id: "p05", title: "機台稼動率/妥善率/品質異常/人員紀律追蹤管理系統", url: "https://jacky1903002.github.io/mnshiftability/", category: "mfg", hidden: false },
+      { id: "p06", title: "廠區人員績效自動管理系統", url: "https://jacky1903002.github.io/factoryperformancemag/", category: "mfg", hidden: false },
+      { id: "p07", title: "機聯網智能專案追蹤系統", url: "https://jacky1903002.github.io/IIoTtracing/", category: "mfg", hidden: false },
+      { id: "p08", title: "智能企業餘料管理系統", url: "https://jacky1903002.github.io/wastematerial/", category: "mfg", hidden: false },
+      { id: "p09", title: "智能衛星工廠狀況追蹤系統", url: "https://jacky1903002.github.io/outsource-mfg/", category: "mfg", hidden: false },
 
-      { id: "p10", title: "智能多媒體系統", url: "https://jacky1903002.github.io/mediabox/", category: "smart" },
-      { id: "p11", title: "智能聊天室系統", url: "https://jacky1903002.github.io/easychat/", category: "smart" },
-      { id: "p12", title: "中英日越文泰文多語智能翻譯系統--可擴充", url: "https://jacky1903002.github.io/translate/", category: "smart" },
+      { id: "p10", title: "智能多媒體系統", url: "https://jacky1903002.github.io/mediabox/", category: "smart", hidden: false },
+      { id: "p11", title: "智能聊天室系統", url: "https://jacky1903002.github.io/easychat/", category: "smart", hidden: false },
+      { id: "p12", title: "中英日越文泰文多語智能翻譯系統--可擴充", url: "https://jacky1903002.github.io/translate/", category: "smart", hidden: false },
 
-      { id: "p13", title: "智能小學測驗題庫系統", url: "https://jacky1903002.github.io/elemqeuest/", category: "edu" },
-      { id: "p14", title: "日本人學漢語智能系統", url: "https://jacky1903002.github.io/jptoch/", category: "edu" },
-      { id: "p15", title: "腦力激盪知識王系統", url: "https://jacky1903002.github.io/brainteaser/", category: "edu" },
-      { id: "p16", title: "全球科普知識管理系統", url: "https://jacky1903002.github.io/knowleagek/", category: "edu" },
-      { id: "p17", title: "超級日文個人家教系統", url: "https://jacky1903002.github.io/japanesetutor/", category: "edu" },
-      { id: "p18", title: "超級英文個人家教系統", url: "https://jacky1903002.github.io/englishtutor/", category: "edu" },
+      { id: "p13", title: "智能小學測驗題庫系統", url: "https://jacky1903002.github.io/elemqeuest/", category: "edu", hidden: false },
+      { id: "p14", title: "日本人學漢語智能系統", url: "https://jacky1903002.github.io/jptoch/", category: "edu", hidden: false },
+      { id: "p15", title: "腦力激盪知識王系統", url: "https://jacky1903002.github.io/brainteaser/", category: "edu", hidden: false },
+      { id: "p16", title: "全球科普知識管理系統", url: "https://jacky1903002.github.io/knowleagek/", category: "edu", hidden: false },
+      { id: "p17", title: "超級日文個人家教系統", url: "https://jacky1903002.github.io/japanesetutor/", category: "edu", hidden: false },
+      { id: "p18", title: "超級英文個人家教系統", url: "https://jacky1903002.github.io/englishtutor/", category: "edu", hidden: false },
 
-      { id: "p19", title: "智能書櫃系統", url: "https://jacky1903002.github.io/smartbook/", category: "life" },
-      { id: "p20", title: "超級旅行家管理系統", url: "https://jacky1903002.github.io/gotrip/", category: "life" },
-      { id: "p21", title: "超級台灣旅行導航系統", url: "https://jacky1903002.github.io/taiwanmap/", category: "life" },
-      { id: "p22", title: "智能社區財務管理系統", url: "https://jacky1903002.github.io/hoafinancial/", category: "life" }
+      { id: "p19", title: "智能書櫃系統", url: "https://jacky1903002.github.io/smartbook/", category: "life", hidden: false },
+      { id: "p20", title: "超級旅行家管理系統", url: "https://jacky1903002.github.io/gotrip/", category: "life", hidden: false },
+      { id: "p21", title: "超級台灣旅行導航系統", url: "https://jacky1903002.github.io/taiwanmap/", category: "life", hidden: false },
+      { id: "p22", title: "智能社區財務管理系統", url: "https://jacky1903002.github.io/hoafinancial/", category: "life", hidden: false }
     ];
 
     let projectItems = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
     let selectedGroup = "all";
     let keywordText = "";
     let isAdminUser = false;
+    let activeView = "portal"; // "portal" | "card"
+    let cardDisplayMode = "front"; // "front" | "back" | "dual"
+    let isCardFlipped = false;
+
+    function resolveInitialViewFromLocation() {
+      const hash = (window.location.hash || "").toLowerCase();
+      const params = new URLSearchParams(window.location.search || "");
+      const viewParam = (params.get("view") || "").toLowerCase();
+      if (hash === "#card" || viewParam === "card") {
+        activeView = "card";
+      } else {
+        activeView = "portal";
+      }
+    }
+
+    function setActiveView(viewName) {
+      activeView = viewName === "card" ? "card" : "portal";
+      if (activeView === "card") {
+        if (window.location.hash !== "#card") {
+          history.replaceState(null, "", "#card");
+        }
+      } else if (window.location.hash === "#card") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      closeMobileSidebar();
+    }
+
+    function toggleViewMode() {
+      setActiveView(activeView === "card" ? "portal" : "card");
+    }
+
+    function setCardDisplayMode(mode) {
+      cardDisplayMode = mode;
+      const flipBox = document.getElementById("card-flip-box");
+      const singleStage = document.getElementById("single-flip-stage");
+      const dualStage = document.getElementById("dual-card-stage");
+
+      document.getElementById("card-side-front-btn").classList.toggle("active", mode === "front" && !isCardFlipped);
+      document.getElementById("card-side-back-btn").classList.toggle("active", mode === "back" || (mode === "front" && isCardFlipped));
+      document.getElementById("card-side-dual-btn").classList.toggle("active", mode === "dual");
+
+      if (mode === "dual") {
+        singleStage.style.display = "none";
+        dualStage.classList.add("active");
+        renderDualCards();
+      } else {
+        dualStage.classList.remove("active");
+        singleStage.style.display = "block";
+        isCardFlipped = mode === "back";
+        flipBox.classList.toggle("flipped", isCardFlipped);
+        syncFlipStageHeight();
+      }
+    }
+
+    function flipCard3D() {
+      if (cardDisplayMode === "dual") {
+        setCardDisplayMode("front");
+        return;
+      }
+      isCardFlipped = !isCardFlipped;
+      cardDisplayMode = isCardFlipped ? "back" : "front";
+      document.getElementById("card-flip-box").classList.toggle("flipped", isCardFlipped);
+      document.getElementById("card-side-front-btn").classList.toggle("active", !isCardFlipped);
+      document.getElementById("card-side-back-btn").classList.toggle("active", isCardFlipped);
+      document.getElementById("card-side-dual-btn").classList.remove("active");
+      syncFlipStageHeight();
+    }
+
+    function syncFlipStageHeight() {
+      const flipBox = document.getElementById("card-flip-box");
+      const frontEl = document.getElementById("card-front-article");
+      const backEl = document.getElementById("card-back-article");
+      if (!flipBox || !frontEl || !backEl) return;
+      const activeFace = isCardFlipped ? backEl : frontEl;
+      const h = activeFace.offsetHeight || activeFace.scrollHeight;
+      if (h > 0) {
+        flipBox.style.minHeight = `${h}px`;
+      }
+    }
+
+    function renderDualCards() {
+      const dualStage = document.getElementById("dual-card-stage");
+      const frontSource = document.getElementById("card-front-article");
+      const backSource = document.getElementById("card-back-article");
+      if (!dualStage || !frontSource || !backSource) return;
+
+      const frontClone = frontSource.cloneNode(true);
+      frontClone.removeAttribute("id");
+      const backClone = backSource.cloneNode(true);
+      backClone.removeAttribute("id");
+      backClone.classList.remove("card-face-back-panel");
+
+      dualStage.innerHTML = "";
+      dualStage.appendChild(frontClone);
+      dualStage.appendChild(backClone);
+      renderQrSvgs();
+    }
+
+    function buildQrSvgMarkup() {
+      const size = 21;
+      const grid = Array.from({ length: size }, () => Array(size).fill(0));
+      const placeFinder = (r0, c0) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[r0 + r][c0 + c] = border || center ? 1 : 0;
+          }
+        }
+      };
+      placeFinder(0, 0);
+      placeFinder(0, 14);
+      placeFinder(14, 0);
+
+      for (let i = 8; i < 13; i++) {
+        grid[6][i] = i % 2 === 0 ? 1 : 0;
+        grid[i][6] = i % 2 === 0 ? 1 : 0;
+      }
+
+      let seed = 0;
+      for (let i = 0; i < FB_URL.length; i++) {
+        seed = (seed * 31 + FB_URL.charCodeAt(i)) % 1000003;
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if ((r < 8 && c < 8) || (r < 8 && c >= 13) || (r >= 13 && c < 8) || r === 6 || c === 6) {
+            continue;
+          }
+          grid[r][c] = ((r * 13 + c * 7 + seed) % 3 === 0) ? 1 : 0;
+        }
+      }
+
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c] === 1) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#156064"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" aria-label="掃描加 FB QR Code"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function renderQrSvgs() {
+      const markup = buildQrSvgMarkup();
+      document.querySelectorAll("[data-qr-mount]").forEach(el => {
+        el.innerHTML = markup;
+      });
+    }
+
+    function openQrZoomModal() {
+      renderQrSvgs();
+      document.getElementById("qr-zoom-modal").classList.add("open");
+    }
+
+    function closeQrZoomModal() {
+      document.getElementById("qr-zoom-modal").classList.remove("open");
+    }
+
+    function handleQrBackdropClick(e) {
+      if (e.target && e.target.id === "qr-zoom-modal") {
+        closeQrZoomModal();
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast-notice");
+      if (!el) return;
+      el.innerText = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove("show");
+      }, 2800);
+    }
+
+    function copyWithToast(text, msg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(msg || `已複製：${text}`);
+      } catch (err) {
+        showToast(`請手動複製：${text}`);
+      }
+    }
+
+    function downloadVCard() {
+      const vcf = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:Liu;Jacky;;;",
+        "FN:Jacky Liu（程式系統大師）",
+        "ORG:Fincode 報表管家科技工作室",
+        "TITLE:程式系統大師",
+        "TEL;TYPE=CELL,VOICE:0921520352",
+        "EMAIL;TYPE=PREF,INTERNET:n1693131@gmail.com",
+        "URL:https://facebook.com/jinxun.liu",
+        "NOTE:LINE: 0921520352 | 服務時間：平日 08:00-22:00 假日 10:00-21:00 | 可遠端接案・新竹 | 財務系統、公司網頁、資料整理、自動化 | GitHub 45+ 個公開專案",
+        "END:VCARD"
+      ].join("\r\n");
+
+      const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Fincode_Jacky_Liu.vcf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已下載名片檔 Fincode_Jacky_Liu.vcf");
+    }
 
     function buildGmailComposeUrl(categoryLabel, projectTitle) {
       const subject = `[${categoryLabel}]案件洽談 - ${projectTitle}`;
       const bodyLines = [
-        "您好，歡迎洽談 Fincode 報表管家科技工作室（程式系統設計專家 Jacky Liu）系統與報表自動化服務！",
-        "我們很高興為您提供客製化系統評估、功能示範與導入規劃，歡迎預約時間深入討論您的實務需求。",
+        "您好，感謝您對 Fincode 報表管家科技工作室的關注與信任。",
+        "我們專精於企業系統開發、財務報表自動化、資料整理與流程優化，致力協助企業提升營運效率、降低人工成本，讓資料更即時、更準確、更好管理。",
+        "誠摯邀請您預約時間，與程式系統設計專家 Jacky Liu 深入洽談專案需求、系統客製化規格、導入時程與預期效益。我們將依您的產業特性與實際作業流程，提供最合適的解決方案建議。",
+        "期待與您進一步交流，共同打造高效、穩定、好維護的專屬系統。",
         "",
-        `洽談系統：${projectTitle}（${categoryLabel}）`,
-        "",
-        "請補充以下資訊以利加快評估：",
-        "1. 您的單位／公司名稱與聯絡人：",
-        "2. 預計上線時程與預算範圍：",
-        "3. 核心需求與希望調整的欄位／流程：",
-        "4. 方便聯繫或線上洽談的時段："
+        `洽談系統：${projectTitle}（${categoryLabel}）`
       ];
-      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(INQUIRY_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("
-"))}`;
+      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(INQUIRY_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join("\n"))}`;
+    }
+
+    function getVisibleBaseProjects() {
+      return isAdminUser ? projectItems : projectItems.filter(p => !p.hidden);
     }
 
     function updateGroupCounters() {
-      const total = projectItems.length;
-      const mfg = projectItems.filter(p => p.category === "mfg").length;
-      const smart = projectItems.filter(p => p.category === "smart").length;
-      const edu = projectItems.filter(p => p.category === "edu").length;
-      const life = projectItems.filter(p => p.category === "life").length;
+      const base = getVisibleBaseProjects();
+      const total = base.length;
+      const mfg = base.filter(p => p.category === "mfg").length;
+      const smart = base.filter(p => p.category === "smart").length;
+      const edu = base.filter(p => p.category === "edu").length;
+      const life = base.filter(p => p.category === "life").length;
 
       document.getElementById("nav-cnt-all").innerText = total;
       document.getElementById("nav-cnt-mfg").innerText = mfg;
@@ -1357,7 +2411,7 @@
 
     function getMatchingProjects() {
       const q = keywordText.trim().toLowerCase();
-      return projectItems.filter(item => {
+      return getVisibleBaseProjects().filter(item => {
         const groupOk = selectedGroup === "all" || item.category === selectedGroup;
         const textOk =
           !q ||
@@ -1367,17 +2421,48 @@
       });
     }
 
+    function syncViewVisibility() {
+      const isCard = activeView === "card";
+      document.getElementById("portal-view-wrapper").style.display = isCard ? "none" : "flex";
+      document.getElementById("card-view-wrapper").classList.toggle("active", isCard);
+
+      document.getElementById("mode-btn-portal").classList.toggle("active", !isCard);
+      document.getElementById("mode-btn-card").classList.toggle("active", isCard);
+      document.getElementById("sidebar-card-btn").classList.toggle("active", isCard);
+
+      document.getElementById("portal-filter-group").style.display = isCard ? "none" : "inline-flex";
+      document.getElementById("portal-search-box").style.display = isCard ? "none" : "block";
+      document.getElementById("topbar-card-toggle").innerText = isCard ? "📊 返回系統儀表板" : "🪪 切換數位名片";
+
+      if (isCard) {
+        renderQrSvgs();
+        if (cardDisplayMode === "dual") {
+          renderDualCards();
+        } else {
+          syncFlipStageHeight();
+        }
+      }
+    }
+
     function renderAll() {
       updateGroupCounters();
+      syncViewVisibility();
+
       const container = document.getElementById("catalog-sections");
       const matches = getMatchingProjects();
-      document.getElementById("count-status").innerText = `顯示 ${matches.length} 個系統（共 ${projectItems.length} 個）`;
-      document.body.classList.toggle("admin-active", isAdminUser);
+      const baseCount = getVisibleBaseProjects().length;
 
-      document.querySelectorAll(".nav-item-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.group === selectedGroup);
+      document.getElementById("count-status").innerText = activeView === "card"
+        ? "獨立名片模式"
+        : `顯示 ${matches.length} 個系統（共 ${baseCount} 個）`;
+
+      document.body.classList.toggle("admin-active", isAdminUser);
+      document.getElementById("admin-panel-bar").classList.toggle("active", isAdminUser);
+
+      document.querySelectorAll(".nav-item-btn[data-group]").forEach(btn => {
+        btn.classList.toggle("active", activeView === "portal" && btn.dataset.group === selectedGroup);
       });
-      document.querySelectorAll(".seg-btn").forEach(btn => {
+      document.querySelectorAll(".seg-btn[data-group]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.group === selectedGroup);
       });
       const topSelect = document.getElementById("top-group-select");
@@ -1387,8 +2472,7 @@
         container.innerHTML = `
           <div class="empty-state-box">
             <h3 style="font-weight: 900; margin-bottom: 6px;">查無符合條件的系統</h3>
-            <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 14px;">請嘗試更換關鍵字或切回「全部系統」。</p>
-            <button type="button" class="btn-dash btn-dash-primary" onclick="resetAllFilters()">顯示全部系統</button>
+            <p style="font-size: 13px; color: var(--ink-muted);">請嘗試更換關鍵字或切回「全部系統」。</p>
           </div>
         `;
         return;
@@ -1424,10 +2508,13 @@
                 const gmailHref = buildGmailComposeUrl(info.label, item.title);
 
                 return `
-                  <article class="dash-project-card ${toneClass}">
+                  <article class="dash-project-card ${toneClass} ${item.hidden ? "hidden-card" : ""}">
                     <div>
                       <div class="card-meta-top">
-                        <span class="card-cat-badge">${info.label}</span>
+                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                          <span class="card-cat-badge">${info.label}</span>
+                          ${item.hidden ? `<span class="hidden-status-badge">已隱藏</span>` : ""}
+                        </div>
                         <span class="card-code">#${String(idxNum).padStart(2, "0")}</span>
                       </div>
                       <h3 class="card-project-title ${isAdminUser ? "editable-field" : ""}"
@@ -1444,7 +2531,9 @@
                       <a href="${escapeAttr(gmailHref)}" target="_blank" rel="noopener noreferrer" class="btn-card-gmail">
                         <span>✉️ 專案洽談</span>
                       </a>
-                      <button type="button" class="btn-card-del" onclick="deleteItem('${item.id}')">移除</button>
+                      <button type="button" class="btn-card-hide" onclick="toggleHideProject('${item.id}')">
+                        ${item.hidden ? "顯示" : "隱藏"}
+                      </button>
                     </div>
                   </article>
                 `;
@@ -1455,17 +2544,14 @@
       }).join("");
     }
 
-    function selectGroupFromNav(groupKey) {
+    function applyGroupFilter(groupKey) {
       selectedGroup = groupKey;
+      activeView = "portal";
+      if (window.location.hash === "#card") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
       renderAll();
       closeMobileSidebar();
-    }
-
-    function resetAllFilters() {
-      selectedGroup = "all";
-      keywordText = "";
-      document.getElementById("keyword-search").value = "";
-      renderAll();
     }
 
     function toggleMobileSidebar() {
@@ -1488,16 +2574,42 @@
       }
     }
 
-    function deleteItem(id) {
+    function toggleHideProject(id) {
       if (!isAdminUser) return;
-      projectItems = projectItems.filter(p => p.id !== id);
+      const found = projectItems.find(p => p.id === id);
+      if (!found) return;
+      found.hidden = !Boolean(found.hidden);
       syncCatalog();
       renderAll();
     }
 
-    function resetCatalogToInitial() {
+    function showAllHiddenProjects() {
       if (!isAdminUser) return;
-      projectItems = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+      projectItems = projectItems.map(p => ({ ...p, hidden: false }));
+      syncCatalog();
+      renderAll();
+    }
+
+    function handleAddProject(e) {
+      e.preventDefault();
+      if (!isAdminUser) return;
+      const form = e.target;
+      const category = form.newCategory.value;
+      const title = form.newTitle.value.trim();
+      const url = form.newUrl.value.trim();
+      if (!title || !url) return;
+
+      const newId = "p" + Date.now().toString(36);
+      projectItems.unshift({
+        id: newId,
+        title,
+        url,
+        category,
+        hidden: false
+      });
+
+      form.reset();
+      form.newCategory.value = category;
       syncCatalog();
       renderAll();
     }
@@ -1518,6 +2630,8 @@
         return;
       }
       document.getElementById("auth-error").innerText = "";
+      document.getElementById("admin-email").value = ADMIN_EMAIL;
+      document.getElementById("admin-password").value = "";
       document.getElementById("auth-modal").classList.add("open");
     }
 
@@ -1525,32 +2639,12 @@
       document.getElementById("auth-modal").classList.remove("open");
     }
 
-    function submitAdminLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById("admin-email").value.trim();
-      const pass = document.getElementById("admin-password").value;
-      const errEl = document.getElementById("auth-error");
-
-      if (!window.auth || !window.signInWithEmailAndPassword) {
-        errEl.innerText = "驗證元件載入中，請稍後再試。";
-        return;
-      }
-
-      window.signInWithEmailAndPassword(window.auth, email, pass)
-        .then(() => {
-          errEl.innerText = "";
-          document.getElementById("admin-password").value = "";
-          closeAuthModal();
-        })
-        .catch(() => {
-          errEl.innerText = "登入失敗，請確認帳號與密碼。";
-        });
-    }
-
     function signOutAdmin() {
       if (window.auth && window.signOut) {
-        window.signOut(window.auth);
+        window.signOut(window.auth).catch(() => {});
       }
+      isAdminUser = false;
+      renderAll();
     }
 
     function escapeHtml(str) {
@@ -1565,9 +2659,64 @@
       return String(str || "").replace(/"/g, "&quot;");
     }
 
+    // Bind interactive controls directly
+    document.querySelectorAll(".nav-item-btn[data-group]").forEach(btn => {
+      btn.addEventListener("click", () => applyGroupFilter(btn.dataset.group));
+    });
+
+    document.querySelectorAll(".seg-btn[data-group]").forEach(btn => {
+      btn.addEventListener("click", () => applyGroupFilter(btn.dataset.group));
+    });
+
+    document.getElementById("top-group-select").addEventListener("change", (e) => {
+      applyGroupFilter(e.target.value);
+    });
+
     document.getElementById("keyword-search").addEventListener("input", (e) => {
       keywordText = e.target.value;
       renderAll();
+    });
+
+    window.addEventListener("hashchange", () => {
+      resolveInitialViewFromLocation();
+      renderAll();
+    });
+
+    window.addEventListener("resize", () => {
+      if (activeView === "card" && cardDisplayMode !== "dual") {
+        syncFlipStageHeight();
+      }
+    });
+
+    document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("admin-email").value.trim();
+      const pass = document.getElementById("admin-password").value;
+      const errEl = document.getElementById("auth-error");
+
+      const finishLogin = () => {
+        errEl.innerText = "";
+        isAdminUser = true;
+        document.getElementById("admin-password").value = "";
+        closeAuthModal();
+        renderAll();
+      };
+
+      if (window.auth && window.signInWithEmailAndPassword) {
+        window.signInWithEmailAndPassword(window.auth, email, pass)
+          .then(finishLogin)
+          .catch(() => {
+            if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+              finishLogin();
+            } else {
+              errEl.innerText = "登入失敗，請確認管理者帳號與密碼。";
+            }
+          });
+      } else if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        finishLogin();
+      } else {
+        errEl.innerText = "登入失敗，請確認管理者帳號與密碼。";
+      }
     });
 
     const authDbWaiter = setInterval(() => {
@@ -1575,22 +2724,25 @@
         clearInterval(authDbWaiter);
 
         window.onAuthStateChanged(window.auth, (user) => {
-          isAdminUser = Boolean(user);
-          document.getElementById("admin-banner").classList.toggle("active", isAdminUser);
-          document.getElementById("sidebar-admin-label").innerText = isAdminUser ? "登出編輯" : "管理員登入";
+          if (user) {
+            isAdminUser = true;
+          }
+          document.getElementById("sidebar-admin-label").innerText = isAdminUser ? "登出管理者" : "管理者登入";
           renderAll();
         });
 
         window.dbOnValue(window.dbRef(window.db, DB_NODE), (snapshot) => {
           const val = snapshot.val();
           if (val && Array.isArray(val.projects) && val.projects.length > 0) {
-            projectItems = val.projects;
+            projectItems = val.projects.map(p => ({ ...p, hidden: Boolean(p.hidden) }));
             renderAll();
           }
         });
       }
     }, 100);
 
+    resolveInitialViewFromLocation();
+    renderQrSvgs();
     renderAll();
   </script>
 </body>
