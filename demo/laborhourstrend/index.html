@@ -422,7 +422,7 @@
                     <tr class="border-b border-slate-100 hover:bg-slate-50">
                         <td class="py-3 px-4 font-bold text-slate-800">${dept}</td>
                         <td class="py-3 px-4">
-                            <input type="number" step="0.01" min="0" max="2" value="${factorVal}" data-dept="${key}" class="factor-input w-32 px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <input type="number" step="0.01" min="0" max="2" value="${factorVal}" data-dept="${key}" ${isGuestMode ? 'disabled title="🔒 訪客模式鎖定，請登入後使用"' : ''} class="factor-input w-32 px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </td>
                         <td class="py-3 px-4 text-sm text-slate-500 font-mono">
                             ${(factorVal * 100).toFixed(0)}%
@@ -439,8 +439,8 @@
                             <h3 class="text-2xl font-black text-slate-900 mt-2">⚙️ 各部門稼動率權重係數設定</h3>
                             <p class="text-xs text-slate-500 mt-1">計算公式：[該月報工工時 / 區間最大工時] × 權重係數</p>
                         </div>
-                        <button onclick="saveFactors()" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2.5 rounded-xl transition text-sm font-bold shadow-md shadow-amber-600/20 flex items-center space-x-2">
-                            <span>💾 儲存權重設定</span>
+                        <button data-guest-lock onclick="saveFactors()" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2.5 rounded-xl transition text-sm font-bold shadow-md shadow-amber-600/20 flex items-center space-x-2">
+                            <span>${isGuestMode ? '🔒 儲存權重設定（訪客鎖定）' : '💾 儲存權重設定'}</span>
                         </button>
                     </div>
 
@@ -460,6 +460,7 @@
                     </div>
                 </div>
             `;
+            updateGuestUI();
         }
 
         window.saveFactors = async () => {
