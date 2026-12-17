@@ -315,7 +315,7 @@
         <div class="flex items-center gap-4">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-bullseye text-red-400 text-xl"></i>
-            <span class="font-bold text-base tracking-wide">翔名科技 QC 球標與檢驗表系統</span>
+            <span class="font-bold text-base tracking-wide">FINCODE QC 球標與檢驗表系統</span>
           </div>
 
           <nav class="flex bg-slate-800 p-1 rounded-lg">
@@ -588,7 +588,7 @@
                 <img id="sheet-logo-img" src="" alt="Company Logo" class="hidden max-h-14 mx-auto object-contain" />
               </td>
               <td colspan="12" class="sheet-title-company py-2">
-                翔名科技股份有限公司 FEEDBACK TECHNOLOGY CORP.
+                FINCODE 報表管家科技工作室
               </td>
               <td colspan="2" rowspan="2" id="sheet-doc-no-cell" class="doc-no-box text-xs text-center cursor-pointer font-medium"
                 ondblclick="editDocNumber()" title="雙擊修改文件編號">
@@ -2995,7 +2995,7 @@
       const rowsToExport = activeRows.length > 0 ? activeRows : reportRows.slice(0, MIN_DISPLAY_ROWS);
 
       const wsData = [
-        ["", "", "翔名科技股份有限公司 FEEDBACK TECHNOLOGY CORP.", "", "", "", "", "", "", "", "", "", "", "", sheetMeta.docNumber || "文件編號：P-19-04D", ""],
+        ["", "", "FINCODE 報表管家科技工作室", "", "", "", "", "", "", "", "", "", "", "", sheetMeta.docNumber || "文件編號：P-19-04D", ""],
         ["", "", "產品檢驗表 Supplier Outgoing Inspection Plan", "", "", "", "", "", "", "", "", "", "", "", "", ""],
         ["Part No 品號", "", sheetMeta.partNo, "Total Qty 總數", "", sheetMeta.totalQty, "Material 材料", "", sheetMeta.material, "", "Inspected By 檢測者", "", "", sheetMeta.inspectedBy, "", ""],
         ["Rev No 版次", "", sheetMeta.revNo, "Sample Size 樣數", "", sheetMeta.sampleSize, "unit 單位", "", sheetMeta.unit, "", "Date/Time 日期/時間", "", "", sheetMeta.dateTime, "", ""],
