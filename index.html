@@ -1491,6 +1491,7 @@ html[lang="vi"] body,html[lang="en"] body{font-family:"Noto Sans","Noto Sans TC"
 </head>
 <body>
 
+<template id="admin-dom-template">
 <!-- Admin Editing & Project Management Bar -->
 <div class="admin-panel-bar" id="admin-panel-bar">
   <div class="admin-panel-inner">
@@ -1562,6 +1563,9 @@ html[lang="vi"] body,html[lang="en"] body{font-family:"Noto Sans","Noto Sans TC"
     <div id="leads-list"></div>
   </div>
 </section>
+
+</template>
+<div id="admin-dom-mount"></div>
 
 <!-- Top Navigation -->
 <header class="top-nav">
@@ -3213,8 +3217,19 @@ function signOutAdmin() {
   renderAll();
 }
 
+function ensureAdminDom(){
+  const mount=byId("admin-dom-mount");
+  if(!mount) return;
+  if(isAdminUser && !byId("admin-panel-bar")){
+    const tpl=byId("admin-dom-template");
+    if(tpl) mount.appendChild(tpl.content.cloneNode(true));
+  } else if(!isAdminUser && byId("admin-panel-bar")){
+    mount.innerHTML="";
+  }
+}
 function renderAll() {
   try {
+    ensureAdminDom();
     document.body.classList.toggle("admin-active", isAdminUser);
     byId("admin-panel-bar")?.classList.toggle("active", isAdminUser);
     setText("admin-btn-label", isAdminUser ? t("adminLogout") : t("adminLogin"));
