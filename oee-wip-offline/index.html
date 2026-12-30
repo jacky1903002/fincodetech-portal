@@ -1,14 +1,45 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OEE 稼動率與 WIP 看板離線部署｜FINCODE 報表管家</title><meta name="description" content="製造業 OEE 稼動率、WIP 追蹤看板，純本機／內網離線部署，資料不出廠，NT$30,000起。">
+<title>製造業OEE系統｜免改機、本機離線部署的輕量稼動率看板｜FINCODE 報表管家</title>
+<meta name="description" content="專為新竹與台灣中小製造業設計的輕量製造業OEE系統。免加裝感測器、免動PLC，直接匯入Excel／CSV或報工紀錄自動產出稼動率、WIP與六大損失分析，支援內網離線部署，NT$5,000起快速試做。">
 <link rel="canonical" href="https://fincodetech.com/oee-wip-offline/">
-<meta property="og:title" content="OEE 稼動率與 WIP 看板離線部署｜FINCODE 報表管家"><meta property="og:description" content="製造業 OEE 稼動率、WIP 追蹤看板，純本機／內網離線部署，資料不出廠，NT$30,000起。"><meta property="og:image" content="https://fincodetech.com/og.png"><meta property="og:url" content="https://fincodetech.com/oee-wip-offline/">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", "name": "OEE／WIP 看板離線部署", "provider": {"@type": "LocalBusiness", "name": "FINCODE報表管家科技工作室", "url": "https://fincodetech.com/", "email": "service@fincodetech.com"}, "areaServed": ["新竹科學園區", "竹北", "湖口", "台灣"], "url": "https://fincodetech.com/oee-wip-offline/"}</script>
-<style>body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#0b1220;color:#e8eefc;margin:0}main{max-width:860px;margin:auto;padding:48px 6% 70px;line-height:1.9}h1{font-size:clamp(28px,5vw,44px);line-height:1.3}.btn{display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:15px 30px;border-radius:28px;text-decoration:none;margin:14px 10px 0 0}.btn2{background:#fff;color:#1d4ed8}a{color:#f59e0b}</style></head>
+<meta property="og:title" content="製造業OEE系統｜免改機、本機離線部署的輕量稼動率看板｜FINCODE 報表管家">
+<meta property="og:description" content="免加裝感測器、免動PLC，匯入Excel／CSV自動產出稼動率、WIP與六大損失分析，內網離線部署，NT$5,000起快速試做。">
+<meta property="og:image" content="https://fincodetech.com/og.png">
+<meta property="og:url" content="https://fincodetech.com/oee-wip-offline/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"製造業OEE系統","provider":{"@type":"LocalBusiness","name":"FINCODE報表管家科技工作室","url":"https://fincodetech.com/","email":"service@fincodetech.com"},"areaServed":["新竹科學園區","竹北","湖口","台灣"],"url":"https://fincodetech.com/oee-wip-offline/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"沒有機台連線也能做OEE嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。直接匯入現有Excel、CSV或報工紀錄，系統依班別、機台、停機原因與良品數自動計算OEE與六大損失，不需加裝感測器、不動PLC。"}},{"@type":"Question","name":"資料會上雲嗎？","acceptedAnswer":{"@type":"Answer","text":"不會。支援本機或廠內內網離線部署，生產資料不出廠，符合資安要求。"}},{"@type":"Question","name":"導入需要停機改線嗎？","acceptedAnswer":{"@type":"Answer","text":"不需要。免停機、免改機，先用現有報表試做看板，確認有效再逐步擴充。"}},{"@type":"Question","name":"費用與驗收方式？","acceptedAnswer":{"@type":"Answer","text":"快速小工具NT$5,000起試做，企業客製NT$30,000起，30/40/30分期，交付後7個工作天驗收。"}},{"@type":"Question","name":"WIP也能一起看嗎？","acceptedAnswer":{"@type":"Answer","text":"可以。OEE稼動率、WIP在製品進度、工時與停機分析可在同一看板呈現，查詢由人工彙整改為即時秒查。"}}]}</script>
+<style>body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#0b1220;color:#e8eefc;margin:0}main{max-width:860px;margin:auto;padding:48px 6% 70px;line-height:1.9}h1{font-size:clamp(28px,5vw,44px);line-height:1.3}h2{margin-top:42px;color:#7dd3fc}.btn{display:inline-block;background:#06c755;color:#fff;font-weight:900;padding:15px 30px;border-radius:28px;text-decoration:none;margin:14px 10px 0 0}.btn2{background:#fff;color:#1d4ed8}a{color:#f59e0b}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border:1px solid #334155;padding:10px;text-align:left}th{background:#1e293b}</style></head>
 <body><main><p><a href="https://fincodetech.com/">FINCODE 報表管家科技工作室</a></p>
-<h1>OEE／WIP 看板離線部署</h1><p>機台稼動率靠人工抄、WIP 進度靠問人？FINCODE 做即時看板：OEE、工時、WIP 一眼看清，支援純本機與內網離線部署，機密資料不出廠。</p>
-<p>公司團隊10人接案，主要負責人親自把關，系統架構負責人具20年半導體與精密製造實務經驗。成功合作客戶案例100+，6套免登入演示先試玩，快速小工具 NT$5,000起、企業客製系統 NT$30,000起，30/40/30分期、7個工作天驗收，支援內網離線部署。服務新竹科學園區、竹北、湖口及全台製造業。</p>
-<p>示範痛點影片：YouTube @FINCODETech。信箱 service@fincodetech.com。</p>
-<a class="btn btn2" href="https://demos.fincodetech.com/manufacturing/">🎯 1 分鐘試用：製造業演示（OEE／WIP 看板）</a>
+<h1>製造業OEE系統：免改機、資料不出廠的離線稼動率看板</h1>
+<p>Excel／紙本轉內網報表，NT$5,000 試作。機台稼動率靠人工抄、WIP 進度靠問人？FINCODE 的輕量製造業OEE系統直接吃你現有的 Excel、CSV 與報工紀錄，自動算出 OEE、停機損失與 WIP 看板，純本機或廠內內網離線部署，機密資料不出廠。公司團隊10人接案，主要負責人親自把關，成功合作客戶案例100+，6套免登入演示先試玩。</p>
 <a class="btn" href="https://line.me/R/ti/p/@287fhtuv">💬 加 LINE @287fhtuv 傳截圖免費評估</a>
+<a class="btn btn2" href="https://demos.fincodetech.com/manufacturing/">🎯 1 分鐘試用：製造業演示（OEE／WIP 看板）</a>
+
+<h2>為什麼中小製造業導入傳統 OEE 系統常卡關</h2>
+<p>第一，老機台沒有通訊埠。廠內許多 CNC、沖壓、射出與組裝設備年代久遠，沒有 OPC-UA、Modbus 或乙太網路介面，傳統機聯網方案一開口就要加裝感測器、改 PLC 程式，光是評估就先卡住。第二，硬體佈線需要停機。拉線、裝三色燈感測器、架伺服器都要排停機窗口，產線排程滿檔的中小廠根本擠不出時間，專案一拖就是半年。第三，資安不准上雲。客戶圖面、產量與良率是機密，許多廠規明定生產資料不得傳到外部雲端，雲端型 OEE 服務直接被資安部門否決。這三個痛點讓「想看稼動率」變成「不敢啟動專案」。</p>
+<p>輕量離線 OEE 系統繞開這三關：不碰機台硬體、不需停機、不上雲。你現在怎麼報工，就用什麼資料——班別產量表、停機紀錄、報廢單、WIP 盤點表，匯入後系統自動整理成看板，先把「看得見」做到，再談自動化深度。</p>
+
+<h2>OEE 計算公式與六大損失怎麼從現有報表算出來</h2>
+<p>OEE（整體設備效率）＝ 時間稼動率 × 性能稼動率 × 良率。時間稼動率＝（計畫生產時間－停機時間）÷計畫生產時間，停機時間來自報工紀錄的換線、待料、故障欄位；性能稼動率＝實際產出÷理論產出，理論產出以標準工時或機台額定產能換算；良率＝良品數÷總產出數，來自品保檢驗與報廢紀錄。三者相乘就是 OEE，任何一項掉下來，看板直接指出是哪一台機、哪一班、哪個原因。</p>
+<p>六大損失同樣對應現有欄位：故障停機、換線調整屬於時間損失；短停空轉、速度降低屬於性能損失；製程報廢、開機不良屬於品質損失。只要報表有停機原因代碼與數量，系統就能自動分類彙總，產出柏拉圖排序，讓改善會議不再靠印象爭論，而是看數據決定先打哪一項。匿名案例中，WIP 查詢由人工彙整約30分鐘改為看板秒查，停機原因第一次有完整統計。</p>
+
+<h2>輕量離線 OEE 系統 vs. 傳統硬體機聯網／整廠 MES</h2>
+<table><tr><th>比較項目</th><th>輕量離線 OEE 系統</th><th>傳統機聯網／整廠 MES</th></tr>
+<tr><td>資料來源</td><td>現有 Excel、CSV、報工單</td><td>PLC、三色燈感測器、機台連線</td></tr>
+<tr><td>部署環境</td><td>本機或廠內內網（免上雲）</td><td>多需廠內伺服器或雲端授權</td></tr>
+<tr><td>導入門檻</td><td>免停機改線，快速工具 NT$5,000 起</td><td>需評估硬體佈線與跨部門導入</td></tr></table>
+<p>兩者不是互斥，而是順序問題。先用輕量系統把報表紀錄標準化、把停機分類跑順，累積幾個月乾淨數據後，再評估哪些關鍵機台值得投資硬體連線，預算花在刀口上。想了解機台稼動率自動統計的作法，可參考<a href="https://fincodetech.com/machine-oee-wip/">機台 OEE 與 WIP 看板</a>。</p>
+
+<h2>匯入流程與交付驗收標準</h2>
+<p>流程四步：第一，傳現有報表截圖或範例檔到 LINE，免費評估欄位是否足夠；第二，確認試做範圍，快速小工具 NT$5,000 起，先做一台機或一條線的看板；第三，匯入歷史資料驗證公式，OEE 與六大損失和人工計算對帳一致；第四，部署到本機或內網，教育訓練後上線。付款採 30/40/30 分期：簽約30%、初版交付40%、驗收通過30%。交付後 7 個工作天驗收，期間提出具體不符合清單免費修正；企業客製系統 NT$30,000 起，範圍與報價書面確認，不承諾未登記之統一發票，發票與付款方式於合約載明。</p>
+
+<h2>製造業 OEE 系統常見問題</h2>
+<p><strong>沒有機台連線也能做OEE嗎？</strong>可以。直接匯入現有Excel、CSV或報工紀錄，系統依班別、機台、停機原因與良品數自動計算OEE與六大損失，不需加裝感測器、不動PLC。</p>
+<p><strong>資料會上雲嗎？</strong>不會。支援本機或廠內內網離線部署，生產資料不出廠，符合資安要求。</p>
+<p><strong>導入需要停機改線嗎？</strong>不需要。免停機、免改機，先用現有報表試做看板，確認有效再逐步擴充。</p>
+<p><strong>費用與驗收方式？</strong>快速小工具NT$5,000起試做，企業客製NT$30,000起，30/40/30分期，交付後7個工作天驗收。</p>
+<p><strong>WIP也能一起看嗎？</strong>可以。OEE稼動率、WIP在製品進度、工時與停機分析可在同一看板呈現，查詢由人工彙整改為即時秒查。</p>
+<p>服務新竹科學園區、竹北、湖口及全台製造業。示範痛點影片：YouTube @FINCODETech。信箱 service@fincodetech.com。</p>
+<a class="btn" href="https://line.me/R/ti/p/@287fhtuv">💬 加 LINE @287fhtuv 免費評估</a>
 <a class="btn btn2" href="https://fincodetech.com/">6 套免登入演示</a>
 </main></body></html>
